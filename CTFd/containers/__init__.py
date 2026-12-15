@@ -4,6 +4,7 @@ Container Challenge Plugin
 Spawns a Docker container per team/user for CTF challenges, with per-instance
 flags, anti-cheat tracking, dynamic scoring and automatic expiry.
 """
+
 import atexit
 import logging
 import math
@@ -11,8 +12,11 @@ import os
 
 from flask import Flask
 
+from CTFd.exceptions.challenges import (
+    ChallengeCreateException,
+    ChallengeUpdateException,
+)
 from CTFd.models import Flags, Solves, db
-from CTFd.exceptions.challenges import ChallengeCreateException, ChallengeUpdateException
 from CTFd.plugins import register_plugin_assets_directory
 from CTFd.plugins.challenges import CHALLENGE_CLASSES, BaseChallenge
 from CTFd.utils import get_config
@@ -22,64 +26,89 @@ from CTFd.utils.user import get_current_user
 
 from .models import (
     ContainerChallenge,
-    ContainerInstance,
     ContainerConfig,
+    ContainerInstance,
 )
+from .routes import admin_bp, user_bp
+from .routes.admin import set_services as set_admin_services
+from .routes.user import set_services as set_user_services
 from .services import (
+    AntiCheatService,
+    ContainerService,
     DockerService,
     FlagService,
-    ContainerService,
-    AntiCheatService,
-    PortManager,
     NotificationService,
+    PortManager,
     RedisExpirationService,
 )
 from .services.docker_service import DEFAULT_DOCKER_URL
 from .utils import parse_flag_pattern
-from .routes import user_bp, admin_bp
-from .routes.user import set_services as set_user_services
-from .routes.admin import set_services as set_admin_services
 
 logger = logging.getLogger(__name__)
 
-DUMMY_FLAG_CONTENT = '[Container flag - auto-generated per instance]'
+DUMMY_FLAG_CONTENT = "[Container flag - auto-generated per instance]"
 
 #: Challenge fields the admin UI is allowed to set. Anything else in the
 #: request body is ignored, so a crafted POST cannot reach arbitrary columns.
 EDITABLE_FIELDS = {
-    'name', 'category', 'description', 'attribution', 'state', 'max_attempts',
-    'requirements', 'next_id', 'value',
-    'image', 'internal_port', 'internal_ports', 'command',
-    'connection_type', 'connection_info',
-    'container_connection_type', 'container_connection_info',
-    'flag_mode', 'flag_prefix', 'flag_suffix', 'random_flag_length',
-    'container_initial', 'container_minimum', 'container_decay', 'decay_function',
-    'pids_limit',
+    "name",
+    "category",
+    "description",
+    "attribution",
+    "state",
+    "max_attempts",
+    "requirements",
+    "next_id",
+    "value",
+    "image",
+    "internal_port",
+    "internal_ports",
+    "command",
+    "connection_type",
+    "connection_info",
+    "container_connection_type",
+    "container_connection_info",
+    "flag_mode",
+    "flag_prefix",
+    "flag_suffix",
+    "random_flag_length",
+    "container_initial",
+    "container_minimum",
+    "container_decay",
+    "decay_function",
+    "pids_limit",
 }
 
 #: Fields whose values must land on a differently named column.
 FIELD_ALIASES = {
-    'initial': 'container_initial',
-    'minimum': 'container_minimum',
-    'decay': 'container_decay',
-    'connection_type': 'container_connection_type',
-    'connection_info': 'container_connection_info',
+    "initial": "container_initial",
+    "minimum": "container_minimum",
+    "decay": "container_decay",
+    "connection_type": "container_connection_type",
+    "connection_info": "container_connection_info",
 }
 
 #: UI-only fields that never belong in the model.
-UI_ONLY_FIELDS = {'scoring_type', 'flag_pattern', 'current_value', 'instances_per_team'}
+UI_ONLY_FIELDS = {"scoring_type", "flag_pattern", "current_value", "instances_per_team"}
 
 INT_FIELDS = {
-    'internal_port', 'timeout_minutes', 'max_renewals', 'random_flag_length',
-    'pids_limit', 'max_attempts', 'container_initial', 'container_minimum',
-    'container_decay', 'value',
+    "internal_port",
+    "timeout_minutes",
+    "max_renewals",
+    "random_flag_length",
+    "pids_limit",
+    "max_attempts",
+    "container_initial",
+    "container_minimum",
+    "container_decay",
+    "value",
 }
-FLOAT_FIELDS = {'cpu_limit'}
+FLOAT_FIELDS = {"cpu_limit"}
 
 
 def _coerce(field, value):
     """Coerce a submitted value to the type of its column."""
-    if value is None or value == '':
+    if value is None or value == "":
         return None
     if field in INT_FIELDS:
         try:
@@ -104,6 +133,7 @@ class ContainerChallengeType(BaseChallenge):
     - Anti-cheat detection
     - Resource limits
     """
+
     id = "container"
     name = "container"
     templates = {
@@ -133,7 +163,7 @@ class ContainerChallengeType(BaseChallenge):
         """
         # Flag pattern is submitted as a single human friendly field; expand it
         # first so explicit flag_mode/prefix/suffix values win if both are sent.
-        pattern = data.get('flag_pattern')
+        pattern = data.get("flag_pattern")
         if pattern is not None:
             parsed = parse_flag_pattern(pattern)
             for key, value in parsed.items():
@@ -141,23 +171,23 @@ class ContainerChallengeType(BaseChallenge):
 
         # CTFd 3.8 Modules: null is meaningful here ("ungrouped"), so it can't go
         # through the empty-means-unchanged path below.
-        if 'module_id' in data:
-            mid = data['module_id']
+        if "module_id" in data:
+            mid = data["module_id"]
             try:
-                challenge.module_id = int(mid) if mid not in (None, '') else None
+                challenge.module_id = int(mid) if mid not in (None, "") else None
             except (TypeError, ValueError):
                 raise ValueError("'module_id' must be a number")
 
         # CTFd 3.8 scheduling: null clears the schedule, same as BaseChallenge.
-        if 'scheduled_at' in data:
+        if "scheduled_at" in data:
             try:
-                challenge.scheduled_at = parse_iso_datetime(data['scheduled_at'])
+                challenge.scheduled_at = parse_iso_datetime(data["scheduled_at"])
             except (TypeError, ValueError):
                 raise ValueError("Invalid input for 'scheduled_at'")
 
-        if str(data.get('instances_per_team') or '').strip():
+        if str(data.get("instances_per_team") or "").strip():
             try:
-                int(str(data['instances_per_team']).strip())
+                int(str(data["instances_per_team"]).strip())
             except ValueError:
                 raise ValueError("'instances_per_team' must be a number")
 
@@ -177,12 +207,14 @@ class ContainerChallengeType(BaseChallenge):
         ports = cls._normalise_ports(challenge.internal_ports) or []
         if ports:
             challenge.internal_port = ports[0]
-            challenge.internal_ports = ','.join(str(p) for p in ports)
+            challenge.internal_ports = ",".join(str(p) for p in ports)
         elif challenge.internal_port:
             challenge.internal_ports = str(challenge.internal_port)
 
         if not challenge.flag_mode:
-            challenge.flag_mode = 'static' if not challenge.random_flag_length else 'random'
+            challenge.flag_mode = (
+                "static" if not challenge.random_flag_length else "random"
+            )
 
         # Scoring mode has to be made explicit. The columns for dynamic scoring
         # carry defaults (initial 500, decay 20), and those defaults are applied
@@ -192,7 +224,11 @@ class ContainerChallengeType(BaseChallenge):
         cls._apply_scoring_mode(challenge, data)
 
         # Dynamic challenges keep value == initial
-        if challenge.container_decay and challenge.container_decay > 0 and challenge.container_initial:
+        if (
+            challenge.container_decay
+            and challenge.container_decay > 0
+            and challenge.container_initial
+        ):
             challenge.value = challenge.container_initial
         return challenge
 
@@ -205,17 +241,17 @@ class ContainerChallengeType(BaseChallenge):
         its value. A dynamic challenge must carry an initial value, a decay and a
         minimum.
         """
-        scoring_type = str(data.get('scoring_type') or '').strip().lower()
-        supplied_decay = data.get('decay', data.get('container_decay'))
+        scoring_type = str(data.get("scoring_type") or "").strip().lower()
+        supplied_decay = data.get("decay", data.get("container_decay"))
 
-        if scoring_type == 'dynamic':
+        if scoring_type == "dynamic":
             if not challenge.container_initial or not challenge.container_decay:
                 raise ValueError("Dynamic scoring needs an initial value and a decay")
             if challenge.container_minimum is None:
                 challenge.container_minimum = 0
             return challenge
 
-        if scoring_type == 'standard':
+        if scoring_type == "standard":
             challenge.container_decay = 0
             return challenge
 
@@ -238,15 +274,15 @@ class ContainerChallengeType(BaseChallenge):
         The plugin overrides the block body, so whatever is stored here is not
         shown to players - it only acts as the render switch.
         """
-        text = (challenge.container_connection_info or '').strip()
+        text = (challenge.container_connection_info or "").strip()
         # Zero-width space: truthy for the template, invisible to players.
-        challenge.connection_info = text or '\u200b'
+        challenge.connection_info = text or "\u200b"
 
     @staticmethod
     def _normalise_ports(raw):
         """Parse "80,22, 8080" into a clean list of ints."""
         ports = []
-        for chunk in str(raw or '').split(','):
+        for chunk in str(raw or "").split(","):
             chunk = chunk.strip()
             if not chunk:
                 continue
@@ -324,7 +360,9 @@ class ContainerChallengeType(BaseChallenge):
             "minimum": challenge.container_minimum,
             "decay": challenge.container_decay,
             "decay_function": challenge.decay_function,
-            "instances_per_team": ContainerConfig.get(f'instances_per_team:{challenge.id}', ''),
+            "instances_per_team": ContainerConfig.get(
+                f"instances_per_team:{challenge.id}", ""
+            ),
         }
 
     @classmethod
@@ -352,15 +390,18 @@ class ContainerChallengeType(BaseChallenge):
         (key instances_per_team:<id>) so the challenge table is not altered.
         Blank removes it (use the global value); 1 forces one shared team instance.
         """
-        if 'instances_per_team' not in data:
+        if "instances_per_team" not in data:
             return
         from .services.container_service import slot_limit
-        key = f'instances_per_team:{challenge.id}'
-        raw = str(data.get('instances_per_team') or '').strip()
+
+        key = f"instances_per_team:{challenge.id}"
+        raw = str(data.get("instances_per_team") or "").strip()
         if not raw:
             ContainerConfig.query.filter_by(key=key).delete()
             return
-        ContainerConfig.set(key, str(max(1, min(int(raw), slot_limit()))))  # validated in _apply_payload
+        ContainerConfig.set(
+            key, str(max(1, min(int(raw), slot_limit())))
+        )  # validated in _apply_payload
 
     @classmethod
     def delete(cls, challenge):
@@ -370,24 +411,31 @@ class ContainerChallengeType(BaseChallenge):
         Without this the containers kept running after the challenge was gone,
         with no row left to manage them from the dashboard.
         """
-        container_service = globals().get('container_service')
+        container_service = globals().get("container_service")
         instances = ContainerInstance.query.filter(
             ContainerInstance.challenge_id == challenge.id,
-            ContainerInstance.status.in_(['pending', 'provisioning', 'running', 'stopping']),
+            ContainerInstance.status.in_(
+                ["pending", "provisioning", "running", "stopping"]
+            ),
         ).all()
 
         stopped = 0
         for instance in instances:
             if not container_service:
                 logger.warning(
-                    "Container service unavailable; instance %s left behind", instance.uuid
+                    "Container service unavailable; instance %s left behind",
+                    instance.uuid,
                 )
                 continue
             try:
-                if container_service.stop_instance(instance, user_id=None, reason='challenge_deleted'):
+                if container_service.stop_instance(
+                    instance, user_id=None, reason="challenge_deleted"
+                ):
                     stopped += 1
             except Exception as e:  # noqa: BLE001
-                logger.error(f"Failed to stop instance {instance.uuid} on challenge delete: {e}")
+                logger.error(
+                    f"Failed to stop instance {instance.uuid} on challenge delete: {e}"
+                )
 
         if instances:
             # Persist the status changes and audit rows *before* the challenge
@@ -395,10 +443,14 @@ class ContainerChallengeType(BaseChallenge):
             db.session.commit()
             logger.info(
                 "Challenge %s deleted: stopped %s/%s container(s)",
-                challenge.id, stopped, len(instances),
+                challenge.id,
+                stopped,
+                len(instances),
             )
 
-        ContainerConfig.query.filter_by(key=f'instances_per_team:{challenge.id}').delete()
+        ContainerConfig.query.filter_by(
+            key=f"instances_per_team:{challenge.id}"
+        ).delete()
         super().delete(challenge)
 
     @staticmethod
@@ -410,12 +462,14 @@ class ContainerChallengeType(BaseChallenge):
         this placeholder is never used for validation (attempt() is overridden).
         """
         if Flags.query.filter_by(challenge_id=challenge.id).count() == 0:
-            db.session.add(Flags(
-                challenge_id=challenge.id,
-                type='static',
-                content=DUMMY_FLAG_CONTENT,
-                data='',
-            ))
+            db.session.add(
+                Flags(
+                    challenge_id=challenge.id,
+                    type="static",
+                    content=DUMMY_FLAG_CONTENT,
+                    data="",
+                )
+            )
 
     # ------------------------------------------------------------------
     # Solving
@@ -440,8 +494,8 @@ class ContainerChallengeType(BaseChallenge):
         if not user:
             return False, "You must be logged in"
 
-        mode = get_config('user_mode')
-        is_team_mode = (mode == 'teams')
+        mode = get_config("user_mode")
+        is_team_mode = mode == "teams"
 
         if is_team_mode:
             if not user.team_id:
@@ -456,7 +510,7 @@ class ContainerChallengeType(BaseChallenge):
         if not submitted_flag:
             return False, "No flag provided"
 
-        anticheat_service = globals().get('anticheat_service')
+        anticheat_service = globals().get("anticheat_service")
         if anticheat_service is None:
             logger.error("Anti-cheat service unavailable, rejecting submission")
             return False, "Flag validation is temporarily unavailable"
@@ -468,14 +522,16 @@ class ContainerChallengeType(BaseChallenge):
             submitted_flag=submitted_flag,
         )
 
-        container_service = globals().get('container_service')
+        container_service = globals().get("container_service")
         if is_correct and container_service:
             # The team solved it: every member's instance of it goes away.
             for instance in container_service.team_instances(challenge.id, account_id):
                 try:
-                    container_service.stop_instance(instance, user.id, reason='solved')
+                    container_service.stop_instance(instance, user.id, reason="solved")
                 except Exception as e:  # noqa: BLE001
-                    logger.error(f"Failed to stop instance {instance.uuid} after solve: {e}")
+                    logger.error(
+                        f"Failed to stop instance {instance.uuid} after solve: {e}"
+                    )
 
         return is_correct, message
 
@@ -507,15 +563,20 @@ class ContainerChallengeType(BaseChallenge):
         if solve_count != 0:
             solve_count -= 1
 
-        decay_func = getattr(challenge, 'decay_function', 'logarithmic')
+        decay_func = getattr(challenge, "decay_function", "logarithmic")
 
-        if decay_func == 'linear':
-            value = challenge.container_initial - (challenge.container_decay * solve_count)
+        if decay_func == "linear":
+            value = challenge.container_initial - (
+                challenge.container_decay * solve_count
+            )
         else:
             decay = challenge.container_decay if challenge.container_decay > 0 else 1
             value = (
-                ((challenge.container_minimum - challenge.container_initial) / (decay ** 2))
-                * (solve_count ** 2)
+                (
+                    (challenge.container_minimum - challenge.container_initial)
+                    / (decay**2)
+                )
+                * (solve_count**2)
             ) + challenge.container_initial
 
         value = math.ceil(value)
@@ -542,13 +603,13 @@ notification_service = None
 def get_services():
     """Return the live service objects (used by routes/admin helpers)."""
     return {
-        'docker': docker_service,
-        'flag': flag_service,
-        'container': container_service,
-        'anticheat': anticheat_service,
-        'ports': port_manager,
-        'redis': redis_expiration_service,
-        'notifications': notification_service,
+        "docker": docker_service,
+        "flag": flag_service,
+        "container": container_service,
+        "anticheat": anticheat_service,
+        "ports": port_manager,
+        "redis": redis_expiration_service,
+        "notifications": notification_service,
     }
 
 
@@ -566,7 +627,7 @@ def load(app: Flask):
     _ensure_user_id_column(app)
     _initialize_default_config()
 
-    docker_socket = ContainerConfig.get('docker_socket', DEFAULT_DOCKER_URL)
+    docker_socket = ContainerConfig.get("docker_socket", DEFAULT_DOCKER_URL)
 
     # Docker service - never fatal: the plugin must load so an admin can fix
     # the configuration from the UI.
@@ -588,8 +649,8 @@ def load(app: Flask):
     notification_service = NotificationService()
 
     port_manager = PortManager(
-        int(ContainerConfig.get('port_range_start', 30000) or 30000),
-        int(ContainerConfig.get('port_range_end', 31000) or 31000),
+        int(ContainerConfig.get("port_range_start", 30000) or 30000),
+        int(ContainerConfig.get("port_range_end", 31000) or 31000),
     )
 
     container_service = ContainerService(
@@ -627,7 +688,7 @@ def _register_template_folder(app):
     """Make the plugin's templates importable by bare name."""
     from jinja2 import ChoiceLoader, FileSystemLoader
 
-    template_folder = os.path.join(os.path.dirname(__file__), 'templates')
+    template_folder = os.path.join(os.path.dirname(__file__), "templates")
     loader = FileSystemLoader(template_folder)
 
     if isinstance(app.jinja_loader, ChoiceLoader):
@@ -647,12 +708,14 @@ def _register_template_globals(app):
     @app.context_processor
     def inject_container_settings():
         try:
-            renew_minutes = int(ContainerConfig.get('renew_extension_minutes', 5) or 5)
+            renew_minutes = int(ContainerConfig.get("renew_extension_minutes", 5) or 5)
         except (TypeError, ValueError):
             renew_minutes = 5
         return {
-            'renew_minutes': renew_minutes,
-            'container_slots_override': lambda cid: ContainerConfig.get(f'instances_per_team:{cid}', ''),
+            "renew_minutes": renew_minutes,
+            "container_slots_override": lambda cid: ContainerConfig.get(
+                f"instances_per_team:{cid}", ""
+            ),
         }
 
 
@@ -665,13 +728,17 @@ def _ensure_user_id_column(app):
     from sqlalchemy import inspect, text
 
     def present():
-        return 'user_id' in {c['name'] for c in inspect(app.db.engine).get_columns('container_instances')}
+        return "user_id" in {
+            c["name"] for c in inspect(app.db.engine).get_columns("container_instances")
+        }
 
     if present():
         return
     try:
         with app.db.engine.begin() as conn:
-            conn.execute(text("ALTER TABLE container_instances ADD COLUMN user_id INTEGER NULL"))
+            conn.execute(
+                text("ALTER TABLE container_instances ADD COLUMN user_id INTEGER NULL")
+            )
         logger.info("Added container_instances.user_id")
     except Exception as e:  # noqa: BLE001
         if not present():
@@ -682,34 +749,34 @@ def _ensure_user_id_column(app):
 def _initialize_default_config():
     """Initialize default configuration if not exists."""
     defaults = {
-        'docker_type': 'local',
-        'docker_socket': DEFAULT_DOCKER_URL,
-        'connection_host': 'localhost',
+        "docker_type": "local",
+        "docker_socket": DEFAULT_DOCKER_URL,
+        "connection_host": "localhost",
         # Optional: publish challenge ports on one interface only instead of
         # 0.0.0.0 (recommended when the challenge host is reachable directly).
-        'port_bind_ip': '',
-        'port_range_start': '30000',
-        'port_range_end': '31000',
-        'default_timeout': '60',
-        'max_renewals': '3',
-        'renew_extension_minutes': '5',
-        'max_memory': '512m',
-        'max_cpu': '0.5',
-        'container_max_concurrent_count': '3',
+        "port_bind_ip": "",
+        "port_range_start": "30000",
+        "port_range_end": "31000",
+        "default_timeout": "60",
+        "max_renewals": "3",
+        "renew_extension_minutes": "5",
+        "max_memory": "512m",
+        "max_cpu": "0.5",
+        "container_max_concurrent_count": "3",
         # Teams mode: instances per team per challenge. 1 = one shared team instance.
-        'instances_per_team': '1',
-        'subdomain_enabled': 'false',
-        'subdomain_base_domain': '',
-        'subdomain_network': 'ctfd-challenges',
-        'subdomain_entrypoint': 'web',
-        'subdomain_tls': 'false',
-        'isolated_network': 'ctfd-isolated',
-        'container_discord_webhook_url': '',
+        "instances_per_team": "1",
+        "subdomain_enabled": "false",
+        "subdomain_base_domain": "",
+        "subdomain_network": "ctfd-challenges",
+        "subdomain_entrypoint": "web",
+        "subdomain_tls": "false",
+        "isolated_network": "ctfd-isolated",
+        "container_discord_webhook_url": "",
         # 0 = never auto-ban on flag reuse (see AntiCheatService)
-        'anticheat_autoban_threshold': '0',
-        'anticheat_log_all_attempts': 'true',
-        'audit_retention_days': '7',
-        'background_jobs_enabled': 'true',
+        "anticheat_autoban_threshold": "0",
+        "anticheat_log_all_attempts": "true",
+        "audit_retention_days": "7",
+        "background_jobs_enabled": "true",
     }
 
     for key, value in defaults.items():
@@ -726,7 +793,7 @@ def _setup_background_jobs(app):
     are written to be idempotent and to skip work that another worker already
     did, so the duplicate schedule is harmless.
     """
-    if str(ContainerConfig.get('background_jobs_enabled', 'true')).lower() == 'false':
+    if str(ContainerConfig.get("background_jobs_enabled", "true")).lower() == "false":
         logger.warning("Background jobs disabled by configuration")
         return
 
@@ -738,25 +805,33 @@ def _setup_background_jobs(app):
 
     try:
         scheduler = BackgroundScheduler(
-            job_defaults={'coalesce': True, 'max_instances': 1, 'misfire_grace_time': 60}
+            job_defaults={
+                "coalesce": True,
+                "max_instances": 1,
+                "misfire_grace_time": 60,
+            }
         )
 
         scheduler.add_job(
             func=lambda: _run_with_app_context(
-                app, lambda: container_service and container_service.cleanup_expired_instances()
+                app,
+                lambda: (
+                    container_service and container_service.cleanup_expired_instances()
+                ),
             ),
             trigger="interval",
             seconds=30,
-            id='cleanup_expired',
+            id="cleanup_expired",
             replace_existing=True,
         )
         scheduler.add_job(
             func=lambda: _run_with_app_context(
-                app, lambda: container_service and container_service.cleanup_old_instances()
+                app,
+                lambda: container_service and container_service.cleanup_old_instances(),
             ),
             trigger="interval",
             hours=1,
-            id='cleanup_old',
+            id="cleanup_old",
             replace_existing=True,
         )
         scheduler.add_job(
@@ -765,7 +840,7 @@ def _setup_background_jobs(app):
             ),
             trigger="interval",
             hours=6,
-            id='prune_attempts',
+            id="prune_attempts",
             replace_existing=True,
         )
 
@@ -786,5 +861,5 @@ def _run_with_app_context(app, func):
             logger.error(f"Error in background job: {e}", exc_info=True)
             try:
                 db.session.rollback()
-            except Exception:  # noqa: BLE001
+            except Exception:  # noqa: BLE001, S110
                 pass

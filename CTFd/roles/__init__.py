@@ -12,11 +12,20 @@ Allowed writes are written to staff_audit.
 import datetime
 import json
 
-from flask import has_app_context, Blueprint, abort, g, redirect, render_template, request, url_for
+from flask import (
+    Blueprint,
+    abort,
+    g,
+    has_app_context,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 
 from CTFd.models import (
-    ChallengeTopics,
     Challenges,
+    ChallengeTopics,
     Files,
     Flags,
     Hints,
@@ -31,20 +40,28 @@ from CTFd.utils.user import authed, get_current_user_attrs
 
 class StaffRoles(db.Model):
     __tablename__ = "staff_roles"
-    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    user_id = db.Column(
+        db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
     role = db.Column(db.String(16), nullable=False)
 
 
 class ChallengeOwners(db.Model):
     __tablename__ = "challenge_owners"
-    challenge_id = db.Column(db.Integer, db.ForeignKey("challenges.id", ondelete="CASCADE"), primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    challenge_id = db.Column(
+        db.Integer, db.ForeignKey("challenges.id", ondelete="CASCADE"), primary_key=True
+    )
+    user_id = db.Column(
+        db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
 
 
 class StaffAudit(db.Model):
     __tablename__ = "staff_audit"
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, index=True)  # no FK: keep history after a user is deleted
+    user_id = db.Column(
+        db.Integer, index=True
+    )  # no FK: keep history after a user is deleted
     role = db.Column(db.String(16))
     method = db.Column(db.String(8))
     endpoint = db.Column(db.String(128))
@@ -55,7 +72,17 @@ class StaffAudit(db.Model):
 
 ROLES = ("author", "support", "judge")
 R = "GET"
-CHAL_SUBS = ("files", "flags", "hints", "requirements", "solution", "solves", "tags", "topics", "ratings")
+CHAL_SUBS = (
+    "files",
+    "flags",
+    "hints",
+    "requirements",
+    "solution",
+    "solves",
+    "tags",
+    "topics",
+    "ratings",
+)
 
 # role -> endpoint -> allowed methods. Blueprint wildcards ("anticheat.*") are matched in _methods().
 RULES = {
@@ -123,15 +150,31 @@ RULES = {
         "writeups.*": R,
     },
 }
-LANDING = {"author": "admin.challenges_listing", "support": "admin.users_listing", "judge": "admin.submissions_listing"}
+LANDING = {
+    "author": "admin.challenges_listing",
+    "support": "admin.users_listing",
+    "judge": "admin.submissions_listing",
+}
 # author endpoints that need no owned-challenge check (endpoint or endpoint:METHOD)
 NO_OBJ = {
-    "admin.view", "admin.challenges_listing", "admin.challenges_new", "api.challenges_challenge_list",
-    "api.challenges_challenge_types", "api.flags_flag_types", "api.flags_flag_type",
-    "api.topics_topic_list:GET", "api.modules_module_list",
+    "admin.view",
+    "admin.challenges_listing",
+    "admin.challenges_new",
+    "api.challenges_challenge_list",
+    "api.challenges_challenge_types",
+    "api.flags_flag_types",
+    "api.flags_flag_type",
+    "api.topics_topic_list:GET",
+    "api.modules_module_list",
 }
 # author endpoints whose URL id is a child object: view arg -> model with challenge_id
-CHILD = {"flag_id": Flags, "hint_id": Hints, "tag_id": Tags, "file_id": Files, "solution_id": Solutions}
+CHILD = {
+    "flag_id": Flags,
+    "hint_id": Hints,
+    "tag_id": Tags,
+    "file_id": Files,
+    "solution_id": Solutions,
+}
 SAFE = ("GET", "HEAD", "OPTIONS")
 
 
@@ -141,7 +184,12 @@ def role_of(user_id):
 
 
 def owned_ids(user_id):
-    return {c for (c,) in db.session.query(ChallengeOwners.challenge_id).filter_by(user_id=user_id)}
+    return {
+        c
+        for (c,) in db.session.query(ChallengeOwners.challenge_id).filter_by(
+            user_id=user_id
+        )
+    }
 
 
 def _current_role():
@@ -179,7 +227,9 @@ def _request_challenge_ids():
             obj = model.query.filter_by(id=_int(va[arg])).first()
             ids.append(getattr(obj, "challenge_id", None) or False)
     body = request.get_json(silent=True) if request.is_json else request.form
-    sources = [request.args] + ([body] if isinstance(body, dict) or hasattr(body, "getlist") else [])
+    sources = [request.args] + (
+        [body] if isinstance(body, dict) or hasattr(body, "getlist") else []
+    )
     for src in sources:
         for key in ("challenge_id", "challenge"):
             if src.get(key) not in (None, ""):
@@ -193,7 +243,9 @@ def _request_challenge_ids():
     if request.endpoint == "api.topics_topic_list" and request.method == "DELETE":
         if request.args.get("type") != "challenge":
             return [False]
-        t = ChallengeTopics.query.filter_by(id=_int(request.args.get("target_id"))).first()
+        t = ChallengeTopics.query.filter_by(
+            id=_int(request.args.get("target_id"))
+        ).first()
         ids.append(t.challenge_id if t else False)
     return ids
 
@@ -201,7 +253,9 @@ def _request_challenge_ids():
 def _author_ok(user_id):
     ep, m = request.endpoint, request.method
     if ep == "api.challenges_challenge_list" and m == "GET":
-        return request.args.get("view") == "admin"  # the player board stays a player request
+        return (
+            request.args.get("view") == "admin"
+        )  # the player board stays a player request
     if ep in NO_OBJ or f"{ep}:{m}" in NO_OBJ:
         return True
     ids = _request_challenge_ids()
@@ -249,7 +303,9 @@ def staff_can(endpoint):
 
 def _gate():
     g.staff_ok = False
-    g.pop("staff_role", None)  # g can outlive a request when an app context is already pushed
+    g.pop(
+        "staff_role", None
+    )  # g can outlive a request when an app context is already pushed
     if not request.endpoint or not _current_role():
         return
     g.staff_ok = is_staff_allowed()
@@ -265,21 +321,39 @@ def _after(response):
     uid, role = get_current_user_attrs().id, g.staff_role
     ep, m = request.endpoint, request.method
     data = response.get_json(silent=True) if response.is_json else None
-    if role == "author" and ep == "api.challenges_challenge_list" and isinstance(data, dict):
+    if (
+        role == "author"
+        and ep == "api.challenges_challenge_list"
+        and isinstance(data, dict)
+    ):
         if m == "GET" and isinstance(data.get("data"), list):
             mine = owned_ids(uid)
             data["data"] = [c for c in data["data"] if c.get("id") in mine]
             response.set_data(json.dumps(data))
         elif m == "POST" and data.get("success") and isinstance(data.get("data"), dict):
-            db.session.add(ChallengeOwners(challenge_id=data["data"]["id"], user_id=uid))
+            db.session.add(
+                ChallengeOwners(challenge_id=data["data"]["id"], user_id=uid)
+            )
             db.session.commit()
     if m not in SAFE:
         va = request.view_args or {}
         obj = next(iter(va.values()), None)
-        if obj is None and isinstance(data, dict) and isinstance(data.get("data"), dict):
+        if (
+            obj is None
+            and isinstance(data, dict)
+            and isinstance(data.get("data"), dict)
+        ):
             obj = data["data"].get("id")
-        db.session.add(StaffAudit(user_id=uid, role=role, method=m, endpoint=ep,
-                                  object_id=None if obj is None else str(obj)[:64], status=response.status_code))
+        db.session.add(
+            StaffAudit(
+                user_id=uid,
+                role=role,
+                method=m,
+                endpoint=ep,
+                object_id=None if obj is None else str(obj)[:64],
+                status=response.status_code,
+            )
+        )
         db.session.commit()
     return response
 
@@ -305,7 +379,11 @@ roles_bp = Blueprint("roles", __name__, template_folder="templates")
 
 def _find_user(who):
     who = (who or "").strip()
-    return Users.query.filter((Users.name == who) | (Users.email == who)).first() if who else None
+    return (
+        Users.query.filter((Users.name == who) | (Users.email == who)).first()
+        if who
+        else None
+    )
 
 
 @roles_bp.route("/admin/roles", methods=["GET", "POST"])
@@ -332,7 +410,10 @@ def page():
             db.session.commit()
             msg = "Role removed."
         elif a == "own":
-            u, c = _find_user(f.get("user")), Challenges.query.filter_by(id=_int(f.get("challenge_id"))).first()
+            u, c = (
+                _find_user(f.get("user")),
+                Challenges.query.filter_by(id=_int(f.get("challenge_id"))).first(),
+            )
             if not u or not c:
                 err = "No such user or challenge."
             else:
@@ -340,20 +421,41 @@ def page():
                 db.session.commit()
                 msg = f"{c.name} now belongs to {u.name}."
         elif a == "unown":
-            ChallengeOwners.query.filter_by(challenge_id=_int(f.get("challenge_id"))).delete()
+            ChallengeOwners.query.filter_by(
+                challenge_id=_int(f.get("challenge_id"))
+            ).delete()
             db.session.commit()
             msg = "Owner removed."
-    staff = db.session.query(StaffRoles, Users).join(Users, Users.id == StaffRoles.user_id).order_by(Users.name).all()
+    staff = (
+        db.session.query(StaffRoles, Users)
+        .join(Users, Users.id == StaffRoles.user_id)
+        .order_by(Users.name)
+        .all()
+    )
     owners = (
         db.session.query(ChallengeOwners, Challenges, Users)
         .join(Challenges, Challenges.id == ChallengeOwners.challenge_id)
         .join(Users, Users.id == ChallengeOwners.user_id)
-        .order_by(Challenges.id).all()
+        .order_by(Challenges.id)
+        .all()
     )
     audit = StaffAudit.query.order_by(StaffAudit.id.desc()).limit(200).all()
-    names = dict(db.session.query(Users.id, Users.name).filter(Users.id.in_({x.user_id for x in audit})).all())
-    return render_template("roles_admin.html", staff=staff, owners=owners, audit=audit, names=names,
-                           roles=ROLES, rules=RULES, msg=msg, err=err)
+    names = dict(
+        db.session.query(Users.id, Users.name)
+        .filter(Users.id.in_({x.user_id for x in audit}))
+        .all()
+    )
+    return render_template(
+        "roles_admin.html",
+        staff=staff,
+        owners=owners,
+        audit=audit,
+        names=names,
+        roles=ROLES,
+        rules=RULES,
+        msg=msg,
+        err=err,
+    )
 
 
 def load(app):
@@ -361,11 +463,13 @@ def load(app):
     app.register_blueprint(roles_bp)
     app.before_request(_gate)
     app.after_request(_after)
+
     @app.teardown_request
     def _clear_staff(exc):
         if has_app_context():
             g.pop("staff_ok", None)
             g.pop("staff_role", None)
+
     app.jinja_env.globals["staff_can"] = staff_can
     orig_update = app.update_template_context
 
@@ -381,9 +485,17 @@ def load(app):
 
     def challenges_listing(*a, **kw):
         if g.get("staff_ok") and g.staff_role == "author":
-            mine = Challenges.query.filter(Challenges.id.in_(owned_ids(get_current_user_attrs().id)))
+            mine = Challenges.query.filter(
+                Challenges.id.in_(owned_ids(get_current_user_attrs().id))
+            )
             rows = mine.order_by(Challenges.id.asc()).all()
-            return render_template("admin/challenges/challenges.html", challenges=rows, total=len(rows), q=None, field=None)
+            return render_template(
+                "admin/challenges/challenges.html",
+                challenges=rows,
+                total=len(rows),
+                q=None,
+                field=None,
+            )
         return orig_listing(*a, **kw)
 
     def admin_view(*a, **kw):

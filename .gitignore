@@ -102,3 +102,6 @@ conf/nginx/certs/
 
 # Internal setup notes (not published)
 SERVER_SETUP_PROMPT.md
+
+# Sample challenges ship their player files in dist/
+!CTFd/bulk_upload/samples/**/dist/

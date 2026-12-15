@@ -135,5 +135,9 @@ def apply_home_branding(page):
     }
     if banner:
         paths.add(urlsplit(banner).path)
-    if src.startswith("/") and not src.startswith("//") and src.partition("?")[0] in paths:
+    if (
+        src.startswith("/")
+        and not src.startswith("//")
+        and src.partition("?")[0] in paths
+    ):
         page.content = home_content(banner)

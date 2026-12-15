@@ -5,6 +5,7 @@ Allocation has to be safe across gunicorn workers, so it is backed by an
 atomic Redis lock (``port_lock:<port>``) and cross-checked against the
 database rows of live instances.
 """
+
 import logging
 import random
 import socket
@@ -34,8 +35,8 @@ class PortManager:
     # ------------------------------------------------------------------
     def _get_port_range(self):
         """Get current port range from config (re-read on every call)."""
-        config_start = ContainerConfig.get('port_range_start')
-        config_end = ContainerConfig.get('port_range_end')
+        config_start = ContainerConfig.get("port_range_start")
+        config_end = ContainerConfig.get("port_range_end")
 
         try:
             start = int(config_start) if config_start else self._default_start
@@ -72,7 +73,7 @@ class PortManager:
         from ..models.instance import ContainerInstance
 
         instances = ContainerInstance.query.filter(
-            ContainerInstance.status.in_(['running', 'provisioning', 'stopping'])
+            ContainerInstance.status.in_(["running", "provisioning", "stopping"])
         ).all()
 
         used_ports = set()
@@ -95,11 +96,13 @@ class PortManager:
         try:
             from CTFd.cache import cache
 
-            client = getattr(cache, 'cache', None)
+            client = getattr(cache, "cache", None)
             if client is None:
                 return None
-            raw = getattr(client, '_write_client', None) or getattr(client, '_client', None)
-            if raw is None or not hasattr(raw, 'set'):
+            raw = getattr(client, "_write_client", None) or getattr(
+                client, "_client", None
+            )
+            if raw is None or not hasattr(raw, "set"):
                 return None
             return raw
         except Exception as e:  # noqa: BLE001
@@ -151,7 +154,7 @@ class PortManager:
 
     def release_ports(self, ports):
         """Release several ports at once."""
-        for port in set(p for p in (ports or []) if p):
+        for port in {p for p in (ports or []) if p}:
             self.release_port(port)
 
     # ------------------------------------------------------------------
@@ -193,8 +196,7 @@ class PortManager:
         self.release_ports(allocated)
 
         raise Exception(
-            f"Not enough available ports in range {start}-{end} "
-            f"(requested {count})"
+            f"Not enough available ports in range {start}-{end} (requested {count})"
         )
 
     def allocate_port(self) -> int:
@@ -213,7 +215,7 @@ class PortManager:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             try:
-                sock.bind(('127.0.0.1', port))
+                sock.bind(("127.0.0.1", port))
                 return True
             except OSError:
                 return False

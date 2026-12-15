@@ -1,6 +1,12 @@
 from CTFd.models import Users
 from CTFd.utils import set_config
-from tests.helpers import create_ctfd, destroy_ctfd, gen_challenge, gen_solve, register_user
+from tests.helpers import (
+    create_ctfd,
+    destroy_ctfd,
+    gen_challenge,
+    gen_solve,
+    register_user,
+)
 
 
 def test_certificate_verify_valid_vs_tampered():
@@ -19,6 +25,11 @@ def test_certificate_verify_valid_vs_tampered():
         assert r.status_code == 200 and b"player" in r.data
         bad = good[:-1] + ("0" if good[-1] != "0" else "1")
         assert c.get(f"/certificate/verify/{bad}").status_code == 404
-        assert c.get(f"/certificate/verify/u{uid + 1}-{good.split('-')[1]}").status_code == 404  # other account
-        assert c.get(f"/certificate/verify/t{uid}-{good.split('-')[1]}").status_code == 404  # wrong kind
+        assert (
+            c.get(f"/certificate/verify/u{uid + 1}-{good.split('-')[1]}").status_code
+            == 404
+        )  # other account
+        assert (
+            c.get(f"/certificate/verify/t{uid}-{good.split('-')[1]}").status_code == 404
+        )  # wrong kind
     destroy_ctfd(app)

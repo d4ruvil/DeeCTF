@@ -111,12 +111,15 @@ def test_sendmail_with_mailgun_from_config_file(fake_post_request):
         assert args[0] == "https://api.mailgun.net/v3/file.faked.com/messages"
         assert kwargs["auth"] == ("api", "key-1234567890-file-config")
         assert kwargs["timeout"] == 1.0
-        assert kwargs["data"] == {
-            "to": ["user@user.com"],
-            "text": "this is a test",
-            "from": "DeeCTF <noreply@examplectf.com>",  # DeeCTF: get_config maps a stored 'CTFd' event name to 'DeeCTF'
-            "subject": "Message from DeeCTF",
-        }
+        assert (
+            kwargs["data"]
+            == {
+                "to": ["user@user.com"],
+                "text": "this is a test",
+                "from": "DeeCTF <noreply@examplectf.com>",  # DeeCTF: get_config maps a stored 'CTFd' event name to 'DeeCTF'
+                "subject": "Message from DeeCTF",
+            }
+        )
 
         assert fake_response.status_code == 200
         assert status is True
@@ -152,12 +155,15 @@ def test_sendmail_with_mailgun_from_db_config(fake_post_request):
         assert args[0] == "https://api.mailgun.net/v3/db.faked.com/messages"
         assert kwargs["auth"] == ("api", "key-1234567890-db-config")
         assert kwargs["timeout"] == 1.0
-        assert kwargs["data"] == {
-            "to": ["user@user.com"],
-            "text": "this is a test",
-            "from": "DeeCTF <noreply@examplectf.com>",  # DeeCTF: get_config maps a stored 'CTFd' event name to 'DeeCTF'
-            "subject": "Message from DeeCTF",
-        }
+        assert (
+            kwargs["data"]
+            == {
+                "to": ["user@user.com"],
+                "text": "this is a test",
+                "from": "DeeCTF <noreply@examplectf.com>",  # DeeCTF: get_config maps a stored 'CTFd' event name to 'DeeCTF'
+                "subject": "Message from DeeCTF",
+            }
+        )
 
         assert fake_response.status_code == 200
         assert status is True

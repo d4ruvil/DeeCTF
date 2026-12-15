@@ -18,27 +18,47 @@ import threading
 from types import SimpleNamespace
 
 import requests
-from markupsafe import escape
 from flask import Blueprint, current_app, redirect, render_template, request, url_for
+from markupsafe import escape
 from sqlalchemy import event, select
 from sqlalchemy.orm import Session, object_session
 
 from CTFd.cache import clear_standings
+from CTFd.models import (
+    Awards,
+    Challenges,
+    Configs,
+    Notifications,
+    Solves,
+    Teams,
+    Users,
+    db,
+)
 from CTFd.plugins.dynamic_challenges import decay
-from CTFd.models import Awards, Challenges, Configs, Notifications, Solves, Teams, Users, db
 from CTFd.utils import set_config
 from CTFd.utils.decorators import admins_only
 
 log = logging.getLogger("blood")
 PLACES = ("First", "Second", "Third")
 DEFAULTS = {
-    "blood_enabled": "0", "blood_pct1": "30", "blood_pct2": "20", "blood_pct3": "10",
-    "blood_announce_all": "0", "blood_notify": "0",
-    "blood_discord": "", "blood_tg_token": "", "blood_tg_chat": "", "blood_base": "initial",
+    "blood_enabled": "0",
+    "blood_pct1": "30",
+    "blood_pct2": "20",
+    "blood_pct3": "10",
+    "blood_announce_all": "0",
+    "blood_notify": "0",
+    "blood_discord": "",
+    "blood_tg_token": "",
+    "blood_tg_chat": "",
+    "blood_base": "initial",
 }
 # admin endpoint:METHOD whose success can change who holds a place -> rebuild everything
-REBUILD_ON = {"api.submissions_submission:DELETE", "api.users_user_public:DELETE", "api.teams_team_public:DELETE",
-              "api.awards_award:DELETE"}
+REBUILD_ON = {
+    "api.submissions_submission:DELETE",
+    "api.users_user_public:DELETE",
+    "api.teams_team_public:DELETE",
+    "api.awards_award:DELETE",
+}
 ACCOUNT_PATCH = {"api.users_user_public", "api.teams_team_public"}
 
 
@@ -49,13 +69,21 @@ class BloodAwards(db.Model):
     challenge_id = db.Column(db.Integer, index=True)
     place = db.Column(db.Integer)
     solve_id = db.Column(db.Integer)
-    award_id = db.Column(db.Integer, db.ForeignKey("awards.id", ondelete="CASCADE"))  # NULL when bonus is 0
+    award_id = db.Column(
+        db.Integer, db.ForeignKey("awards.id", ondelete="CASCADE")
+    )  # NULL when bonus is 0
     announced = db.Column(db.Boolean, default=False)
 
 
 def _conf(s):
-    rows = dict(s.execute(select(Configs.key, Configs.value).where(Configs.key.in_(DEFAULTS))).all())
-    return {k: (rows.get(k) if rows.get(k) is not None else d) for k, d in DEFAULTS.items()}
+    rows = dict(
+        s.execute(
+            select(Configs.key, Configs.value).where(Configs.key.in_(DEFAULTS))
+        ).all()
+    )
+    return {
+        k: (rows.get(k) if rows.get(k) is not None else d) for k, d in DEFAULTS.items()
+    }
 
 
 def _on(v):
@@ -70,7 +98,10 @@ def _pct(v):
 
 
 def _users_mode(s):
-    return s.execute(select(Configs.value).where(Configs.key == "user_mode")).scalar() == "users"
+    return (
+        s.execute(select(Configs.value).where(Configs.key == "user_mode")).scalar()
+        == "users"
+    )
 
 
 def _eligible(s, cid, users):
@@ -91,9 +122,17 @@ def _name(s, solve, users):
 
 
 def _base(chal, place, how):
-    if how != "current" or chal.function not in decay.DECAY_FUNCTIONS or not chal.initial:
-        return chal.initial or chal.value or 0  # dynamic: initial value, not the decayed one
-    ns = SimpleNamespace(initial=chal.initial, minimum=chal.minimum or 0, decay=chal.decay or 0)  # f may write decay
+    if (
+        how != "current"
+        or chal.function not in decay.DECAY_FUNCTIONS
+        or not chal.initial
+    ):
+        return (
+            chal.initial or chal.value or 0
+        )  # dynamic: initial value, not the decayed one
+    ns = SimpleNamespace(
+        initial=chal.initial, minimum=chal.minimum or 0, decay=chal.decay or 0
+    )  # f may write decay
     orig = decay.get_solve_count
     decay.get_solve_count = lambda c: place - 1  # no I/O in between: safe under gevent
     try:
@@ -119,7 +158,10 @@ def recompute(cid, mode="rebuild", fresh=()):
         if chal and on:
             for place, solve in enumerate(_eligible(s, cid, users), 1):
                 base = _base(chal, place, conf["blood_base"])
-                want[place] = (solve, round(base * _pct(conf[f"blood_pct{place}"]) / 100))
+                want[place] = (
+                    solve,
+                    round(base * _pct(conf[f"blood_pct{place}"]) / 100),
+                )
         for b in s.query(BloodAwards).filter_by(challenge_id=cid).all():
             w = want.get(b.place)
             award = s.get(Awards, b.award_id) if b.award_id else None
@@ -135,25 +177,46 @@ def recompute(cid, mode="rebuild", fresh=()):
             award_id = None
             if value > 0:
                 a = Awards(
-                    user_id=solve.user_id, team_id=solve.team_id, value=value, date=solve.date,
-                    name=f"{PLACES[place - 1]} blood: {chal.name}"[:80], category="Blood",
+                    user_id=solve.user_id,
+                    team_id=solve.team_id,
+                    value=value,
+                    date=solve.date,
+                    name=f"{PLACES[place - 1]} blood: {chal.name}"[:80],
+                    category="Blood",
                     description=f"{PLACES[place - 1]} solver of {chal.name}",
                 )
                 s.add(a)
                 s.flush()
                 award_id = a.id
-            s.add(BloodAwards(challenge_id=cid, place=place, solve_id=solve.id, award_id=award_id,
-                              announced=mode != "insert"))
+            s.add(
+                BloodAwards(
+                    challenge_id=cid,
+                    place=place,
+                    solve_id=solve.id,
+                    award_id=award_id,
+                    announced=mode != "insert",
+                )
+            )
         s.flush()
         if fresh:
             # Claim announcements under the lock: exactly one worker announces each place.
-            for b in s.query(BloodAwards).filter(BloodAwards.challenge_id == cid,
-                                                 BloodAwards.solve_id.in_(fresh), BloodAwards.announced.is_(False)):
+            for b in s.query(BloodAwards).filter(
+                BloodAwards.challenge_id == cid,
+                BloodAwards.solve_id.in_(fresh),
+                BloodAwards.announced.is_(False),
+            ):
                 b.announced = True
                 if b.place == 1 or _on(conf["blood_announce_all"]):
-                    out.append(f"🩸 {PLACES[b.place - 1]} blood on {chal.name} by {_name(s, s.get(Solves, b.solve_id), users)}")
+                    out.append(
+                        f"🩸 {PLACES[b.place - 1]} blood on {chal.name} by {_name(s, s.get(Solves, b.solve_id), users)}"
+                    )
             if out and _on(conf["blood_notify"]):
-                notes = [Notifications(title="First blood" if "First" in t else "Blood", content=t) for t in out]
+                notes = [
+                    Notifications(
+                        title="First blood" if "First" in t else "Blood", content=t
+                    )
+                    for t in out
+                ]
                 s.add_all(notes)
     clear_standings()
     if out:
@@ -164,7 +227,8 @@ def recompute(cid, mode="rebuild", fresh=()):
 def rebuild_all():
     with Session(db.engine) as s:
         ids = {i for (i,) in s.execute(select(Challenges.id))} | {
-            i for (i,) in s.execute(select(BloodAwards.challenge_id))}
+            i for (i,) in s.execute(select(BloodAwards.challenge_id))
+        }
     for cid in sorted(ids):
         recompute(cid)
 
@@ -177,8 +241,13 @@ def send(text, conf):
     if conf.get("blood_discord"):
         targets.append(("Discord", conf["blood_discord"], {"json": {"content": text}}))
     if conf.get("blood_tg_token") and conf.get("blood_tg_chat"):
-        targets.append(("Telegram", f"https://api.telegram.org/bot{conf['blood_tg_token']}/sendMessage",
-                        {"data": {"chat_id": conf["blood_tg_chat"], "text": text}}))
+        targets.append(
+            (
+                "Telegram",
+                f"https://api.telegram.org/bot{conf['blood_tg_token']}/sendMessage",
+                {"data": {"chat_id": conf["blood_tg_chat"], "text": text}},
+            )
+        )
     for name, url, kw in targets:
         try:
             r = requests.post(url, timeout=5, **kw)
@@ -194,9 +263,20 @@ def send(text, conf):
 def _announce(texts, conf, notes):
     for n in notes:
         try:
-            current_app.events_manager.publish(type="notification", data={
-                "id": n.id, "title": n.title, "content": n.content, "html": str(escape(n.content)),
-                "date": n.date.isoformat(), "user_id": None, "team_id": None, "type": "toast", "sound": True})
+            current_app.events_manager.publish(
+                type="notification",
+                data={
+                    "id": n.id,
+                    "title": n.title,
+                    "content": n.content,
+                    "html": str(escape(n.content)),
+                    "date": n.date.isoformat(),
+                    "user_id": None,
+                    "team_id": None,
+                    "type": "toast",
+                    "sound": True,
+                },
+            )
         except Exception:  # no app context etc.: the notification row still exists
             log.exception("blood notification publish failed")
     # gevent workers patch threading, so this is a greenlet: never blocks the solve.
@@ -249,7 +329,9 @@ def page():
                 set_config("blood_discord", url)
             set_config("blood_tg_token", (f.get("tg_token") or "").strip())
             set_config("blood_tg_chat", (f.get("tg_chat") or "").strip())
-            set_config("blood_base", "current" if f.get("base") == "current" else "initial")
+            set_config(
+                "blood_base", "current" if f.get("base") == "current" else "initial"
+            )
             rebuild_all()
             msg = "Saved and applied to existing solves."
         elif action == "recalc":
@@ -258,7 +340,10 @@ def page():
         elif action == "test":
             with Session(db.engine) as s:
                 conf = _conf(s)
-            if not (conf["blood_discord"] or (conf["blood_tg_token"] and conf["blood_tg_chat"])):
+            if not (
+                conf["blood_discord"]
+                or (conf["blood_tg_token"] and conf["blood_tg_chat"])
+            ):
                 err = "No Discord webhook or Telegram bot configured"
             else:
                 errors = send("🩸 Test message from DeeCTF first blood", conf)
@@ -270,13 +355,27 @@ def page():
         conf = _conf(s)
         users = _users_mode(s)
         rows = []
-        for b in s.query(BloodAwards).order_by(BloodAwards.challenge_id, BloodAwards.place):
+        for b in s.query(BloodAwards).order_by(
+            BloodAwards.challenge_id, BloodAwards.place
+        ):
             chal, solve = s.get(Challenges, b.challenge_id), s.get(Solves, b.solve_id)
             award = s.get(Awards, b.award_id) if b.award_id else None
-            rows.append({"chal": chal.name if chal else f"#{b.challenge_id}", "place": PLACES[b.place - 1],
-                         "who": _name(s, solve, users) if solve else "?", "value": award.value if award else 0})
-    return render_template("blood/admin.html", conf=conf, on=_on, rows=rows, msg=msg or request.args.get("msg"),
-                           err=err)
+            rows.append(
+                {
+                    "chal": chal.name if chal else f"#{b.challenge_id}",
+                    "place": PLACES[b.place - 1],
+                    "who": _name(s, solve, users) if solve else "?",
+                    "value": award.value if award else 0,
+                }
+            )
+    return render_template(
+        "blood/admin.html",
+        conf=conf,
+        on=_on,
+        rows=rows,
+        msg=msg or request.args.get("msg"),
+        err=err,
+    )
 
 
 def _touches_flags():
@@ -287,9 +386,14 @@ def _touches_flags():
 def _after_admin_change(response):
     """Rebuild after admin changes that can move places. Idempotent, never announces."""
     ep = f"{request.endpoint}:{request.method}"
-    if response.status_code < 300 and (ep in REBUILD_ON or (
-            request.method == "PATCH" and request.endpoint in ACCOUNT_PATCH
-            and _touches_flags())):
+    if response.status_code < 300 and (
+        ep in REBUILD_ON
+        or (
+            request.method == "PATCH"
+            and request.endpoint in ACCOUNT_PATCH
+            and _touches_flags()
+        )
+    ):
         with Session(db.engine) as s:
             on = _on(_conf(s)["blood_enabled"]) or s.query(BloodAwards.id).first()
         if on:

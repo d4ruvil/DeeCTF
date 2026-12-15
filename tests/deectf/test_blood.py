@@ -1,11 +1,20 @@
 from CTFd.models import Awards
 from tests.deectf import admin, post_form
-from tests.helpers import create_ctfd, destroy_ctfd, gen_challenge, gen_flag, login_as_user, register_user
+from tests.helpers import (
+    create_ctfd,
+    destroy_ctfd,
+    gen_challenge,
+    gen_flag,
+    login_as_user,
+    register_user,
+)
 
 
 def _solve(app, user, cid):
     c = login_as_user(app, name=user)
-    r = c.post("/api/v1/challenges/attempt", json={"challenge_id": cid, "submission": "flag"})
+    r = c.post(
+        "/api/v1/challenges/attempt", json={"challenge_id": cid, "submission": "flag"}
+    )
     assert r.get_json()["data"]["status"] == "correct"
 
 
@@ -31,7 +40,15 @@ def test_blood_enabled_gives_30_percent_to_first_solver():
     app = create_ctfd()
     with app.app_context():
         cid = _setup(app)
-        r = post_form(admin(app), "/admin/blood", action="settings", enabled="1", pct1="30", pct2="20", pct3="10")
+        r = post_form(
+            admin(app),
+            "/admin/blood",
+            action="settings",
+            enabled="1",
+            pct1="30",
+            pct2="20",
+            pct3="10",
+        )
         assert r.status_code == 302
         _solve(app, "first", cid)
         _solve(app, "second", cid)

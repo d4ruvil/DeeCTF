@@ -98,6 +98,8 @@ class ScoreboardDetail(Resource):
         bracket_id = request.args.get("bracket_id")
         # DeeCTF ops: load all challenges once so `solve.challenge` inside get_scoreboard_detail
         # hits the session identity map instead of one query per challenge (N+1).
-        challenges = Challenges.query.options(load_only(Challenges.id, Challenges.value)).all()  # noqa: F841
+        _challenges = Challenges.query.options(
+            load_only(Challenges.id, Challenges.value)
+        ).all()
         response = get_scoreboard_detail(count=count, bracket_id=bracket_id)
         return {"success": True, "data": response}

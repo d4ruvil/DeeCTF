@@ -44,7 +44,13 @@ jobs:
 
       - name: Lint docker-compose
         run: |
-            docker compose -f docker-compose.yml config
+            docker compose -f docker-compose.yml config --quiet
+        env:
+            # Real values live in .env on the server; dummies are enough to validate the file.
+            SECRET_KEY: ci
+            MARIADB_ROOT_PASSWORD: ci
+            MARIADB_PASSWORD: ci
+            DOCKER_GUARD_TOKEN: ci
 
       - name: Lint translations
         run: |

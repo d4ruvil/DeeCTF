@@ -28,7 +28,20 @@ from CTFd.utils.decorators import admins_only
 bp = Blueprint("ops", __name__, template_folder="templates")
 
 K = "deectf_ops:"
-BUCKETS = (5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 30000)  # ms upper bounds
+BUCKETS = (
+    5,
+    10,
+    25,
+    50,
+    100,
+    250,
+    500,
+    1000,
+    2500,
+    5000,
+    10000,
+    30000,
+)  # ms upper bounds
 SKIP = {"views.themes", "views.themes_beta", "views.files", "static"}
 
 
@@ -40,7 +53,12 @@ def _start():
 def _record(resp):
     t0 = g.pop("ops_t0", None)
     ep = request.endpoint
-    if t0 is None or ep in SKIP or (ep or "").endswith(".static") or (ep or "").endswith("assets"):
+    if (
+        t0 is None
+        or ep in SKIP
+        or (ep or "").endswith(".static")
+        or (ep or "").endswith("assets")
+    ):
         return resp
     try:
         r = redis()
@@ -50,18 +68,27 @@ def _record(resp):
         minute, status = int(time.time() // 60), resp.status_code
         p = r.pipeline(transaction=False)
         lat = f"{K}lat:{minute}"
-        p.hincrby(lat, f"{ep or 'unmatched'}|{BUCKETS[min(bisect_left(BUCKETS, ms), len(BUCKETS) - 1)]}", 1)
+        p.hincrby(
+            lat,
+            f"{ep or 'unmatched'}|{BUCKETS[min(bisect_left(BUCKETS, ms), len(BUCKETS) - 1)]}",
+            1,
+        )
         p.expire(lat, 900)
         st = f"{K}st:{minute}"
         p.hincrby(st, "all", 1)
         if status >= 400:
             p.hincrby(st, "5xx" if status >= 500 else "4xx", 1)
         if status >= 500:
-            p.lpush(K + "err", json.dumps([int(time.time()), request.method, request.path[:200], status]))
+            p.lpush(
+                K + "err",
+                json.dumps(
+                    [int(time.time()), request.method, request.path[:200], status]
+                ),
+            )
             p.ltrim(K + "err", 0, 49)
         p.expire(st, 3600)
         p.execute()
-    except Exception:  # noqa: BLE001 - metrics must never break a request
+    except Exception:  # noqa: BLE001, S110
         pass
     return resp
 
@@ -83,9 +110,17 @@ def _host():
         k, v = line.split(":", 1)
         mem[k] = int(v.split()[0]) * 1024
     disks = {}
-    for label, path in (("uploads", current_app.config.get("UPLOAD_FOLDER") or "/"), ("/", "/")):
+    for label, path in (
+        ("uploads", current_app.config.get("UPLOAD_FOLDER") or "/"),
+        ("/", "/"),
+    ):
         d = shutil.disk_usage(path)
-        disks[label] = {"path": path, "free": d.free, "total": d.total, "free_pct": round(100 * d.free / d.total, 1)}
+        disks[label] = {
+            "path": path,
+            "free": d.free,
+            "total": d.total,
+            "free_pct": round(100 * d.free / d.total, 1),
+        }
     total, avail = mem.get("MemTotal", 0), mem.get("MemAvailable", 0)
     return {
         "view": "ctfd container view",
@@ -112,11 +147,15 @@ def _instances():
     )
     per = {}
     for cid, name, status, n in rows:
-        per.setdefault(cid, {"challenge_id": cid, "name": name, "running": 0, "starting": 0})
+        per.setdefault(
+            cid, {"challenge_id": cid, "name": name, "running": 0, "starting": 0}
+        )
         per[cid]["running" if status == "running" else "starting"] += n
     since = datetime.utcnow() - timedelta(minutes=30)
     failed = ci.query.filter(ci.status == "error", ci.created_at >= since).count()
-    failed10 = ci.query.filter(ci.status == "error", ci.created_at >= datetime.utcnow() - timedelta(minutes=10)).count()
+    failed10 = ci.query.filter(
+        ci.status == "error", ci.created_at >= datetime.utcnow() - timedelta(minutes=10)
+    ).count()
     return {
         "running": sum(p["running"] for p in per.values()),
         "starting": sum(p["starting"] for p in per.values()),
@@ -135,8 +174,12 @@ def _docker():
         return {"ok": False, "error": "docker not connected"}
     try:
         i = d.client.info()  # GET /info is on the docker-guard allowlist (read-only)
-        return {"ok": True, "containers": i.get("Containers"), "running": i.get("ContainersRunning"),
-                "images": i.get("Images")}
+        return {
+            "ok": True,
+            "containers": i.get("Containers"),
+            "running": i.get("ContainersRunning"),
+            "images": i.get("Images"),
+        }
     except Exception as e:  # noqa: BLE001
         return {"ok": False, "error": str(e)[:200]}
 
@@ -167,7 +210,9 @@ def _activity(now_min):
         .scalar()
     )
     per = Counter()
-    for typ, date in db.session.query(Submissions.type, Submissions.date).filter(Submissions.date >= since):
+    for typ, date in db.session.query(Submissions.type, Submissions.date).filter(
+        Submissions.date >= since
+    ):
         per[(typ, int((date - datetime(1970, 1, 1)).total_seconds() // 60))] += 1
     mins = range(now_min - 29, now_min + 1)
     return {
@@ -195,7 +240,10 @@ def _errors(now_min):
             ep, b = k.decode().rsplit("|", 1)
             hists.setdefault(ep, Counter())[int(b)] += int(v)
     slow = sorted(
-        ({"endpoint": ep, "p95_ms": _p95(h), "count": sum(h.values())} for ep, h in hists.items()),
+        (
+            {"endpoint": ep, "p95_ms": _p95(h), "count": sum(h.values())}
+            for ep, h in hists.items()
+        ),
         key=lambda x: -x["p95_ms"],
     )[:10]
     last5 = st[-5:]
@@ -207,7 +255,10 @@ def _errors(now_min):
         "busy_per_min": [s.get("busy", 0) for s in st],
         "e5xx_5m": sum(s.get("5xx", 0) for s in last5),
         "req_5m": sum(s.get("all", 0) for s in last5),
-        "recent_5xx": [dict(zip(("ts", "method", "path", "status"), json.loads(x))) for x in res[40]],
+        "recent_5xx": [
+            dict(zip(("ts", "method", "path", "status"), json.loads(x)))
+            for x in res[40]
+        ],
         "slow_endpoints": slow,
     }
 
@@ -216,37 +267,73 @@ def _warnings(d):
     w = []
     for label, disk in d["host"]["disks"].items():
         if disk["free_pct"] < 10:
-            w.append(("danger", f"Disk {label} ({disk['path']}) only {disk['free_pct']}% free"))
+            w.append(
+                (
+                    "danger",
+                    f"Disk {label} ({disk['path']}) only {disk['free_pct']}% free",
+                )
+            )
     if (d["host"]["mem_used_pct"] or 0) > 90:
         w.append(("danger", f"RAM {d['host']['mem_used_pct']}% used"))
     e = d["errors"]
-    if e.get("available") and e["e5xx_5m"] >= 10 and e["e5xx_5m"] >= 0.05 * max(e["req_5m"], 1):
+    if (
+        e.get("available")
+        and e["e5xx_5m"] >= 10
+        and e["e5xx_5m"] >= 0.05 * max(e["req_5m"], 1)
+    ):
         w.append(("danger", f"{e['e5xx_5m']} server errors (5xx) in the last 5 min"))
     elif e.get("available") and e["e5xx_5m"] >= 3:
         w.append(("warning", f"{e['e5xx_5m']} server errors (5xx) in the last 5 min"))
     inst = d["instances"]
     if inst.get("failed_10m", 0) >= 3:
-        w.append(("danger", f"{inst['failed_10m']} instance starts failed in the last 10 min"))
+        w.append(
+            (
+                "danger",
+                f"{inst['failed_10m']} instance starts failed in the last 10 min",
+            )
+        )
     elif inst.get("failed_10m", 0):
-        w.append(("warning", f"{inst['failed_10m']} instance start(s) failed in the last 10 min"))
+        w.append(
+            (
+                "warning",
+                f"{inst['failed_10m']} instance start(s) failed in the last 10 min",
+            )
+        )
     if e.get("available") and sum(e["busy_per_min"][-5:]):
-        w.append(("warning", f"{sum(e['busy_per_min'][-5:])} instance starts refused as busy in the last 5 min"))
+        w.append(
+            (
+                "warning",
+                f"{sum(e['busy_per_min'][-5:])} instance starts refused as busy in the last 5 min",
+            )
+        )
     return [{"level": lv, "text": t} for lv, t in w]
 
 
 def collect():
     now_min = int(time.time() // 60)
     d = {"generated_at": int(time.time())}
-    for key, fn in (("activity", lambda: _activity(now_min)), ("instances", _instances), ("host", _host),
-                    ("docker", _docker), ("errors", lambda: _errors(now_min)), ("infra", _ping)):
+    for key, fn in (
+        ("activity", lambda: _activity(now_min)),
+        ("instances", _instances),
+        ("host", _host),
+        ("docker", _docker),
+        ("errors", lambda: _errors(now_min)),
+        ("infra", _ping),
+    ):
         try:
             d[key] = fn()
         except Exception as e:  # noqa: BLE001 - one broken panel must not blank the page
             db.session.rollback()
             d[key] = {"error": str(e)[:200]}
     d.setdefault("host", {}).setdefault("disks", {})
-    d["warnings"] = _warnings({**d, "host": {"disks": {}, "mem_used_pct": None, **d["host"]},
-                               "errors": d.get("errors", {}), "instances": d.get("instances", {})})
+    d["warnings"] = _warnings(
+        {
+            **d,
+            "host": {"disks": {}, "mem_used_pct": None, **d["host"]},
+            "errors": d.get("errors", {}),
+            "instances": d.get("instances", {}),
+        }
+    )
     return d
 
 
@@ -256,7 +343,10 @@ def live():
     msg = None
     if request.method == "POST":
         try:
-            set_config("ops_max_concurrent_starts", max(0, int(request.form.get("max_starts", 8))))
+            set_config(
+                "ops_max_concurrent_starts",
+                max(0, int(request.form.get("max_starts", 8))),
+            )
             msg = "Saved."
         except ValueError:
             msg = "Not a number."

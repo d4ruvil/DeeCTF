@@ -84,29 +84,48 @@ def sync(conn, account_id, users):
     if not account_id:
         return
     owner, col = (us, am.c.user_id) if users else (tm, am.c.team_id)
-    brackets = {r.name.strip().lower(): r.id for r in conn.execute(br.select()) if r.name}
-    audiences = {r.name.strip().lower(): r.id for r in conn.execute(aud.select()) if r.name}
+    brackets = {
+        r.name.strip().lower(): r.id for r in conn.execute(br.select()) if r.name
+    }
+    audiences = {
+        r.name.strip().lower(): r.id for r in conn.execute(aud.select()) if r.name
+    }
     managed = [a for n, a in audiences.items() if n in brackets]
     if managed:
-        conn.execute(am.delete().where(col == account_id).where(am.c.audience_id.in_(managed)))
+        conn.execute(
+            am.delete().where(col == account_id).where(am.c.audience_id.in_(managed))
+        )
     clear_accessible_module_ids()
 
-    current = conn.execute(select(owner.c.bracket_id).where(owner.c.id == account_id)).scalar()
+    current = conn.execute(
+        select(owner.c.bracket_id).where(owner.c.id == account_id)
+    ).scalar()
     mode = _config(conn, "tracks_mode")
     emails = []
     if mode == "list":
         member = us.c.id if users else us.c.team_id
-        emails = [(e or "").strip().lower() for (e,) in conn.execute(select(us.c.email).where(member == account_id))]
+        emails = [
+            (e or "").strip().lower()
+            for (e,) in conn.execute(select(us.c.email).where(member == account_id))
+        ]
     picked = next((n for n, i in brackets.items() if i == current), None)
-    track, why = decide(mode, picked, emails, parse_list(_config(conn, "tracks_list")), brackets)
+    track, why = decide(
+        mode, picked, emails, parse_list(_config(conn, "tracks_list")), brackets
+    )
     if not track:
         log.info("%s %s gets no track: %s", owner.name, account_id, why)
         return
     if current != brackets[track]:
-        conn.execute(owner.update().where(owner.c.id == account_id).values(bracket_id=brackets[track]))
+        conn.execute(
+            owner.update()
+            .where(owner.c.id == account_id)
+            .values(bracket_id=brackets[track])
+        )
         clear_standings()
     if track in audiences:
-        conn.execute(am.insert().values({"audience_id": audiences[track], col.name: account_id}))
+        conn.execute(
+            am.insert().values({"audience_id": audiences[track], col.name: account_id})
+        )
     else:
         log.warning("track %r has no audience with that name", track)
 
@@ -168,7 +187,9 @@ def _without_track():
             emails.setdefault(aid, []).append((e or "").strip().lower())
     names, out = set(brackets.values()), []
     for a in q.order_by(model.id):
-        track, why = decide(mode, brackets.get(a.bracket_id), emails.get(a.id, []), approved, names)
+        track, why = decide(
+            mode, brackets.get(a.bracket_id), emails.get(a.id, []), approved, names
+        )
         if not track:
             out.append((a.name, why))
     return out
@@ -186,19 +207,28 @@ def _track_rows():
     rows = []
     for b in Brackets.query.order_by(Brackets.id):
         mods = _find(Modules, b.name)
-        rows.append({
-            "name": b.name,
-            "teams": (Users if get_config("user_mode") == "users" else Teams).query.filter_by(bracket_id=b.id).count(),
-            "challenges": Challenges.query.filter(Challenges.module_id.in_([m.id for m in mods])).count()
-            if mods else 0,
-            "complete": bool(mods and _find(Audiences, b.name)),
-        })
+        rows.append(
+            {
+                "name": b.name,
+                "teams": (Users if get_config("user_mode") == "users" else Teams)
+                .query.filter_by(bracket_id=b.id)
+                .count(),
+                "challenges": Challenges.query.filter(
+                    Challenges.module_id.in_([m.id for m in mods])
+                ).count()
+                if mods
+                else 0,
+                "complete": bool(mods and _find(Audiences, b.name)),
+            }
+        )
     return rows
 
 
 def _rename_in_list(old, new):
     text = get_config("tracks_list") or ""
-    lines = [f"{e},{new if t == old.lower() else t}" for e, t in parse_list(text).items()]
+    lines = [
+        f"{e},{new if t == old.lower() else t}" for e, t in parse_list(text).items()
+    ]
     set_config("tracks_list", "\n".join(lines))
 
 
@@ -212,7 +242,9 @@ def page():
         if action == "add":
             if not name or "," in name:
                 err = "Track name is empty or has a comma"
-            elif _find(Brackets, name) or _find(Audiences, name) or _find(Modules, name):
+            elif (
+                _find(Brackets, name) or _find(Audiences, name) or _find(Modules, name)
+            ):
                 err = f"A bracket, audience or module named {name!r} already exists"
             else:
                 a, m = Audiences(name=name), Modules(name=name)
@@ -237,7 +269,13 @@ def page():
                 msg = f"Track {name} renamed to {new}"
         elif action == "delete":
             mods = _find(Modules, name)
-            n = Challenges.query.filter(Challenges.module_id.in_([m.id for m in mods])).count() if mods else 0
+            n = (
+                Challenges.query.filter(
+                    Challenges.module_id.in_([m.id for m in mods])
+                ).count()
+                if mods
+                else 0
+            )
             if n:
                 err = f"Track {name} still has {n} challenge(s): move them to another track or delete them first"
             else:
@@ -261,12 +299,17 @@ def page():
     for t in approved.values():
         per_track[t] = per_track.get(t, 0) + 1
     return render_template(
-        "admin/tracks.html", rows=rows, mode=get_config("tracks_mode") or "choice",
-        list_text=get_config("tracks_list") or "", per_track=per_track,
-        without=without[:200], without_count=len(without),
+        "admin/tracks.html",
+        rows=rows,
+        mode=get_config("tracks_mode") or "choice",
+        list_text=get_config("tracks_list") or "",
+        per_track=per_track,
+        without=without[:200],
+        without_count=len(without),
         who="Users" if get_config("user_mode") == "users" else "Teams",
         unknown=sorted(t for t in per_track if t not in names),
-        msg=msg or request.args.get("msg"), err=err,
+        msg=msg or request.args.get("msg"),
+        err=err,
     )
 
 

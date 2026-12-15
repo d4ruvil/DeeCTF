@@ -28,13 +28,13 @@ Contents:
 
 `docker-compose.yml` runs these services:
 
-| Service | Role | Exposed |
-|---|---|---|
-| `nginx` | HTTPS termination; port 80 only redirects to 443 | host 80, 443 |
-| `ctfd` | The DeeCTF app: gunicorn with gevent, `WORKERS=8` | internal 8000 only |
-| `db` | MariaDB 10.11, data in `.data/mysql` | internal network only |
-| `cache` | Redis with `--notify-keyspace-events Ex` (exact instance expiry), data in `.data/redis` | internal network only |
-| `docker-guard` | Docker API policy proxy; the only service that mounts `/var/run/docker.sock` | `guard` network only |
+| Service        | Role                                                                                    | Exposed               |
+| -------------- | --------------------------------------------------------------------------------------- | --------------------- |
+| `nginx`        | HTTPS termination; port 80 only redirects to 443                                        | host 80, 443          |
+| `ctfd`         | The DeeCTF app: gunicorn with gevent, `WORKERS=8`                                       | internal 8000 only    |
+| `db`           | MariaDB 10.11, data in `.data/mysql`                                                    | internal network only |
+| `cache`        | Redis with `--notify-keyspace-events Ex` (exact instance expiry), data in `.data/redis` | internal network only |
+| `docker-guard` | Docker API policy proxy; the only service that mounts `/var/run/docker.sock`            | `guard` network only  |
 
 Uploads (challenge files, author submissions, the library, archives) live in `.data/CTFd/uploads`.
 Logs are in `.data/CTFd/logs`.
@@ -106,7 +106,10 @@ and image builds then cannot resolve DNS (`pip install` fails during builds). Th
 Docker and every container on the host. Put this in `/etc/docker/daemon.json`:
 
 ```json
-{"bip": "10.200.0.1/24", "default-address-pools": [{"base": "10.201.0.0/16", "size": 24}]}
+{
+  "bip": "10.200.0.1/24",
+  "default-address-pools": [{ "base": "10.201.0.0/16", "size": 24 }]
+}
 ```
 
 Then run `sudo systemctl restart docker` and `docker compose up -d`.
@@ -253,18 +256,18 @@ authors to `docs/CHALLENGE_AUTHOR_GUIDE.md`.
 
 **Limits** card. Each limit is a whole number; leave it empty for the default:
 
-| Limit | Default |
-|---|---|
-| Admin zip, extracted | 2 GB |
-| Pending submissions per author link | 25 |
-| All author submissions on disk | 5 GB |
-| One author upload (request size) | 500 MB |
-| One author zip, extracted | 500 MB |
-| docker build memory (and swap) | 2048 MB |
-| docker build CPU shares | 512 |
-| docker build time | 15 min |
-| solve.py run time | 180 s |
-| Solve checks at once (others wait) | 2 |
+| Limit                               | Default |
+| ----------------------------------- | ------- |
+| Admin zip, extracted                | 2 GB    |
+| Pending submissions per author link | 25      |
+| All author submissions on disk      | 5 GB    |
+| One author upload (request size)    | 500 MB  |
+| One author zip, extracted           | 500 MB  |
+| docker build memory (and swap)      | 2048 MB |
+| docker build CPU shares             | 512     |
+| docker build time                   | 15 min  |
+| solve.py run time                   | 180 s   |
+| Solve checks at once (others wait)  | 2       |
 
 A yellow warning appears if a limit is larger than nginx `client_max_body_size` (4G in
 `conf/nginx/http.conf`) or Flask `MAX_CONTENT_LENGTH`. Uploads above that size are cut off before
@@ -304,23 +307,23 @@ that already exists is skipped unless you tick **overwrite conflicts**. You can 
 **Instances (classic)**, **Settings**, **Cheat Logs** and **Import**. Settings
 (`/admin/containers/settings`):
 
-| Setting | Default | Suggestion for ~350 teams |
-|---|---|---|
-| Docker Connection Type | Local | Local (= docker-guard) |
-| Connection Hostname (for users) | localhost | the **challenge** hostname or IP, not the CTFd hostname |
-| Bind Challenge Ports To (optional) | empty (0.0.0.0) | the challenge IP if you use two IPs |
-| Default Container Timeout (minutes) | 60 | 45 |
-| Default Max Renewals | 3 | 3 |
-| Renewal Extension (minutes) | 5 | 15-30 |
-| Max Concurrent Containers (per User/Team) | 3 | 2 |
-| Instances per team per challenge | 1 | 1 (teams mode only) |
-| Max Memory per Container | 512m | 256m for light web apps |
-| Max CPUs per Container | 0.5 | 0.5 |
-| Port Range Start / End | 30000 / 31000 | widen it so it holds the worst case (see below) |
-| Auto-ban Threshold | 0 (never) | 0: review cheat logs by hand |
-| Log every flag submission attempt | on | |
-| Audit Retention (days) | 7 | |
-| Discord Webhook URL | empty | optional: cheat and error alerts |
+| Setting                                   | Default         | Suggestion for ~350 teams                               |
+| ----------------------------------------- | --------------- | ------------------------------------------------------- |
+| Docker Connection Type                    | Local           | Local (= docker-guard)                                  |
+| Connection Hostname (for users)           | localhost       | the **challenge** hostname or IP, not the CTFd hostname |
+| Bind Challenge Ports To (optional)        | empty (0.0.0.0) | the challenge IP if you use two IPs                     |
+| Default Container Timeout (minutes)       | 60              | 45                                                      |
+| Default Max Renewals                      | 3               | 3                                                       |
+| Renewal Extension (minutes)               | 5               | 15-30                                                   |
+| Max Concurrent Containers (per User/Team) | 3               | 2                                                       |
+| Instances per team per challenge          | 1               | 1 (teams mode only)                                     |
+| Max Memory per Container                  | 512m            | 256m for light web apps                                 |
+| Max CPUs per Container                    | 0.5             | 0.5                                                     |
+| Port Range Start / End                    | 30000 / 31000   | widen it so it holds the worst case (see below)         |
+| Auto-ban Threshold                        | 0 (never)       | 0: review cheat logs by hand                            |
+| Log every flag submission attempt         | on              |                                                         |
+| Audit Retention (days)                    | 7               |                                                         |
+| Discord Webhook URL                       | empty           | optional: cheat and error alerts                        |
 
 The status box at the bottom must say **Reachable**. The new console shows **Docker connected**.
 
@@ -334,7 +337,7 @@ challenge can override this value with its own **Instances per team (optional ov
 
 - **Image**: it must exist on the server.
 - **Connect type**: HTTP, HTTPS or TCP.
-- **Internal Port(s)**: the ports the app listens on *inside* the container.
+- **Internal Port(s)**: the ports the app listens on _inside_ the container.
 - **Docker Command (Optional)**: `{FLAG}` in it is replaced by the instance's flag.
 - **Flag Pattern**: it must contain `<ran_N>` to give a unique flag per team. N is clamped to
   8-128. A pattern without `<ran_N>` gives everyone the same flag and turns off reuse detection.
@@ -398,11 +401,11 @@ realistic peak fits in RAM. All isolated instances share one Docker bridge netwo
 **Admin → DeeCTF → Roles** (`/admin/roles`). Staff are normal user accounts with a role. Users of
 type admin stay full owners and cannot get a role.
 
-| Role | Can do |
-|---|---|
-| author | Create challenges and edit only their own: flags, hints, tags, topics, files, solutions, and the submissions for their challenges |
-| support | View users and teams; reset passwords of plain users; view submissions; send notifications; view the scoreboard |
-| judge | Read-only scoreboard and submissions; Anti-cheat (may set case status and notes, not settings); read Writeups |
+| Role    | Can do                                                                                                                            |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| author  | Create challenges and edit only their own: flags, hints, tags, topics, files, solutions, and the submissions for their challenges |
+| support | View users and teams; reset passwords of plain users; view submissions; send notifications; view the scoreboard                   |
+| judge   | Read-only scoreboard and submissions; Anti-cheat (may set case status and notes, not settings); read Writeups                     |
 
 - **Give role**: enter a user name or email and choose a role.
 - **Assign author** gives a challenge to an author. Challenges an author creates are theirs
@@ -444,13 +447,13 @@ Players submit at `/writeups`.
 
 Configure these at the bottom of **Admin → DeeCTF → Anti-cheat**:
 
-| Field | Default |
-|---|---|
-| Too-fast solve (seconds) | 60. This is for a challenge worth the median points and is scaled by the challenge's value. Challenges below the median are ignored |
-| Shared IP: min accounts | 2 |
-| Ignore IPs | empty: IPs or CIDR ranges |
-| Hint farming: unlocks / ... within minutes | 5 / 10 |
-| Same wrong flag: min length / min accounts / max accounts | 6 / 2 / 5 |
+| Field                                                     | Default                                                                                                                             |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Too-fast solve (seconds)                                  | 60. This is for a challenge worth the median points and is scaled by the challenge's value. Challenges below the median are ignored |
+| Shared IP: min accounts                                   | 2                                                                                                                                   |
+| Ignore IPs                                                | empty: IPs or CIDR ranges                                                                                                           |
+| Hint farming: unlocks / ... within minutes                | 5 / 10                                                                                                                              |
+| Same wrong flag: min length / min accounts / max accounts | 6 / 2 / 5                                                                                                                           |
 
 **Put the college NAT or proxy IPs in Ignore IPs.** Otherwise every team behind the NAT shows up
 as "Shared IP". Real client IPs only work if players reach CTFd through nginx (`REVERSE_PROXY=true`
@@ -483,12 +486,12 @@ is set). If Cloudflare is in front, configure nginx `set_real_ip_from` and
 
 Warnings at the top:
 
-| Warning | Meaning / what to do |
-|---|---|
-| Disk ... only N% free (red, < 10 %) | Uploads or root disk nearly full. Delete old archives or backups, prune unused images |
-| RAM N% used (red, > 90 %) | Instances are eating memory. Lower Max Memory or Max Concurrent, stop idle instances |
-| N server errors (5xx) in the last 5 min | Red at ≥ 10 and ≥ 5 % of requests, yellow at ≥ 3. Check **Recent 5xx** and `docker compose logs ctfd` |
-| N instance start(s) failed in the last 10 min | Red at ≥ 3. See "Handling instance problems" |
+| Warning                                             | Meaning / what to do                                                                                                         |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Disk ... only N% free (red, < 10 %)                 | Uploads or root disk nearly full. Delete old archives or backups, prune unused images                                        |
+| RAM N% used (red, > 90 %)                           | Instances are eating memory. Lower Max Memory or Max Concurrent, stop idle instances                                         |
+| N server errors (5xx) in the last 5 min             | Red at ≥ 10 and ≥ 5 % of requests, yellow at ≥ 3. Check **Recent 5xx** and `docker compose logs ctfd`                        |
+| N instance start(s) failed in the last 10 min       | Red at ≥ 3. See "Handling instance problems"                                                                                 |
 | N instance starts refused as busy in the last 5 min | Hits on the **Max concurrent instance starts** cap. Players are told to retry in 5 s. Raise the cap if the host has headroom |
 
 **Max concurrent instance starts (0 = no cap)**, default 8: how many instances may start at the
@@ -574,22 +577,22 @@ Instance flag reuse also appears in **Instances → Cheat Logs**. The command-li
 
 ## 5. Troubleshooting
 
-| Symptom | Where to look / fix |
-|---|---|
-| Instances never start, "permission denied" | `docker compose logs docker-guard`: fix `group_add` (docker gid), then `docker compose up -d` |
-| `docker-guard: ...` error in a player message or log | `docker compose logs docker-guard` shows the `DENY` reason |
-| Status says **Unreachable** | docker-guard down, or `DOCKER_GUARD_TOKEN` differs between services. Run `docker compose ps` |
-| Builds fail on `pip install` / DNS | LAN overlaps 172.17.0.0/16: see "Docker network overlap" |
-| Build overwrote refused: "tag ... belongs to an image DeeCTF did not build" | Pick another `image:` name (use `deectf-<folder>:latest`) |
-| 502 from nginx after first boot, "Duplicate column name" in ctfd logs | MariaDB first-boot race: see "First start" |
-| Everyone logged out after a restart | `SECRET_KEY` changed or missing in `.env` |
-| Players can't log in over HTTP | `SESSION_COOKIE_SECURE=true`: use HTTPS |
-| A team sees the wrong challenges | Admin → Tracks → "Without a track" shows why; `docker compose logs ctfd \| grep tracks` |
-| Upload refused before reaching DeeCTF | nginx `client_max_body_size` (4G) or a Bulk Upload limit |
-| Author link returns 404 | Link revoked, or token mistyped |
-| Approval / waitlist emails not sent | Config → Email Notifications not set up |
-| Solve check stuck "waiting for a free slot" | Raise "Solve checks at once" in Limits, or wait |
-| Leftover solve-check containers | `docker rm -f $(docker ps -aq -f label=deectf.solvecheck)` |
+| Symptom                                                                     | Where to look / fix                                                                           |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Instances never start, "permission denied"                                  | `docker compose logs docker-guard`: fix `group_add` (docker gid), then `docker compose up -d` |
+| `docker-guard: ...` error in a player message or log                        | `docker compose logs docker-guard` shows the `DENY` reason                                    |
+| Status says **Unreachable**                                                 | docker-guard down, or `DOCKER_GUARD_TOKEN` differs between services. Run `docker compose ps`  |
+| Builds fail on `pip install` / DNS                                          | LAN overlaps 172.17.0.0/16: see "Docker network overlap"                                      |
+| Build overwrote refused: "tag ... belongs to an image DeeCTF did not build" | Pick another `image:` name (use `deectf-<folder>:latest`)                                     |
+| 502 from nginx after first boot, "Duplicate column name" in ctfd logs       | MariaDB first-boot race: see "First start"                                                    |
+| Everyone logged out after a restart                                         | `SECRET_KEY` changed or missing in `.env`                                                     |
+| Players can't log in over HTTP                                              | `SESSION_COOKIE_SECURE=true`: use HTTPS                                                       |
+| A team sees the wrong challenges                                            | Admin → Tracks → "Without a track" shows why; `docker compose logs ctfd \| grep tracks`       |
+| Upload refused before reaching DeeCTF                                       | nginx `client_max_body_size` (4G) or a Bulk Upload limit                                      |
+| Author link returns 404                                                     | Link revoked, or token mistyped                                                               |
+| Approval / waitlist emails not sent                                         | Config → Email Notifications not set up                                                       |
+| Solve check stuck "waiting for a free slot"                                 | Raise "Solve checks at once" in Limits, or wait                                               |
+| Leftover solve-check containers                                             | `docker rm -f $(docker ps -aq -f label=deectf.solvecheck)`                                    |
 
 Logs:
 
@@ -613,6 +616,7 @@ Logs:
   7. that the newest backup is less than 26 h old.
 
   It prints PASS or FAIL.
+
 - Run a single self-check:
   `docker compose exec -T -w /opt/CTFd -e PYTHONPATH=/opt/CTFd ctfd python CTFd/<feature>/selfcheck.py`.
   The features are anticheat, archive, blood, bulk_upload, certificates, library, ops, roles,
@@ -640,80 +644,80 @@ Logs:
 Global DeeCTF config keys are stored in CTFd's `config` table. Container settings are stored in
 the `container_config` table.
 
-| Key | Default | Set in |
-|---|---|---|
-| `tracks_mode` | `choice` | Admin → Tracks → Who decides a team's track? |
-| `tracks_list` | empty | Admin → Tracks → Email list |
-| `bulk_categories` | Web, Crypto, Pwn, Reverse, Forensics, OSINT, Misc | Bulk Upload → Form options |
-| `bulk_difficulties` | Easy, Medium, Hard | Bulk Upload → Form options |
-| `bulk_points_min` / `bulk_points_max` | 10 / 1000 | Bulk Upload → Form options |
-| `bulk_limit_max_unzipped` | 2 GB | Bulk Upload → Limits |
-| `bulk_limit_max_pending_per_link` | 25 | Bulk Upload → Limits |
-| `bulk_limit_max_subs_bytes` | 5 GB | Bulk Upload → Limits |
-| `bulk_limit_max_author_request` | 500 MB | Bulk Upload → Limits |
-| `bulk_limit_max_author_unzipped` | 500 MB | Bulk Upload → Limits |
-| `bulk_limit_build_memory` | 2 GB | Bulk Upload → Limits |
-| `bulk_limit_build_cpushares` | 512 | Bulk Upload → Limits |
-| `bulk_limit_build_timeout` | 15 min | Bulk Upload → Limits |
-| `bulk_limit_solve_timeout` | 180 s | Bulk Upload → Limits |
-| `bulk_limit_solve_concurrency` | 2 | Bulk Upload → Limits |
-| `author_links` | `{}` | Bulk Upload → Add author link / Revoke |
-| `author_notify_email` | empty | Bulk Upload → Email me on new submissions |
-| `honeypot_flags` | empty | Filled from `canaries:` on Bulk Upload import (no edit UI) |
-| `anticheat_fast_seconds` | 60 | Anti-cheat → Settings |
-| `anticheat_ip_min` | 2 | Anti-cheat → Settings |
-| `anticheat_ignore_ips` | empty | Anti-cheat → Settings |
-| `anticheat_hint_min` / `anticheat_hint_minutes` | 5 / 10 | Anti-cheat → Settings |
-| `anticheat_wrong_min_len` / `_min_accs` / `_max_accs` | 6 / 2 / 5 | Anti-cheat → Settings |
-| `twofa_require_admins` | off | Login & 2FA |
-| `twofa_allow_players` | on | Login & 2FA |
-| `social_<google\|github\|ctftime>_id` / `_secret` | empty (provider off) | Login & 2FA → Social login |
-| `reg_mode` | `open` | Registration → Mode |
-| `reg_max_users` / `reg_max_teams` | 0 (no cap) | Registration |
-| `reg_autopromote` | on | Registration |
-| `blood_enabled` | off | First blood |
-| `blood_pct1` / `2` / `3` | 30 / 20 / 10 | First blood |
-| `blood_base` | `initial` | First blood → Bonus based on |
-| `blood_announce_all` / `blood_notify` | off / off | First blood |
-| `blood_discord`, `blood_tg_token`, `blood_tg_chat` | empty | First blood → Announcements |
-| `cert_enabled` | off | Certificates |
-| `cert_title` | Certificate of Achievement | Certificates |
-| `cert_sig_name` / `cert_sig_title` | empty | Certificates |
-| `cert_min_score` | 0 | Certificates |
-| `cert_wording` | `rank` | Certificates |
-| `cert_winner` | on | Certificates |
-| `ops_max_concurrent_starts` | 8 (0 = no cap) | Live ops |
-| `writeups_enabled` / `writeups_public` | off / off | Writeups |
-| `writeups_top_n` | 0 | Writeups |
-| `writeups_deadline` | 0 (none) | Writeups |
-| `writeups_scope` | `challenge` | Writeups → One writeup |
-| `writeups_formats` | `both` | Writeups → Formats |
-| `writeups_max_mb` | 10 (1-500) | Writeups |
+| Key                                                   | Default                                           | Set in                                                     |
+| ----------------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------- |
+| `tracks_mode`                                         | `choice`                                          | Admin → Tracks → Who decides a team's track?               |
+| `tracks_list`                                         | empty                                             | Admin → Tracks → Email list                                |
+| `bulk_categories`                                     | Web, Crypto, Pwn, Reverse, Forensics, OSINT, Misc | Bulk Upload → Form options                                 |
+| `bulk_difficulties`                                   | Easy, Medium, Hard                                | Bulk Upload → Form options                                 |
+| `bulk_points_min` / `bulk_points_max`                 | 10 / 1000                                         | Bulk Upload → Form options                                 |
+| `bulk_limit_max_unzipped`                             | 2 GB                                              | Bulk Upload → Limits                                       |
+| `bulk_limit_max_pending_per_link`                     | 25                                                | Bulk Upload → Limits                                       |
+| `bulk_limit_max_subs_bytes`                           | 5 GB                                              | Bulk Upload → Limits                                       |
+| `bulk_limit_max_author_request`                       | 500 MB                                            | Bulk Upload → Limits                                       |
+| `bulk_limit_max_author_unzipped`                      | 500 MB                                            | Bulk Upload → Limits                                       |
+| `bulk_limit_build_memory`                             | 2 GB                                              | Bulk Upload → Limits                                       |
+| `bulk_limit_build_cpushares`                          | 512                                               | Bulk Upload → Limits                                       |
+| `bulk_limit_build_timeout`                            | 15 min                                            | Bulk Upload → Limits                                       |
+| `bulk_limit_solve_timeout`                            | 180 s                                             | Bulk Upload → Limits                                       |
+| `bulk_limit_solve_concurrency`                        | 2                                                 | Bulk Upload → Limits                                       |
+| `author_links`                                        | `{}`                                              | Bulk Upload → Add author link / Revoke                     |
+| `author_notify_email`                                 | empty                                             | Bulk Upload → Email me on new submissions                  |
+| `honeypot_flags`                                      | empty                                             | Filled from `canaries:` on Bulk Upload import (no edit UI) |
+| `anticheat_fast_seconds`                              | 60                                                | Anti-cheat → Settings                                      |
+| `anticheat_ip_min`                                    | 2                                                 | Anti-cheat → Settings                                      |
+| `anticheat_ignore_ips`                                | empty                                             | Anti-cheat → Settings                                      |
+| `anticheat_hint_min` / `anticheat_hint_minutes`       | 5 / 10                                            | Anti-cheat → Settings                                      |
+| `anticheat_wrong_min_len` / `_min_accs` / `_max_accs` | 6 / 2 / 5                                         | Anti-cheat → Settings                                      |
+| `twofa_require_admins`                                | off                                               | Login & 2FA                                                |
+| `twofa_allow_players`                                 | on                                                | Login & 2FA                                                |
+| `social_<google\|github\|ctftime>_id` / `_secret`     | empty (provider off)                              | Login & 2FA → Social login                                 |
+| `reg_mode`                                            | `open`                                            | Registration → Mode                                        |
+| `reg_max_users` / `reg_max_teams`                     | 0 (no cap)                                        | Registration                                               |
+| `reg_autopromote`                                     | on                                                | Registration                                               |
+| `blood_enabled`                                       | off                                               | First blood                                                |
+| `blood_pct1` / `2` / `3`                              | 30 / 20 / 10                                      | First blood                                                |
+| `blood_base`                                          | `initial`                                         | First blood → Bonus based on                               |
+| `blood_announce_all` / `blood_notify`                 | off / off                                         | First blood                                                |
+| `blood_discord`, `blood_tg_token`, `blood_tg_chat`    | empty                                             | First blood → Announcements                                |
+| `cert_enabled`                                        | off                                               | Certificates                                               |
+| `cert_title`                                          | Certificate of Achievement                        | Certificates                                               |
+| `cert_sig_name` / `cert_sig_title`                    | empty                                             | Certificates                                               |
+| `cert_min_score`                                      | 0                                                 | Certificates                                               |
+| `cert_wording`                                        | `rank`                                            | Certificates                                               |
+| `cert_winner`                                         | on                                                | Certificates                                               |
+| `ops_max_concurrent_starts`                           | 8 (0 = no cap)                                    | Live ops                                                   |
+| `writeups_enabled` / `writeups_public`                | off / off                                         | Writeups                                                   |
+| `writeups_top_n`                                      | 0                                                 | Writeups                                                   |
+| `writeups_deadline`                                   | 0 (none)                                          | Writeups                                                   |
+| `writeups_scope`                                      | `challenge`                                       | Writeups → One writeup                                     |
+| `writeups_formats`                                    | `both`                                            | Writeups → Formats                                         |
+| `writeups_max_mb`                                     | 10 (1-500)                                        | Writeups                                                   |
 
 Container settings (`container_config`, set at **Instances → Settings** or in the Console's Settings tab):
 
-| Key | Default | UI label |
-|---|---|---|
-| `docker_type` | `local` | Docker Connection Type |
-| `docker_socket` | `tcp://docker-guard:2375` (from `DOCKER_HOST`) | set automatically |
-| `connection_host` | `localhost` | Connection Hostname (for users) |
-| `port_bind_ip` | empty | Bind Challenge Ports To (optional) |
-| `port_range_start` / `port_range_end` | 30000 / 31000 | Port Range Start / End |
-| `default_timeout` | 60 min | Default Container Timeout (minutes) |
-| `max_renewals` | 3 | Default Max Renewals |
-| `renew_extension_minutes` | 5 | Renewal Extension (minutes) |
-| `max_memory` / `max_cpu` | 512m / 0.5 | Max Memory / Max CPUs per Container |
-| `container_max_concurrent_count` | 3 | Max Concurrent Containers (per User/Team) |
-| `instances_per_team` | 1 | Instances per team per challenge (teams mode) |
-| `instances_per_team:<challenge id>` | unset | per-challenge "Instances per team (optional override)" |
-| `subdomain_enabled`, `subdomain_base_domain`, `subdomain_network`, `subdomain_entrypoint`, `subdomain_tls` | false, empty, `ctfd-challenges`, `web`, false | Subdomain Routing (Traefik) |
-| `isolated_network` | `ctfd-isolated` | Console → Settings |
-| `container_discord_webhook_url` | empty | Discord Webhook URL |
-| `anticheat_autoban_threshold` | 0 | Auto-ban Threshold |
-| `anticheat_log_all_attempts` | true | Log every flag submission attempt |
-| `audit_retention_days` | 7 | Audit Retention (days) |
-| `background_jobs_enabled` | true | no UI (30 s expiry sweep) |
-| `ssh_hostname`, `ssh_port`, `ssh_user`, `ssh_key_content`, `ssh_known_hosts` | empty, 22, root, empty, empty | SSH Configuration (Docker type SSH) |
+| Key                                                                                                        | Default                                        | UI label                                               |
+| ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------ |
+| `docker_type`                                                                                              | `local`                                        | Docker Connection Type                                 |
+| `docker_socket`                                                                                            | `tcp://docker-guard:2375` (from `DOCKER_HOST`) | set automatically                                      |
+| `connection_host`                                                                                          | `localhost`                                    | Connection Hostname (for users)                        |
+| `port_bind_ip`                                                                                             | empty                                          | Bind Challenge Ports To (optional)                     |
+| `port_range_start` / `port_range_end`                                                                      | 30000 / 31000                                  | Port Range Start / End                                 |
+| `default_timeout`                                                                                          | 60 min                                         | Default Container Timeout (minutes)                    |
+| `max_renewals`                                                                                             | 3                                              | Default Max Renewals                                   |
+| `renew_extension_minutes`                                                                                  | 5                                              | Renewal Extension (minutes)                            |
+| `max_memory` / `max_cpu`                                                                                   | 512m / 0.5                                     | Max Memory / Max CPUs per Container                    |
+| `container_max_concurrent_count`                                                                           | 3                                              | Max Concurrent Containers (per User/Team)              |
+| `instances_per_team`                                                                                       | 1                                              | Instances per team per challenge (teams mode)          |
+| `instances_per_team:<challenge id>`                                                                        | unset                                          | per-challenge "Instances per team (optional override)" |
+| `subdomain_enabled`, `subdomain_base_domain`, `subdomain_network`, `subdomain_entrypoint`, `subdomain_tls` | false, empty, `ctfd-challenges`, `web`, false  | Subdomain Routing (Traefik)                            |
+| `isolated_network`                                                                                         | `ctfd-isolated`                                | Console → Settings                                     |
+| `container_discord_webhook_url`                                                                            | empty                                          | Discord Webhook URL                                    |
+| `anticheat_autoban_threshold`                                                                              | 0                                              | Auto-ban Threshold                                     |
+| `anticheat_log_all_attempts`                                                                               | true                                           | Log every flag submission attempt                      |
+| `audit_retention_days`                                                                                     | 7                                              | Audit Retention (days)                                 |
+| `background_jobs_enabled`                                                                                  | true                                           | no UI (30 s expiry sweep)                              |
+| `ssh_hostname`, `ssh_port`, `ssh_user`, `ssh_key_content`, `ssh_known_hosts`                               | empty, 22, root, empty, empty                  | SSH Configuration (Docker type SSH)                    |
 
 Environment (`docker-compose.yml`): `WORKERS=8`, `SQLALCHEMY_MAX_OVERFLOW=5`, `REVERSE_PROXY=true`,
 `SESSION_COOKIE_SECURE=true`, `DOCKER_HOST=tcp://docker-guard:2375`, `DOCKER_GUARD_TOKEN`,

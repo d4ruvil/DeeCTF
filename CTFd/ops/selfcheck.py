@@ -38,13 +38,23 @@ with app.app_context():
         # ---- dashboard page + JSON
         assert admin.get("/admin/ops").status_code == 200
         d = admin.get("/admin/ops/data").get_json()
-        for k in ("activity", "instances", "host", "docker", "errors", "infra", "warnings"):
+        for k in (
+            "activity",
+            "instances",
+            "host",
+            "docker",
+            "errors",
+            "infra",
+            "warnings",
+        ):
             assert k in d, k
         for k in ("online_5m", "solves_per_min", "fails_per_min"):
             assert k in d["activity"], (k, d["activity"])
         for k in ("running", "per_challenge", "failed_30m"):
             assert k in d["instances"], (k, d["instances"])
-        assert d["host"]["view"] == "ctfd container view" and "/" in d["host"]["disks"], d["host"]
+        assert (
+            d["host"]["view"] == "ctfd container view" and "/" in d["host"]["disks"]
+        ), d["host"]
         assert "uploads" in d["host"]["disks"] and d["host"]["mem_used_pct"] is not None
         assert "db_ms" in d["infra"] and "redis_ms" in d["infra"], d["infra"]
         assert d["errors"]["available"] and len(d["errors"]["e5xx_per_min"]) == 30
@@ -69,7 +79,9 @@ with app.app_context():
         assert admin.get("/t_ops_no_such_page").status_code == 404
         assert admin.get("/t_ops_boom").status_code == 500
         after = counts()
-        assert after["4xx"] >= before["4xx"] + 1 and after["5xx"] >= before["5xx"] + 1, (before, after)
+        assert (
+            after["4xx"] >= before["4xx"] + 1 and after["5xx"] >= before["5xx"] + 1
+        ), (before, after)
         assert b"/t_ops_boom" in rd.lindex(K + "err", 0)
         d = admin.get("/admin/ops/data").get_json()
         assert any(e["path"] == "/t_ops_boom" for e in d["errors"]["recent_5xx"])
@@ -98,15 +110,22 @@ with app.app_context():
             u = Users.query.get(users[0][0])
             started = []
             orig = cu.container_service.create_instance
-            cu.container_service.create_instance = lambda **kw: started.append(kw) or (_ for _ in ()).throw(
-                RuntimeError("t_ops stub"))
+            cu.container_service.create_instance = lambda **kw: (
+                started.append(kw) or (_ for _ in ()).throw(RuntimeError("t_ops stub"))
+            )
             lock = f"deectf_ops_start_lock:{u.team_id}:{chal.id}"
             try:
                 cache.add(lock, 1, timeout=30)
                 set_config("ops_max_concurrent_starts", 8)
-                r = client(u).post("/api/v1/containers/request", json={"challenge_id": chal.id},
-                                   headers={"CSRF-Token": "n"})
-                assert r.status_code in (409, 403, 404), (r.status_code, r.data)  # 403/404: track/time gating
+                r = client(u).post(
+                    "/api/v1/containers/request",
+                    json={"challenge_id": chal.id},
+                    headers={"CSRF-Token": "n"},
+                )
+                assert r.status_code in (409, 403, 404), (
+                    r.status_code,
+                    r.data,
+                )  # 403/404: track/time gating
                 assert not started, "duplicate start was not blocked"
                 print("route-level duplicate start refused with", r.status_code)
             finally:
@@ -128,19 +147,35 @@ with app.app_context():
         target = next(i for i in cids if i not in mine)
         solves_before = {x["id"]: x["solves"] for x in warm["data"]}[target]
         score_before = c.get("/api/v1/scoreboard").get_json()
-        r = c.post("/api/v1/challenges/attempt", json={"challenge_id": target, "submission": "t_ops_wrong"},
-                   headers={"CSRF-Token": "n"})
+        r = c.post(
+            "/api/v1/challenges/attempt",
+            json={"challenge_id": target, "submission": "t_ops_wrong"},
+            headers={"CSRF-Token": "n"},
+        )
         assert r.get_json()["data"]["status"] == "incorrect", r.data
-        assert c.get("/api/v1/scoreboard").get_json() == score_before  # a fail changes nothing
+        assert (
+            c.get("/api/v1/scoreboard").get_json() == score_before
+        )  # a fail changes nothing
         idx = cids.index(target)
-        r = c.post("/api/v1/challenges/attempt", json={"challenge_id": target, "submission": f"t_ops_flag{idx}"},
-                   headers={"CSRF-Token": "n"})
+        r = c.post(
+            "/api/v1/challenges/attempt",
+            json={"challenge_id": target, "submission": f"t_ops_flag{idx}"},
+            headers={"CSRF-Token": "n"},
+        )
         assert r.get_json()["data"]["status"] == "correct", r.data
         after = {x["id"]: x for x in c.get("/api/v1/challenges").get_json()["data"]}
-        assert after[target]["solved_by_me"] and after[target]["solves"] == solves_before + 1, after[target]
+        assert (
+            after[target]["solved_by_me"]
+            and after[target]["solves"] == solves_before + 1
+        ), after[target]
         top2 = c.get("/api/v1/scoreboard/top/10").get_json()["data"]
-        assert any(s["challenge_id"] == target for e in top2.values() for s in e["solves"]), "top10 stale"
-        sb = {e["account_id"]: e["score"] for e in c.get("/api/v1/scoreboard").get_json()["data"]}
+        assert any(
+            s["challenge_id"] == target for e in top2.values() for s in e["solves"]
+        ), "top10 stale"
+        sb = {
+            e["account_id"]: e["score"]
+            for e in c.get("/api/v1/scoreboard").get_json()["data"]
+        }
         sb0 = {e["account_id"]: e["score"] for e in score_before["data"]}
         assert sb[u.team_id] > sb0[u.team_id], (sb0.get(u.team_id), sb[u.team_id])
     finally:

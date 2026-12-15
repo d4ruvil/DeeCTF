@@ -47,12 +47,16 @@ def admin():
     tok = os.environ.get("CTFD_TOKEN") or die("set CTFD_TOKEN (admin access token)")
     s = requests.Session()
     s.verify = VERIFY
-    s.headers.update({"Authorization": f"Token {tok}", "Content-Type": "application/json"})
+    s.headers.update(
+        {"Authorization": f"Token {tok}", "Content-Type": "application/json"}
+    )
     return s
 
 
 def api(s, method, path, **kw):
-    r = s.request(method, f"{URL}/api/v1{path}", timeout=60, allow_redirects=False, **kw)
+    r = s.request(
+        method, f"{URL}/api/v1{path}", timeout=60, allow_redirects=False, **kw
+    )
     if r.is_redirect or r.status_code == 401:
         die(f"{method} {path}: token invalid/expired or not admin")
     try:
@@ -80,27 +84,66 @@ def setup(a):
     if os.path.exists(STATE):
         die(f"{STATE} exists: run cleanup first")
     s, pw = admin(), secrets.token_urlsafe(12)
-    api(s, "GET", "/configs")  # admin-only: fail on a bad token BEFORE changing anything
-    teams = [{"name": f"lt-team-{t:03d}",
-              "users": [{"name": f"lt-{t:03d}-{k}", "email": f"lt-{t:03d}-{k}@example.com"} for k in (1, 2, 3)]}
-             for t in range(1, a.teams + 1)]
+    api(
+        s, "GET", "/configs"
+    )  # admin-only: fail on a bad token BEFORE changing anything
+    teams = [
+        {
+            "name": f"lt-team-{t:03d}",
+            "users": [
+                {"name": f"lt-{t:03d}-{k}", "email": f"lt-{t:03d}-{k}@example.com"}
+                for k in (1, 2, 3)
+            ],
+        }
+        for t in range(1, a.teams + 1)
+    ]
     state = {"password": pw, "teams": teams}
 
     bracket = None
     if a.track:  # Admin -> Tracks: the team picks it; in email-list mode the emails are listed too
-        brackets = {b["name"].strip().lower(): b["id"] for b in api(s, "GET", "/brackets")}
-        bracket = brackets.get(a.track.strip().lower()) or die(f"no track {a.track!r} (Admin -> Tracks)")
+        brackets = {
+            b["name"].strip().lower(): b["id"] for b in api(s, "GET", "/brackets")
+        }
+        bracket = brackets.get(a.track.strip().lower()) or die(
+            f"no track {a.track!r} (Admin -> Tracks)"
+        )
         if config(s, "tracks_mode") == "list":
-            rows = "".join(f"\n{u['email']},{a.track}" for t in teams for u in t["users"])
-            api(s, "PATCH", "/configs", json={"tracks_list": config(s, "tracks_list").rstrip("\n") + rows})
-            print(f"added {a.teams * 3} lines to the track email list (track {a.track})")
+            rows = "".join(
+                f"\n{u['email']},{a.track}" for t in teams for u in t["users"]
+            )
+            api(
+                s,
+                "PATCH",
+                "/configs",
+                json={"tracks_list": config(s, "tracks_list").rstrip("\n") + rows},
+            )
+            print(
+                f"added {a.teams * 3} lines to the track email list (track {a.track})"
+            )
 
     def make(t):
-        t["id"] = api(s, "POST", "/teams", json={"name": t["name"], "password": pw,
-                                             **({"bracket_id": bracket} if bracket else {})})["id"]
+        t["id"] = api(
+            s,
+            "POST",
+            "/teams",
+            json={
+                "name": t["name"],
+                "password": pw,
+                **({"bracket_id": bracket} if bracket else {}),
+            },
+        )["id"]
         for u in t["users"]:
-            u["id"] = api(s, "POST", "/users", json={"name": u["name"], "email": u["email"],
-                                                    "password": pw, "verified": True})["id"]
+            u["id"] = api(
+                s,
+                "POST",
+                "/users",
+                json={
+                    "name": u["name"],
+                    "email": u["email"],
+                    "password": pw,
+                    "verified": True,
+                },
+            )["id"]
             api(s, "POST", f"/teams/{t['id']}/members", json={"user_id": u["id"]})
         api(s, "PATCH", f"/teams/{t['id']}", json={"captain_id": t["users"][0]["id"]})
 
@@ -111,8 +154,12 @@ def setup(a):
                 f.result()
             except Exception as e:  # noqa: BLE001
                 errors.append(f"{t['name']}: {e}")
-    json.dump(state, open(STATE, "w"), indent=1)  # saved even on errors, so cleanup finds partial work
-    print(f"created {sum('id' in t for t in teams)} teams in {time.time() - t0:.0f}s -> {STATE}")
+    json.dump(
+        state, open(STATE, "w"), indent=1
+    )  # saved even on errors, so cleanup finds partial work
+    print(
+        f"created {sum('id' in t for t in teams)} teams in {time.time() - t0:.0f}s -> {STATE}"
+    )
     for e in errors[:10]:
         print("  ✗", e)
 
@@ -122,11 +169,19 @@ def login(name, pw):
     s = requests.Session()
     s.verify = VERIFY
     r = s.get(f"{URL}/login", timeout=60)
-    nonce = re.search(r'name="nonce"(?:[^>]*?)value="([^"]+)"', r.text) or re.search(r"csrfNonce': \"([^\"]+)", r.text)
-    r = s.post(f"{URL}/login", data={"name": name, "password": pw, "nonce": nonce.group(1)},
-               timeout=60, allow_redirects=False)
+    nonce = re.search(r'name="nonce"(?:[^>]*?)value="([^"]+)"', r.text) or re.search(
+        r"csrfNonce': \"([^\"]+)", r.text
+    )
+    r = s.post(
+        f"{URL}/login",
+        data={"name": name, "password": pw, "nonce": nonce.group(1)},
+        timeout=60,
+        allow_redirects=False,
+    )
     if r.status_code == 429:
-        raise RuntimeError("429 on login: set RATELIMIT_DISABLE=true (see top of script)")
+        raise RuntimeError(
+            "429 on login: set RATELIMIT_DISABLE=true (see top of script)"
+        )
     if r.status_code != 302:
         raise RuntimeError(f"login failed (HTTP {r.status_code})")
     page = s.get(f"{URL}/challenges", timeout=60).text  # real page load, like a player
@@ -143,7 +198,9 @@ def player(u, pw, cid):
         r["login"] = time.time() - t
         s.get(f"{URL}/api/v1/challenges", timeout=60)
         t = time.time()
-        resp = s.post(f"{URL}/api/v1/containers/request", json={"challenge_id": cid}, timeout=120)
+        resp = s.post(
+            f"{URL}/api/v1/containers/request", json={"challenge_id": cid}, timeout=120
+        )
         r["request"] = time.time() - t
         j = resp.json()
         if resp.status_code == 429:
@@ -161,11 +218,18 @@ def run(a):
     state = json.load(open(STATE))
     pw, teams = state["password"], [t for t in state["teams"] if "id" in t]
     users = [(t, u) for t in teams for u in t["users"]]
-    print(f"{len(users)} players ({len(teams)} teams) hitting challenge {a.challenge} with {a.workers} workers…")
+    print(
+        f"{len(users)} players ({len(teams)} teams) hitting challenge {a.challenge} with {a.workers} workers…"
+    )
 
     t0 = time.time()
     with ThreadPoolExecutor(a.workers) as ex:
-        res = list(ex.map(lambda tu: dict(player(tu[1], pw, a.challenge), team=tu[0]["name"]), users))
+        res = list(
+            ex.map(
+                lambda tu: dict(player(tu[1], pw, a.challenge), team=tu[0]["name"]),
+                users,
+            )
+        )
     took = time.time() - t0
 
     ok = [r for r in res if "error" not in r]
@@ -178,14 +242,22 @@ def run(a):
         per_team.setdefault(r["team"], set()).add(r["uuid"])
     dup = [t for t, u in per_team.items() if len(u) > 1]
 
-    print(f"\ndone in {took:.0f}s: {len(ok)}/{len(res)} players OK, {len(per_team)} teams got an instance")
+    print(
+        f"\ndone in {took:.0f}s: {len(ok)}/{len(res)} players OK, {len(per_team)} teams got an instance"
+    )
     for name in ("login", "request"):
         xs = [r[name] for r in ok]
         if xs:
-            print(f"  {name:8s} p50 {statistics.median(xs):.2f}s  p95 {pct(xs, .95):.2f}s  max {max(xs):.2f}s")
-    print(f"  results: created {sum(r['result'] == 'created' for r in ok)}, existing {sum(r['result'] == 'existing' for r in ok)}")
+            print(
+                f"  {name:8s} p50 {statistics.median(xs):.2f}s  p95 {pct(xs, 0.95):.2f}s  max {max(xs):.2f}s"
+            )
+    print(
+        f"  results: created {sum(r['result'] == 'created' for r in ok)}, existing {sum(r['result'] == 'existing' for r in ok)}"
+    )
     if dup:
-        print(f"  ⚠ {len(dup)} team(s) got MORE THAN ONE instance (teammates raced): {', '.join(dup[:5])}")
+        print(
+            f"  ⚠ {len(dup)} team(s) got MORE THAN ONE instance (teammates raced): {', '.join(dup[:5])}"
+        )
     for e, n in sorted(errs.items(), key=lambda x: -x[1])[:10]:
         print(f"  ✗ {n} × {e}")
 
@@ -196,15 +268,25 @@ def run(a):
     deadline, status = time.time() + a.wait, {}
     while time.time() < deadline:
         with ThreadPoolExecutor(a.workers) as ex:
-            got = ex.map(lambda kv: (kv[0], kv[1].get(f"{URL}/api/v1/containers/info/{a.challenge}", timeout=60).json().get("status")),
-                         [kv for kv in first.items() if status.get(kv[0]) != "running"])
+            got = ex.map(
+                lambda kv: (
+                    kv[0],
+                    kv[1]
+                    .get(f"{URL}/api/v1/containers/info/{a.challenge}", timeout=60)
+                    .json()
+                    .get("status"),
+                ),
+                [kv for kv in first.items() if status.get(kv[0]) != "running"],
+            )
             status.update(got)
         n = sum(v == "running" for v in status.values())
         print(f"  running: {n}/{len(first)}  ({time.time() - t0:.0f}s since start)")
         if n == len(first):
             break
         time.sleep(5)
-    print("\nNow check the server:  docker ps --filter label=ctfd.managed=true | wc -l ; docker stats --no-stream ; free -g")
+    print(
+        "\nNow check the server:  docker ps --filter label=ctfd.managed=true | wc -l ; docker stats --no-stream ; free -g"
+    )
 
 
 # ---------------------------------------------------------------- cleanup
@@ -219,7 +301,11 @@ def cleanup(a):
         try:
             sess = login(t["users"][0]["name"], pw)
             if a.challenge:
-                sess.post(f"{URL}/api/v1/containers/stop", json={"challenge_id": a.challenge}, timeout=120)
+                sess.post(
+                    f"{URL}/api/v1/containers/stop",
+                    json={"challenge_id": a.challenge},
+                    timeout=120,
+                )
         except Exception:  # noqa: BLE001
             pass
         try:
@@ -243,17 +329,33 @@ def cleanup(a):
     os.remove(STATE)
     print(f"deleted {len(teams)} test teams and their users")
     if not a.challenge:
-        print("note: no --challenge given, instances were not stopped; they expire on their own timeout")
+        print(
+            "note: no --challenge given, instances were not stopped; they expire on their own timeout"
+        )
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     ap.add_argument("phase", choices=["setup", "run", "cleanup"])
     ap.add_argument("--teams", type=int, default=350)
-    ap.add_argument("--track", help="put the test teams in this track (Admin -> Tracks), e.g. Beginner")
-    ap.add_argument("--challenge", type=int, help="container challenge id (run, and cleanup to stop instances)")
+    ap.add_argument(
+        "--track",
+        help="put the test teams in this track (Admin -> Tracks), e.g. Beginner",
+    )
+    ap.add_argument(
+        "--challenge",
+        type=int,
+        help="container challenge id (run, and cleanup to stop instances)",
+    )
     ap.add_argument("--workers", type=int, default=50, help="parallel players at once")
-    ap.add_argument("--wait", type=int, default=300, help="seconds to wait for instances to be running")
+    ap.add_argument(
+        "--wait",
+        type=int,
+        default=300,
+        help="seconds to wait for instances to be running",
+    )
     a = ap.parse_args()
     if a.phase == "run" and not a.challenge:
         die("run needs --challenge <id>")

@@ -1,13 +1,13 @@
 ---
-name: CTFd SQLite CI
+name: DeeCTF tests
 
 on:
   push:
     branches:
-      - master
+      - main
   pull_request:
     branches:
-      - master
+      - main
 
 jobs:
   build:
@@ -38,9 +38,3 @@ jobs:
             AWS_ACCESS_KEY_ID: AKIAIOSFODNN7EXAMPLE
             AWS_SECRET_ACCESS_KEY: wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
             TESTING_DATABASE_URL: 'sqlite://'
-
-      - name: Codecov
-        uses: codecov/codecov-action@v5
-        with:
-          files: ./coverage.xml
-

@@ -30,16 +30,27 @@ EXTS = ("pdf", "md", "zip")
 STATUSES = ("pending", "reviewed", "accepted", "rejected")
 MAX_TEXT = 200 * 1024
 # config key -> default
-DEFAULTS = {"writeups_enabled": False, "writeups_top_n": 0, "writeups_deadline": 0, "writeups_scope": "challenge",
-            "writeups_formats": "both", "writeups_max_mb": 10, "writeups_public": False}
+DEFAULTS = {
+    "writeups_enabled": False,
+    "writeups_top_n": 0,
+    "writeups_deadline": 0,
+    "writeups_scope": "challenge",
+    "writeups_formats": "both",
+    "writeups_max_mb": 10,
+    "writeups_public": False,
+}
 
 
 class Writeups(db.Model):
     __tablename__ = "deectf_writeups"
     id = db.Column(db.Integer, primary_key=True)
-    account_id = db.Column(db.Integer, index=True, nullable=False)  # team id (teams mode) or user id
+    account_id = db.Column(
+        db.Integer, index=True, nullable=False
+    )  # team id (teams mode) or user id
     user_id = db.Column(db.Integer)  # who submitted it last
-    challenge_id = db.Column(db.Integer, db.ForeignKey("challenges.id", ondelete="CASCADE"), index=True)  # None = per team
+    challenge_id = db.Column(
+        db.Integer, db.ForeignKey("challenges.id", ondelete="CASCADE"), index=True
+    )  # None = per team
     content = db.Column(db.Text, default="")
     file_location = db.Column(db.String(255))
     file_name = db.Column(db.String(255))
@@ -106,7 +117,13 @@ def _can_view(w):
 
 
 def _fmt(ts):
-    return datetime.datetime.fromtimestamp(ts, datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC") if ts else ""
+    return (
+        datetime.datetime.fromtimestamp(ts, datetime.timezone.utc).strftime(
+            "%Y-%m-%d %H:%M UTC"
+        )
+        if ts
+        else ""
+    )
 
 
 def _deadline_passed():
@@ -117,7 +134,11 @@ def _deadline_passed():
 def _save(w, form, files):
     """Apply a player's submission to writeup w. -> error text or None."""
     formats = conf("writeups_formats")
-    text = (form.get("content") or "").replace("\r\n", "\n").strip() if formats in ("text", "both") else ""
+    text = (
+        (form.get("content") or "").replace("\r\n", "\n").strip()
+        if formats in ("text", "both")
+        else ""
+    )
     f = files.get("file") if formats in ("file", "both") else None
     if len(text) > MAX_TEXT:
         return f"Text is longer than {MAX_TEXT // 1024} KB"
@@ -136,10 +157,16 @@ def _save(w, form, files):
     if data is not None:
         if w.file_location:
             uploader.delete(w.file_location)
-        w.file_location = uploader.upload(file_obj=io.BytesIO(data), filename=f.filename)
+        w.file_location = uploader.upload(
+            file_obj=io.BytesIO(data), filename=f.filename
+        )
         w.file_name = os.path.basename(w.file_location)
     w.content = text
-    w.status, w.date, w.user_id = "pending", datetime.datetime.utcnow(), get_current_user().id
+    w.status, w.date, w.user_id = (
+        "pending",
+        datetime.datetime.utcnow(),
+        get_current_user().id,
+    )
     return None
 
 
@@ -153,8 +180,14 @@ def player():
     if acc is None:  # teams mode, no team yet
         return redirect(url_for("teams.private"))
     per_chal = conf("writeups_scope") == "challenge"
-    solved = Challenges.query.join(Solves, Solves.challenge_id == Challenges.id) \
-        .filter(Solves.account_id == acc).order_by(Challenges.category, Challenges.name).all() if per_chal else []
+    solved = (
+        Challenges.query.join(Solves, Solves.challenge_id == Challenges.id)
+        .filter(Solves.account_id == acc)
+        .order_by(Challenges.category, Challenges.name)
+        .all()
+        if per_chal
+        else []
+    )
     mine = {w.challenge_id: w for w in Writeups.query.filter_by(account_id=acc)}
     msg = err = None
     if request.method == "POST":
@@ -171,12 +204,24 @@ def player():
                 db.session.commit()
                 mine[cid] = w
                 msg = "Writeup saved"
-    rows = [(c, mine.get(c.id)) for c in solved] if per_chal else [(None, mine.get(None))]
+    rows = (
+        [(c, mine.get(c.id)) for c in solved] if per_chal else [(None, mine.get(None))]
+    )
     top = top_ids()
-    return render_template("writeups/player.html", rows=rows, per_chal=per_chal, msg=msg, err=err,
-                           formats=conf("writeups_formats"), max_mb=conf("writeups_max_mb"), top_n=conf("writeups_top_n"),
-                           in_top=acc in top, deadline=_fmt(conf("writeups_deadline")), closed=_deadline_passed(),
-                           public=public_open())
+    return render_template(
+        "writeups/player.html",
+        rows=rows,
+        per_chal=per_chal,
+        msg=msg,
+        err=err,
+        formats=conf("writeups_formats"),
+        max_mb=conf("writeups_max_mb"),
+        top_n=conf("writeups_top_n"),
+        in_top=acc in top,
+        deadline=_fmt(conf("writeups_deadline")),
+        closed=_deadline_passed(),
+        public=public_open(),
+    )
 
 
 @bp.route("/writeups/<int:wid>")
@@ -201,7 +246,13 @@ def public():
         abort(404)
     Model = get_model()
     ok = {a.id: a.name for a in Model.query.filter_by(banned=False, hidden=False)}
-    ws = [w for w in Writeups.query.filter_by(status="accepted").order_by(Writeups.challenge_id) if w.account_id in ok]
+    ws = [
+        w
+        for w in Writeups.query.filter_by(status="accepted").order_by(
+            Writeups.challenge_id
+        )
+        if w.account_id in ok
+    ]
     return render_template("writeups/public.html", ws=ws, names=ok)
 
 
@@ -216,16 +267,28 @@ def admin():
             set_config("writeups_enabled", "1" if "enabled" in f else "0")
             set_config("writeups_public", "1" if "public" in f else "0")
             set_config("writeups_top_n", max(0, f.get("top_n", 0, type=int)))
-            set_config("writeups_max_mb", min(500, max(1, f.get("max_mb", 10, type=int))))
-            set_config("writeups_scope", "team" if f.get("scope") == "team" else "challenge")
-            set_config("writeups_formats", f.get("formats") if f.get("formats") in ("text", "file") else "both")
+            set_config(
+                "writeups_max_mb", min(500, max(1, f.get("max_mb", 10, type=int)))
+            )
+            set_config(
+                "writeups_scope", "team" if f.get("scope") == "team" else "challenge"
+            )
+            set_config(
+                "writeups_formats",
+                f.get("formats") if f.get("formats") in ("text", "file") else "both",
+            )
             try:
                 d = datetime.datetime.strptime(f.get("deadline", ""), "%Y-%m-%dT%H:%M")
-                set_config("writeups_deadline", int(d.replace(tzinfo=datetime.timezone.utc).timestamp()))
+                set_config(
+                    "writeups_deadline",
+                    int(d.replace(tzinfo=datetime.timezone.utc).timestamp()),
+                )
             except ValueError:
                 set_config("writeups_deadline", 0)
         elif action == "review":
-            w = Writeups.query.filter_by(id=request.form.get("id", type=int)).first_or_404()
+            w = Writeups.query.filter_by(
+                id=request.form.get("id", type=int)
+            ).first_or_404()
             if request.form.get("status") in STATUSES:
                 w.status = request.form["status"]
             w.note = (request.form.get("note") or "")[:5000]
@@ -233,7 +296,10 @@ def admin():
         return redirect(url_for("writeups.admin", **request.args))
 
     q = Writeups.query
-    acc, chal = request.args.get("account", type=int), request.args.get("challenge", type=int)
+    acc, chal = (
+        request.args.get("account", type=int),
+        request.args.get("challenge", type=int),
+    )
     if acc:
         q = q.filter_by(account_id=acc)
     if chal:
@@ -242,14 +308,32 @@ def admin():
     Model = get_model()
     names = {a.id: a.name for a in Model.query.all()}
     have = {a for (a,) in db.session.query(Writeups.account_id).distinct()}
-    missing = [(i + 1, s.account_id, s.name) for i, s in enumerate(get_standings(count=conf("writeups_top_n")))
-               if s.account_id not in have] if conf("writeups_top_n") > 0 else []
+    missing = (
+        [
+            (i + 1, s.account_id, s.name)
+            for i, s in enumerate(get_standings(count=conf("writeups_top_n")))
+            if s.account_id not in have
+        ]
+        if conf("writeups_top_n") > 0
+        else []
+    )
     d = conf("writeups_deadline")
     return render_template(
-        "writeups/admin.html", ws=ws, names=names, missing=missing, acc=acc, chal=chal,
-        chals=Challenges.query.order_by(Challenges.name).all(), c={k: conf(k) for k in DEFAULTS},
-        deadline=datetime.datetime.fromtimestamp(d, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M") if d else "",
-        statuses=STATUSES)
+        "writeups/admin.html",
+        ws=ws,
+        names=names,
+        missing=missing,
+        acc=acc,
+        chal=chal,
+        chals=Challenges.query.order_by(Challenges.name).all(),
+        c={k: conf(k) for k in DEFAULTS},
+        deadline=datetime.datetime.fromtimestamp(d, datetime.timezone.utc).strftime(
+            "%Y-%m-%dT%H:%M"
+        )
+        if d
+        else "",
+        statuses=STATUSES,
+    )
 
 
 class _NavLink:

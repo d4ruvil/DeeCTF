@@ -936,7 +936,9 @@ class ChallengeAttempt(Resource):
                             }
 
                         clear_standings()
-                        clear_challenges(listing=False)  # DeeCTF ops: keep the listing cache
+                        clear_challenges(
+                            listing=False
+                        )  # DeeCTF ops: keep the listing cache
 
                     log(
                         "submissions",

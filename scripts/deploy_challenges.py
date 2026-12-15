@@ -4,8 +4,17 @@
 
   python3 scripts/deploy_challenges.py "/path/to/Challenges" [--dry-run] [--check] [--state visible]
 """
+
 import os
 import runpy
 
-runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "CTFd", "bulk_upload", "deploy.py"),
-               run_name="__main__")
+runpy.run_path(
+    os.path.join(
+        os.path.dirname(os.path.abspath(__file__)),
+        "..",
+        "CTFd",
+        "bulk_upload",
+        "deploy.py",
+    ),
+    run_name="__main__",
+)

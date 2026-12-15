@@ -22,7 +22,8 @@ FLAG_RE = re.compile(r"DeeCTF\{[^}]+\}")  # AUTHOR: matches any DeeCTF{...} flag
 def solve(base):
     # Keep the session cookie between requests, like a browser.
     opener = urllib.request.build_opener(
-        urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+        urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())
+    )
 
     # Step 1: sign the harbour book -> the server gives us a session and our own manifest.
     data = urllib.parse.urlencode({"crew": "Solver", "ship": "Checker"}).encode()

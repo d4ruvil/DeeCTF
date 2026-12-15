@@ -1,14 +1,16 @@
 """
 Anti-Cheat Service - Flag validation and cheat detection
 """
+
 import logging
 
 from flask import has_request_context, request
 
 from CTFd.models import db
+
+from ..models.audit import ContainerAuditLog
 from ..models.config import ContainerConfig
 from ..models.flag import ContainerFlag, ContainerFlagAttempt
-from ..models.audit import ContainerAuditLog
 from .flag_service import FlagService
 
 logger = logging.getLogger(__name__)
@@ -41,8 +43,8 @@ class AntiCheatService:
         trigger on purpose by submitting another team's flag, so it has to be
         an explicit admin decision.
         """
-        raw = ContainerConfig.get('anticheat_autoban_threshold')
-        if raw is None or raw == '':
+        raw = ContainerConfig.get("anticheat_autoban_threshold")
+        if raw is None or raw == "":
             return DEFAULT_AUTOBAN_THRESHOLD
         try:
             return max(0, int(raw))
@@ -51,14 +53,20 @@ class AntiCheatService:
 
     @staticmethod
     def _attempt_logging_enabled() -> bool:
-        raw = ContainerConfig.get('anticheat_log_all_attempts', 'true')
-        return str(raw).lower() != 'false'
+        raw = ContainerConfig.get("anticheat_log_all_attempts", "true")
+        return str(raw).lower() != "false"
 
     # ------------------------------------------------------------------
     # Validation
     # ------------------------------------------------------------------
-    def validate_flag(self, challenge_id: int, account_id: int, user_id: int,
-                      submitted_flag: str, ip_address=None) -> tuple:
+    def validate_flag(
+        self,
+        challenge_id: int,
+        account_id: int,
+        user_id: int,
+        submitted_flag: str,
+        ip_address=None,
+    ) -> tuple:
         """
         Validate a submitted flag.
 
@@ -75,15 +83,17 @@ class AntiCheatService:
         if not challenge:
             return (False, "Challenge not found", False)
 
-        submitted_flag = (submitted_flag or '').strip()
+        submitted_flag = (submitted_flag or "").strip()
         if not submitted_flag:
             return (False, "No flag provided", False)
 
         if ip_address is None and has_request_context():
             ip_address = request.remote_addr
-        user_agent = request.headers.get('User-Agent') if has_request_context() else None
+        user_agent = (
+            request.headers.get("User-Agent") if has_request_context() else None
+        )
 
-        if challenge.flag_mode == 'static':
+        if challenge.flag_mode == "static":
             return self._validate_static(
                 challenge, account_id, user_id, submitted_flag, ip_address, user_agent
             )
@@ -118,20 +128,24 @@ class AntiCheatService:
     def _validate_static(self, challenge, account_id, user_id, submitted_flag, ip, ua):
         static_flag = f"{challenge.flag_prefix or ''}{challenge.flag_suffix or ''}"
         attempt = self._new_attempt(
-            challenge.id, account_id, user_id,
-            self.flag_service.hash_flag(submitted_flag), ip, ua
+            challenge.id,
+            account_id,
+            user_id,
+            self.flag_service.hash_flag(submitted_flag),
+            ip,
+            ua,
         )
 
         if self.flag_service.flags_equal(submitted_flag, static_flag):
             attempt.is_correct = True
             attempt.is_cheating = False
             audit = ContainerAuditLog(
-                event_type='flag_submitted_correct',
+                event_type="flag_submitted_correct",
                 challenge_id=challenge.id,
                 account_id=account_id,
                 user_id=user_id,
-                details={'flag_mode': 'static', 'ip_address': ip},
-                severity='info',
+                details={"flag_mode": "static", "ip_address": ip},
+                severity="info",
                 ip_address=ip,
                 user_agent=ua,
             )
@@ -163,17 +177,19 @@ class AntiCheatService:
             self._finish_attempt(attempt)
             logger.info(
                 "Account %s submitted non-existent flag for challenge %s",
-                account_id, challenge.id,
+                account_id,
+                challenge.id,
             )
             return (False, "Incorrect", False)
 
-        if flag_record.flag_status == 'invalidated':
+        if flag_record.flag_status == "invalidated":
             attempt.is_correct = False
             attempt.is_cheating = False
             self._finish_attempt(attempt)
             logger.info(
                 "Account %s submitted invalidated flag for challenge %s",
-                account_id, challenge.id,
+                account_id,
+                challenge.id,
             )
             return (False, "This flag has expired", False)
 
@@ -182,11 +198,18 @@ class AntiCheatService:
             # third party can submit a victim's flag and would otherwise get
             # the victim banned on purpose.
             return self._handle_flag_reuse(
-                challenge, flag_record, account_id, user_id, attempt, ip, ua, submitted_flag
+                challenge,
+                flag_record,
+                account_id,
+                user_id,
+                attempt,
+                ip,
+                ua,
+                submitted_flag,
             )
 
         # Own flag
-        if flag_record.flag_status == 'submitted_correct':
+        if flag_record.flag_status == "submitted_correct":
             attempt.is_correct = True
             attempt.is_cheating = False
             self._finish_attempt(attempt)
@@ -197,21 +220,33 @@ class AntiCheatService:
         attempt.is_correct = True
         attempt.is_cheating = False
         audit = ContainerAuditLog(
-            event_type='flag_submitted_correct',
+            event_type="flag_submitted_correct",
             instance_id=flag_record.instance_id,
             challenge_id=challenge.id,
             account_id=account_id,
             user_id=user_id,
-            details={'ip_address': ip},
-            severity='info',
+            details={"ip_address": ip},
+            severity="info",
             ip_address=ip,
             user_agent=ua,
         )
         self._finish_attempt(attempt, audit)
-        logger.info("Account %s correctly solved challenge %s", account_id, challenge.id)
+        logger.info(
+            "Account %s correctly solved challenge %s", account_id, challenge.id
+        )
         return (True, "Correct!", False)
 
-    def _handle_flag_reuse(self, challenge, flag_record, account_id, user_id, attempt, ip, ua, submitted_flag):
+    def _handle_flag_reuse(
+        self,
+        challenge,
+        flag_record,
+        account_id,
+        user_id,
+        attempt,
+        ip,
+        ua,
+        submitted_flag,
+    ):
         """Record a flag-reuse detection and decide whether to ban."""
         attempt.is_correct = False
         attempt.is_cheating = True
@@ -232,18 +267,18 @@ class AntiCheatService:
             self._ban_accounts(challenge, flag_record, account_id, threshold)
 
         audit = ContainerAuditLog(
-            event_type='flag_reuse_detected',
+            event_type="flag_reuse_detected",
             challenge_id=challenge.id,
             account_id=account_id,
             user_id=user_id,
             details={
-                'submitted_flag_hash': attempt.submitted_flag_hash,
-                'actual_owner_account_id': flag_record.account_id,
-                'flag_status': flag_record.flag_status,
-                'ip_address': ip,
-                'action_taken': 'accounts_banned' if ban_applied else 'logged_only',
+                "submitted_flag_hash": attempt.submitted_flag_hash,
+                "actual_owner_account_id": flag_record.account_id,
+                "flag_status": flag_record.flag_status,
+                "ip_address": ip,
+                "action_taken": "accounts_banned" if ban_applied else "logged_only",
             },
-            severity='critical' if ban_applied else 'warning',
+            severity="critical" if ban_applied else "warning",
             ip_address=ip,
             user_agent=ua,
         )
@@ -251,7 +286,9 @@ class AntiCheatService:
 
         logger.warning(
             "FLAG REUSE: account %s submitted the flag of account %s on challenge %s (%s)",
-            account_id, flag_record.account_id, challenge.id,
+            account_id,
+            flag_record.account_id,
+            challenge.id,
             "accounts banned" if ban_applied else "logged only",
         )
 
@@ -277,7 +314,7 @@ class AntiCheatService:
         from CTFd.models import Teams, Users
         from CTFd.utils import get_config
 
-        is_team_mode = get_config('user_mode') == 'teams'
+        is_team_mode = get_config("user_mode") == "teams"
 
         if is_team_mode:
             for team_id in {account_id, flag_record.account_id}:
@@ -288,7 +325,9 @@ class AntiCheatService:
                     member.banned = True
             logger.critical(
                 "BANNED teams %s and %s for repeated flag reuse (threshold %s)",
-                account_id, flag_record.account_id, threshold,
+                account_id,
+                flag_record.account_id,
+                threshold,
             )
         else:
             for uid in {account_id, flag_record.account_id}:
@@ -297,7 +336,9 @@ class AntiCheatService:
                     user.banned = True
             logger.critical(
                 "BANNED users %s and %s for repeated flag reuse (threshold %s)",
-                account_id, flag_record.account_id, threshold,
+                account_id,
+                flag_record.account_id,
+                threshold,
             )
 
     # ------------------------------------------------------------------
@@ -305,11 +346,12 @@ class AntiCheatService:
     # ------------------------------------------------------------------
     def get_cheat_attempts(self, limit=100):
         """Get recent cheat attempts"""
-        return ContainerFlagAttempt.query.filter_by(
-            is_cheating=True
-        ).order_by(
-            ContainerFlagAttempt.timestamp.desc()
-        ).limit(limit).all()
+        return (
+            ContainerFlagAttempt.query.filter_by(is_cheating=True)
+            .order_by(ContainerFlagAttempt.timestamp.desc())
+            .limit(limit)
+            .all()
+        )
 
     def get_account_attempts(self, account_id, challenge_id=None):
         """Get flag attempts for an account"""
@@ -324,9 +366,14 @@ class AntiCheatService:
             total = ContainerFlagAttempt.query.count()
             if total <= MAX_STORED_ATTEMPTS * 50:
                 return 0
-            cutoff = ContainerFlagAttempt.query.order_by(
-                ContainerFlagAttempt.timestamp.desc()
-            ).offset(MAX_STORED_ATTEMPTS * 50).limit(1).first()
+            cutoff = (
+                ContainerFlagAttempt.query.order_by(
+                    ContainerFlagAttempt.timestamp.desc()
+                )
+                .offset(MAX_STORED_ATTEMPTS * 50)
+                .limit(1)
+                .first()
+            )
             if not cutoff:
                 return 0
             deleted = ContainerFlagAttempt.query.filter(

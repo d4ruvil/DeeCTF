@@ -35,8 +35,12 @@ def count_busy():
 def start_guard(account_id, challenge_id, user_id=None):
     """Yields None when the caller may start the instance, else a (http_status, message) refusal.
     user_id is given when team members run their own instances, so two members can start at once."""
-    lock = f"deectf_ops_start_lock:{account_id}:{challenge_id}" + (f":{user_id}" if user_id else "")
-    if not cache.add(lock, 1, timeout=LOCK_TTL):  # SETNX: a twin request is already starting it
+    lock = f"deectf_ops_start_lock:{account_id}:{challenge_id}" + (
+        f":{user_id}" if user_id else ""
+    )
+    if not cache.add(
+        lock, 1, timeout=LOCK_TTL
+    ):  # SETNX: a twin request is already starting it
         yield 409, f"This instance is already starting. Retry in {RETRY_AFTER} s."
         return
     r, limit, token = redis(), max_starts(), uuid.uuid4().hex
@@ -54,7 +58,10 @@ def start_guard(account_id, challenge_id, user_id=None):
             if rank is not None and rank >= limit:
                 r.zrem(SLOTS, token)
                 count_busy()
-                yield 429, f"The server is busy starting other instances. Retry in {RETRY_AFTER} s."
+                yield (
+                    429,
+                    f"The server is busy starting other instances. Retry in {RETRY_AFTER} s.",
+                )
                 return
         yield None
     finally:

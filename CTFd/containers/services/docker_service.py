@@ -1,26 +1,26 @@
 """
 Docker Service - Manage Docker containers
 """
-import logging
-from typing import Optional, Dict, Any, List
 
+import logging
 import os
+from typing import Any, Dict, List, Optional
 
 import docker
 
 logger = logging.getLogger(__name__)
 
 #: Local Docker endpoint: the docker-guard policy proxy in compose (DOCKER_HOST), else the socket.
-DEFAULT_DOCKER_URL = os.environ.get('DOCKER_HOST') or 'unix://var/run/docker.sock'
+DEFAULT_DOCKER_URL = os.environ.get("DOCKER_HOST") or "unix://var/run/docker.sock"
 
 
 def make_client(base_url=None, timeout=60, low_level=False):
     """DockerClient (or APIClient) that sends the docker-guard token, if one is configured."""
     cls = docker.APIClient if low_level else docker.DockerClient
     client = cls(base_url=base_url or DEFAULT_DOCKER_URL, timeout=timeout)
-    token = os.environ.get('DOCKER_GUARD_TOKEN')
+    token = os.environ.get("DOCKER_GUARD_TOKEN")
     if token:
-        (client if low_level else client.api).headers['X-Docker-Guard-Token'] = token
+        (client if low_level else client.api).headers["X-Docker-Guard-Token"] = token
     return client
 
 
@@ -52,7 +52,7 @@ class DockerService:
         """Connect to Docker daemon - Don't raise exception, just log warning"""
         try:
             # Handle SSH connection
-            if self.base_url.startswith('ssh://'):
+            if self.base_url.startswith("ssh://"):
                 logger.info(f"Attempting SSH connection to Docker: {self.base_url}")
                 # docker-py supports ssh:// URLs directly
                 # Format: ssh://user@host:port or ssh://user@host (default port 22)
@@ -66,7 +66,9 @@ class DockerService:
             logger.info(f"Connected to Docker daemon at {self.base_url}")
         except Exception as e:
             logger.warning(f"Failed to connect to Docker: {e}")
-            logger.warning("Docker connection will be retried when needed. Configure in plugin settings.")
+            logger.warning(
+                "Docker connection will be retried when needed. Configure in plugin settings."
+            )
             self.client = None
 
     def reconnect(self, base_url: Optional[str] = None):
@@ -171,10 +173,9 @@ class DockerService:
 
             # Labels for management
             container_labels = dict(labels or {})
-            container_labels.update({
-                'ctfd.managed': 'true',
-                'ctfd.plugin': 'containers'
-            })
+            container_labels.update(
+                {"ctfd.managed": "true", "ctfd.plugin": "containers"}
+            )
 
             # Port mapping - only if not using Traefik
             ports_config = None
@@ -185,19 +186,21 @@ class DockerService:
                     for internal, external in ports.items():
                         # Optionally bind to a specific interface instead of 0.0.0.0
                         if bind_ip:
-                            ports_config[f'{internal}/tcp'] = (bind_ip, int(external))
+                            ports_config[f"{internal}/tcp"] = (bind_ip, int(external))
                         else:
-                            ports_config[f'{internal}/tcp'] = int(external)
+                            ports_config[f"{internal}/tcp"] = int(external)
                 else:
                     # Legacy single port mode
                     internal_port = internal_port or 0
                     if bind_ip:
-                        ports_config = {f'{internal_port}/tcp': (bind_ip, int(host_port))}
+                        ports_config = {
+                            f"{internal_port}/tcp": (bind_ip, int(host_port))
+                        }
                     else:
-                        ports_config = {f'{internal_port}/tcp': int(host_port)}
+                        ports_config = {f"{internal_port}/tcp": int(host_port)}
 
             # Network configuration
-            network_arg = network if network else 'bridge'
+            network_arg = network if network else "bridge"
 
             extra_host_config = dict(host_config or {})
 
@@ -216,18 +219,18 @@ class DockerService:
                 labels=container_labels,
                 network=network_arg,
                 # Security options
-                cap_drop=['ALL'],  # Drop all capabilities
-                cap_add=['CHOWN', 'SETUID', 'SETGID'],  # Add back minimal caps
-                security_opt=['no-new-privileges'],
+                cap_drop=["ALL"],  # Drop all capabilities
+                cap_add=["CHOWN", "SETUID", "SETGID"],  # Add back minimal caps
+                security_opt=["no-new-privileges"],
                 **extra_host_config,
             )
 
             logger.info(f"Created container {container.id[:12]} from image {image}")
 
             return {
-                'container_id': container.id,
-                'status': container.status,
-                'port': host_port
+                "container_id": container.id,
+                "status": container.status,
+                "port": host_port,
             }
 
         except docker.errors.ImageNotFound:
@@ -280,9 +283,16 @@ class DockerService:
                 container.stop(timeout=3)
             except docker.errors.APIError as e:
                 message = str(e).lower()
-                if 'not running' in message or '304' in message or 'is already stopped' in message:
+                if (
+                    "not running" in message
+                    or "304" in message
+                    or "is already stopped" in message
+                ):
                     logger.info(f"Container {container_id[:12]} already stopped")
-                elif 'removal of container' in message and 'already in progress' in message:
+                elif (
+                    "removal of container" in message
+                    and "already in progress" in message
+                ):
                     # auto_remove already took it away
                     logger.info(f"Container {container_id[:12]} already being removed")
                     return True
@@ -297,8 +307,10 @@ class DockerService:
                 # and two concurrent stops race with each other. Both surface as
                 # a 409 conflict, which is success for our purposes.
                 message = str(e).lower()
-                if 'already in progress' in message or 'no such container' in message:
-                    logger.info(f"Container {container_id[:12]} is already being removed")
+                if "already in progress" in message or "no such container" in message:
+                    logger.info(
+                        f"Container {container_id[:12]} is already being removed"
+                    )
                 else:
                     raise
             logger.info(f"Stopped and removed container {container_id[:12]}")
@@ -330,7 +342,7 @@ class DockerService:
 
     def is_container_running(self, container_id: str) -> bool:
         """Check if container is running"""
-        return self.get_container_status(container_id) == 'running'
+        return self.get_container_status(container_id) == "running"
 
     def list_managed_containers(self) -> List[Any]:
         """
@@ -344,8 +356,7 @@ class DockerService:
 
         try:
             return self.client.containers.list(
-                all=True,
-                filters={'label': 'ctfd.managed=true'}
+                all=True, filters={"label": "ctfd.managed=true"}
             )
         except Exception as e:
             logger.error(f"Error listing containers: {e}")
@@ -374,7 +385,7 @@ class DockerService:
 
         try:
             container = self.client.containers.get(container_id)
-            logs = container.logs(tail=tail).decode('utf-8', errors='ignore')
+            logs = container.logs(tail=tail).decode("utf-8", errors="ignore")
             return logs
         except Exception as e:
             logger.error(f"Error getting container logs: {e}")
@@ -394,16 +405,16 @@ class DockerService:
         removed = 0
         try:
             for container in self.list_managed_containers():
-                instance_uuid = container.labels.get('ctfd.instance_uuid')
+                instance_uuid = container.labels.get("ctfd.instance_uuid")
                 if instance_uuid and instance_uuid not in live:
                     logger.info(f"Cleaning up orphaned container {container.id[:12]}")
                     try:
                         container.stop(timeout=5)
-                    except Exception:
+                    except Exception:  # noqa: S110
                         pass
                     try:
                         container.remove(force=True)
-                    except Exception:
+                    except Exception:  # noqa: S110
                         pass
                     removed += 1
         except Exception as e:
@@ -416,8 +427,13 @@ class DockerService:
     # ------------------------------------------------------------------
     # Networks
     # ------------------------------------------------------------------
-    def create_network(self, name: str, internal: bool = False, driver: str = 'bridge',
-                       options: Dict[str, str] = None) -> bool:
+    def create_network(
+        self,
+        name: str,
+        internal: bool = False,
+        driver: str = "bridge",
+        options: Dict[str, str] = None,
+    ) -> bool:
         """
         Create a Docker network
 
@@ -440,7 +456,7 @@ class DockerService:
                 internal=internal,
                 options=options,
                 check_duplicate=True,
-                labels={'ctfd.managed': 'true'}
+                labels={"ctfd.managed": "true"},
             )
             logger.info(f"Created network {name}")
             return True

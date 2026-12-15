@@ -27,7 +27,9 @@ with app.app_context():
     set_config("user_mode", "teams")
     set_config("setup", True)
     set_config("ctf_name", "t_cert Event")
-    admin = Users(name="admin", email="admin@x.x", password="p", type="admin", hidden=True)
+    admin = Users(
+        name="admin", email="admin@x.x", password="p", type="admin", hidden=True
+    )
     br = Brackets(name="Student", type="teams")
     db.session.add_all([admin, br])
     db.session.commit()
@@ -52,8 +54,20 @@ with app.app_context():
         db.session.commit()
         users.append(u)
         teams.append(t)
-        db.session.add(Solves(challenge_id=chal.id, user_id=u.id, team_id=t.id, ip="1", provided="f"))
-    db.session.add(Solves(challenge_id=chal2.id, user_id=users[1].id, team_id=teams[1].id, ip="1", provided="f"))
+        db.session.add(
+            Solves(
+                challenge_id=chal.id, user_id=u.id, team_id=t.id, ip="1", provided="f"
+            )
+        )
+    db.session.add(
+        Solves(
+            challenge_id=chal2.id,
+            user_id=users[1].id,
+            team_id=teams[1].id,
+            ip="1",
+            provided="f",
+        )
+    )
     db.session.commit()
     clear_standings()
 
@@ -63,14 +77,32 @@ with app.app_context():
     assert b"not available yet" in p1.get("/certificate").data
     assert ac.get("/certificate/verify/" + code(teams[1].id)).status_code == 404
     assert ac.get("/admin/certificates").status_code == 200
-    r = ac.post("/admin/certificates", data={"nonce": "n", "enabled": "y", "winner": "y", "wording": "rank",
-                                            "cert_title": "Certificate of <Excellence>", "cert_sig_name": "Dee",
-                                            "cert_sig_title": "Organizer", "cert_min_score": "0"})
+    r = ac.post(
+        "/admin/certificates",
+        data={
+            "nonce": "n",
+            "enabled": "y",
+            "winner": "y",
+            "wording": "rank",
+            "cert_title": "Certificate of <Excellence>",
+            "cert_sig_name": "Dee",
+            "cert_sig_title": "Organizer",
+            "cert_min_score": "0",
+        },
+    )
     assert r.status_code == 302
 
     page = p1.get("/certificate").data.decode()
-    assert "placed <b>1</b> of 3 with 150 points" in page and "t_cert_t1" in page and "t_cert_u1" in page, page
-    assert "Certificate of &lt;Excellence&gt;" in page and "Winner" in page and "t_cert Event" in page
+    assert (
+        "placed <b>1</b> of 3 with 150 points" in page
+        and "t_cert_t1" in page
+        and "t_cert_u1" in page
+    ), page
+    assert (
+        "Certificate of &lt;Excellence&gt;" in page
+        and "Winner" in page
+        and "t_cert Event" in page
+    )
     assert "size: A4 landscape" in page and "Organizer" in page
     link = "/certificate/verify/" + code(teams[1].id)
     assert link in page
@@ -84,24 +116,40 @@ with app.app_context():
     # hidden team: nothing
     assert b"does not qualify" in p3.get("/certificate").data
     assert ac.get(f"/admin/certificates/{teams[3].id}").status_code == 404
-    assert app.test_client().get("/certificate/verify/" + code(teams[3].id)).status_code == 404
+    assert (
+        app.test_client().get("/certificate/verify/" + code(teams[3].id)).status_code
+        == 404
+    )
 
     # admin list, view, print all
-    assert b"t_cert_t2" in ac.get("/admin/certificates").data and b"t_cert_t3" not in ac.get("/admin/certificates").data
+    assert (
+        b"t_cert_t2" in ac.get("/admin/certificates").data
+        and b"t_cert_t3" not in ac.get("/admin/certificates").data
+    )
     assert ac.get(f"/admin/certificates/{teams[0].id}").status_code == 200
     allp = ac.get("/admin/certificates/all").data.decode()
     assert allp.count('class="cert"') == 3, allp.count('class="cert"')
 
     # min score + participation wording + tracks (rank within the track)
-    ac.post("/admin/certificates", data={"nonce": "n", "enabled": "y", "wording": "participation",
-                                         "cert_min_score": "120"})
+    ac.post(
+        "/admin/certificates",
+        data={
+            "nonce": "n",
+            "enabled": "y",
+            "wording": "participation",
+            "cert_min_score": "120",
+        },
+    )
     assert b"does not qualify" in p0.get("/certificate").data
     page = p1.get("/certificate").data.decode()
     assert "participated in" in page and "Winner" not in page
     teams[2].bracket_id = br.id
     db.session.commit()
     clear_standings()
-    ac.post("/admin/certificates", data={"nonce": "n", "enabled": "y", "wording": "rank", "cert_min_score": "0"})
+    ac.post(
+        "/admin/certificates",
+        data={"nonce": "n", "enabled": "y", "wording": "rank", "cert_min_score": "0"},
+    )
     page = login(users[2]).get("/certificate").data.decode()
     assert "placed <b>1</b> of 1 in the <b>Student</b> track" in page, page
     print("ALL OK")

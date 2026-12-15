@@ -32,10 +32,21 @@ app.secret_key = secrets.token_hex(32)
 
 # In-memory "database": manifest id -> record. #1 is the harbourmaster's.
 MANIFESTS = {
-    1: {"crew": "The Harbourmaster", "ship": "Office of the Port",
-        "cargo": f"Sealed orders. Keep under lock: {FLAG}"},
-    2: {"crew": "Old Pew's Gang", "ship": "The Rusty Anchor", "cargo": "Barrels of salted fish"},
-    3: {"crew": "Mad Molly", "ship": "Sea Wren", "cargo": "Spices and a suspicious parrot"},
+    1: {
+        "crew": "The Harbourmaster",
+        "ship": "Office of the Port",
+        "cargo": f"Sealed orders. Keep under lock: {FLAG}",
+    },
+    2: {
+        "crew": "Old Pew's Gang",
+        "ship": "The Rusty Anchor",
+        "cargo": "Barrels of salted fish",
+    },
+    3: {
+        "crew": "Mad Molly",
+        "ship": "Sea Wren",
+        "cargo": "Spices and a suspicious parrot",
+    },
 }
 NEXT_ID = [100]  # player manifests start at 100, so #1-#3 are not "your" ids
 
@@ -61,13 +72,17 @@ def manifest(mid):
     # VULNERABILITY (intended): no check that mid == session["manifest_id"].
     # The fix would be:  if mid != session["manifest_id"]: abort(403)
     record = MANIFESTS.get(mid) or abort(404)
-    return render_template("manifest.html", mid=mid, record=record, mine=session["manifest_id"])
+    return render_template(
+        "manifest.html", mid=mid, record=record, mine=session["manifest_id"]
+    )
 
 
 @app.errorhandler(404)
 def lost_at_sea(_):
     # AUTHOR: keep errors in theme, and never print stack traces or debug info.
-    return render_template("index.html", error="No such manifest in the harbour book."), 404
+    return render_template(
+        "index.html", error="No such manifest in the harbour book."
+    ), 404
 
 
 # Local run only (python app.py). In Docker, gunicorn starts the app (see Dockerfile).

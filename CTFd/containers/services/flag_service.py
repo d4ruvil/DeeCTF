@@ -1,6 +1,7 @@
 """
 Flag Service - Flag generation, storage and comparison
 """
+
 import hashlib
 import hmac
 import logging
@@ -9,17 +10,14 @@ import secrets
 from cryptography.fernet import Fernet
 
 from CTFd.models import db
+
 from ..models.config import ContainerConfig
 
 logger = logging.getLogger(__name__)
 
 #: Characters used for the random part of a per-account flag. Ambiguous
 #: glyphs (0/O, 1/l/I) are excluded so flags can be copied by hand.
-FLAG_ALPHABET = (
-    "abcdefghijkmnopqrstuvwxyz"
-    "ABCDEFGHJKLMNPQRSTUVWXYZ"
-    "23456789"
-)
+FLAG_ALPHABET = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
 MIN_RANDOM_LENGTH = 8
 
@@ -43,11 +41,11 @@ class FlagService:
 
     def _get_or_create_encryption_key(self) -> str:
         """Get encryption key from config or create new one"""
-        key = ContainerConfig.get('flag_encryption_key')
+        key = ContainerConfig.get("flag_encryption_key")
         if not key:
             # Generate new Fernet key
             key = Fernet.generate_key().decode()
-            ContainerConfig.set('flag_encryption_key', key)
+            ContainerConfig.set("flag_encryption_key", key)
             logger.info("Generated new flag encryption key")
         return key
 
@@ -65,10 +63,10 @@ class FlagService:
         Returns:
             Plain text flag
         """
-        prefix = challenge.flag_prefix or ''
-        suffix = challenge.flag_suffix or ''
+        prefix = challenge.flag_prefix or ""
+        suffix = challenge.flag_suffix or ""
 
-        if challenge.flag_mode == 'static':
+        if challenge.flag_mode == "static":
             # Static flag: just prefix + suffix
             return f"{prefix}{suffix}"
 
@@ -77,11 +75,13 @@ class FlagService:
             # A short random part is guessable; bump it to the safe minimum.
             logger.warning(
                 "random_flag_length=%s is below the safe minimum (%s); using %s",
-                length, MIN_RANDOM_LENGTH, MIN_RANDOM_LENGTH,
+                length,
+                MIN_RANDOM_LENGTH,
+                MIN_RANDOM_LENGTH,
             )
             length = MIN_RANDOM_LENGTH
 
-        random_part = ''.join(secrets.choice(FLAG_ALPHABET) for _ in range(length))
+        random_part = "".join(secrets.choice(FLAG_ALPHABET) for _ in range(length))
         return f"{prefix}{random_part}{suffix}"
 
     # ------------------------------------------------------------------
@@ -112,7 +112,7 @@ class FlagService:
     @staticmethod
     def flags_equal(a: str, b: str) -> bool:
         """Constant-time comparison for flag strings."""
-        return hmac.compare_digest(a or '', b or '')
+        return hmac.compare_digest(a or "", b or "")
 
     def create_flag_record(self, instance, challenge, account_id, flag_plaintext):
         """
@@ -130,7 +130,7 @@ class FlagService:
             flag_hash=flag_hash,
             challenge_id=challenge.id,
             account_id=account_id,
-            flag_status='temporary'
+            flag_status="temporary",
         )
 
         db.session.add(flag_record)

@@ -17,7 +17,16 @@ import time
 import zipfile
 
 import jinja2
-from flask import Blueprint, abort, current_app, redirect, render_template, request, send_file, url_for
+from flask import (
+    Blueprint,
+    abort,
+    current_app,
+    redirect,
+    render_template,
+    request,
+    send_file,
+    url_for,
+)
 
 from CTFd.bulk_upload import KEEP_SECONDS, _job_key, _job_log
 from CTFd.cache import cache
@@ -34,8 +43,10 @@ log = __import__("logging").getLogger(__name__)
 bp = Blueprint("archive", __name__, template_folder="templates")
 NAME_RE = re.compile(r"^[a-z0-9-]+\.zip$")
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+")
-SITE = jinja2.Environment(loader=jinja2.FileSystemLoader(os.path.join(os.path.dirname(__file__), "site")),
-                          autoescape=True)
+SITE = jinja2.Environment(
+    loader=jinja2.FileSystemLoader(os.path.join(os.path.dirname(__file__), "site")),
+    autoescape=True,
+)
 
 
 def _dir():
@@ -46,7 +57,13 @@ def _ts(v):
     if isinstance(v, datetime.datetime):
         return v.strftime("%Y-%m-%d %H:%M:%S UTC")
     v = int(v or 0)
-    return datetime.datetime.fromtimestamp(v, datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC") if v else ""
+    return (
+        datetime.datetime.fromtimestamp(v, datetime.timezone.utc).strftime(
+            "%Y-%m-%d %H:%M UTC"
+        )
+        if v
+        else ""
+    )
 
 
 def _slug(s):
@@ -61,9 +78,21 @@ def collect(with_writeups):
     if is_teams_mode():
         for t in ok.values():
             members[t.id] = [u.name for u in t.members if not u.banned and not u.hidden]
-    board = [{"rank": i + 1, "name": s.name, "score": s.score, "bracket": s.bracket_name, "members": members.get(s.account_id, [])}
-             for i, s in enumerate(get_standings())]
-    chals = Challenges.query.filter_by(state="visible").order_by(Challenges.category, Challenges.value, Challenges.name).all()
+    board = [
+        {
+            "rank": i + 1,
+            "name": s.name,
+            "score": s.score,
+            "bracket": s.bracket_name,
+            "members": members.get(s.account_id, []),
+        }
+        for i, s in enumerate(get_standings())
+    ]
+    chals = (
+        Challenges.query.filter_by(state="visible")
+        .order_by(Challenges.category, Challenges.value, Challenges.name)
+        .all()
+    )
     visible = {c.id: c for c in chals}
     q = Solves.query.order_by(Solves.date, Solves.id)
     freeze = get_config("freeze")
@@ -74,14 +103,35 @@ def collect(with_writeups):
     for s in solves:
         by_chal.setdefault(s.challenge_id, []).append(ok[s.account_id].name)
     out = {
-        "name": get_config("ctf_name") or "CTF", "start": _ts(get_config("start")), "end": _ts(get_config("end")),
-        "built": _ts(int(time.time())), "board": board,
-        "timeline": [{"time": _ts(s.date), "who": ok[s.account_id].name, "chal": visible[s.challenge_id].name} for s in solves],
-        "challenges": [{"id": c.id, "name": c.name, "category": c.category, "value": c.value,
-                        "html": build_markdown(c.description or "", sanitize=True), "solves": len(by_chal.get(c.id, [])),
-                        "first": by_chal.get(c.id, [])[:3],
-                        "files": [(f.location, os.path.basename(f.location)) for f in ChallengeFiles.query.filter_by(challenge_id=c.id)]}
-                       for c in chals],
+        "name": get_config("ctf_name") or "CTF",
+        "start": _ts(get_config("start")),
+        "end": _ts(get_config("end")),
+        "built": _ts(int(time.time())),
+        "board": board,
+        "timeline": [
+            {
+                "time": _ts(s.date),
+                "who": ok[s.account_id].name,
+                "chal": visible[s.challenge_id].name,
+            }
+            for s in solves
+        ],
+        "challenges": [
+            {
+                "id": c.id,
+                "name": c.name,
+                "category": c.category,
+                "value": c.value,
+                "html": build_markdown(c.description or "", sanitize=True),
+                "solves": len(by_chal.get(c.id, [])),
+                "first": by_chal.get(c.id, [])[:3],
+                "files": [
+                    (f.location, os.path.basename(f.location))
+                    for f in ChallengeFiles.query.filter_by(challenge_id=c.id)
+                ],
+            }
+            for c in chals
+        ],
         "writeups": [],
     }
     if with_writeups:
@@ -90,16 +140,32 @@ def collect(with_writeups):
         except ImportError:
             Writeups = None
         for w in Writeups.query.filter_by(status="accepted") if Writeups else []:
-            if w.account_id in ok and (w.challenge_id is None or w.challenge_id in visible) and w.content:
-                out["writeups"].append({"id": w.id, "who": ok[w.account_id].name, "html": w.html,
-                                        "chal": visible[w.challenge_id].name if w.challenge_id else "Team writeup"})
+            if (
+                w.account_id in ok
+                and (w.challenge_id is None or w.challenge_id in visible)
+                and w.content
+            ):
+                out["writeups"].append(
+                    {
+                        "id": w.id,
+                        "who": ok[w.account_id].name,
+                        "html": w.html,
+                        "chal": visible[w.challenge_id].name
+                        if w.challenge_id
+                        else "Team writeup",
+                    }
+                )
     return out
 
 
 def _secrets():
     """Strings that must never appear in the archive: every flag and every email."""
-    flags = {str(f.content) for f in Flags.query if f.content and len(str(f.content)) >= 4}
-    return sorted(flags | {u.email for u in Users.query if u.email}, key=len, reverse=True)
+    flags = {
+        str(f.content) for f in Flags.query if f.content and len(str(f.content)) >= 4
+    }
+    return sorted(
+        flags | {u.email for u in Users.query if u.email}, key=len, reverse=True
+    )
 
 
 def _redact(text, secret):
@@ -121,12 +187,19 @@ def build(app, job, with_writeups):
             part = os.path.join(_dir(), name + ".part")
             uploader = get_uploader()
             with zipfile.ZipFile(part, "w", zipfile.ZIP_DEFLATED) as z:
-                page = lambda tpl, **kw: _redact(SITE.get_template(tpl).render(**kw), secret)  # noqa: E731
+
+                def page(tpl, **kw):
+                    return _redact(SITE.get_template(tpl).render(**kw), secret)
+
                 z.writestr("index.html", page("index.html", d=data))
-                out(f"  index.html: {len(data['board'])} accounts, {len(data['challenges'])} challenges, "
-                    f"{len(data['timeline'])} solves")
+                out(
+                    f"  index.html: {len(data['board'])} accounts, {len(data['challenges'])} challenges, "
+                    f"{len(data['timeline'])} solves"
+                )
                 for w in data["writeups"]:
-                    z.writestr(f"writeups/{w['id']}.html", page("writeup.html", d=data, w=w))
+                    z.writestr(
+                        f"writeups/{w['id']}.html", page("writeup.html", d=data, w=w)
+                    )
                 out(f"  {len(data['writeups'])} writeup(s)")
                 n = 0
                 for c in data["challenges"]:
@@ -153,8 +226,16 @@ def build(app, job, with_writeups):
 
 def start_build(with_writeups):
     job = secrets.token_hex(8)
-    cache.set(_job_key(job), {"state": "running", "ok": 0, "failed": 0, "log": ["Starting…"]}, timeout=KEEP_SECONDS)
-    threading.Thread(target=build, daemon=True, args=(current_app._get_current_object(), job, with_writeups)).start()
+    cache.set(
+        _job_key(job),
+        {"state": "running", "ok": 0, "failed": 0, "log": ["Starting…"]},
+        timeout=KEEP_SECONDS,
+    )
+    threading.Thread(
+        target=build,
+        daemon=True,
+        args=(current_app._get_current_object(), job, with_writeups),
+    ).start()
     return job
 
 
@@ -174,11 +255,26 @@ def admin():
         if request.form.get("action") == "delete":
             os.remove(_path(request.form.get("name")))
             return redirect(url_for("archive.admin"))
-        return redirect(url_for("archive.admin", job=start_build("writeups" in request.form)))
+        return redirect(
+            url_for("archive.admin", job=start_build("writeups" in request.form))
+        )
     d = _dir()
-    files = sorted(((n, os.path.getsize(os.path.join(d, n)), _ts(int(os.path.getmtime(os.path.join(d, n)))))
-                    for n in (os.listdir(d) if os.path.isdir(d) else []) if NAME_RE.match(n)), key=lambda x: x[2], reverse=True)
-    return render_template("archive/admin.html", files=files, job=request.args.get("job", ""))
+    files = sorted(
+        (
+            (
+                n,
+                os.path.getsize(os.path.join(d, n)),
+                _ts(int(os.path.getmtime(os.path.join(d, n)))),
+            )
+            for n in (os.listdir(d) if os.path.isdir(d) else [])
+            if NAME_RE.match(n)
+        ),
+        key=lambda x: x[2],
+        reverse=True,
+    )
+    return render_template(
+        "archive/admin.html", files=files, job=request.args.get("job", "")
+    )
 
 
 @bp.route("/admin/deectf/archive/<name>")

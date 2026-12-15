@@ -9,18 +9,44 @@ import yaml
 
 # CSV column header = form question title. Keep in sync with challenge_form.gs.
 TITLES = {
-    "email": "Email Address", "time": "Timestamp",
-    "author": "Author name", "folder": "Folder name", "name": "Challenge name",
-    "category": "Category", "track": "Track", "difficulty": "Difficulty", "description": "Description",
-    "initial": "Initial points", "decay": "Decay", "minimum": "Minimum points", "attempts": "Max attempts",
+    "email": "Email Address",
+    "time": "Timestamp",
+    "author": "Author name",
+    "folder": "Folder name",
+    "name": "Challenge name",
+    "category": "Category",
+    "track": "Track",
+    "difficulty": "Difficulty",
+    "description": "Description",
+    "initial": "Initial points",
+    "decay": "Decay",
+    "minimum": "Minimum points",
+    "attempts": "Max attempts",
     "kind": "Challenge kind",
-    "port": "Internal port", "conn": "Connection type", "pattern": "Flag pattern",
-    "flag": "Static flag", "case": "Flag case",
-    "files": "Player files", "tags": "Tags", "topics": "Topics",
-    "canaries": "Canary flags", "notes": "Notes for organizers",
+    "port": "Internal port",
+    "conn": "Connection type",
+    "pattern": "Flag pattern",
+    "flag": "Static flag",
+    "case": "Flag case",
+    "files": "Player files",
+    "tags": "Tags",
+    "topics": "Topics",
+    "canaries": "Canary flags",
+    "notes": "Notes for organizers",
 }
-REQUIRED = ["author", "folder", "name", "category", "track", "difficulty", "description",
-            "initial", "decay", "minimum", "kind"]
+REQUIRED = [
+    "author",
+    "folder",
+    "name",
+    "category",
+    "track",
+    "difficulty",
+    "description",
+    "initial",
+    "decay",
+    "minimum",
+    "kind",
+]
 FOLDER_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)+$")
 
 
@@ -33,7 +59,9 @@ class Block(str):
     """A string dumped as a YAML | block (keeps the description readable)."""
 
 
-yaml.SafeDumper.add_representer(Block, lambda d, s: d.represent_scalar("tag:yaml.org,2002:str", s, style="|"))
+yaml.SafeDumper.add_representer(
+    Block, lambda d, s: d.represent_scalar("tag:yaml.org,2002:str", s, style="|")
+)
 
 
 def lines(s):
@@ -55,7 +83,9 @@ def convert(r, check_folder=True):
     """One answer set (dict by short key) -> (challenge dict, problems, canaries, notes)."""
     kind = r.get("kind", "").lower()
     container, standard = kind.startswith("container"), kind.startswith("standard")
-    need = [k for k in REQUIRED if not (standard and k in ("decay", "minimum"))]  # standard = fixed points
+    need = [
+        k for k in REQUIRED if not (standard and k in ("decay", "minimum"))
+    ]  # standard = fixed points
     p = [f"empty: {TITLES[k]}" for k in need if not r.get(k)]
     folder = r.get("folder", "")
     if check_folder and folder and not FOLDER_RE.match(folder):
@@ -71,9 +101,15 @@ def convert(r, check_folder=True):
         "name": r.get("name"),
         "author": r.get("author"),
         "category": r.get("category"),
-        "description": Block(r.get("description", "").replace("\r\n", "\n").strip() + "\n"),
+        "description": Block(
+            r.get("description", "").replace("\r\n", "\n").strip() + "\n"
+        ),
         "type": "container" if container else "standard" if standard else "dynamic",
-        "extra": {"initial": nums["initial"], "decay": nums["decay"], "minimum": nums["minimum"]},
+        "extra": {
+            "initial": nums["initial"],
+            "decay": nums["decay"],
+            "minimum": nums["minimum"],
+        },
     }
     if standard:
         c["value"], c["extra"] = nums["initial"], {}
@@ -84,16 +120,28 @@ def convert(r, check_folder=True):
         if not port or not 1 <= port <= 65535:
             p.append("Internal port missing or invalid")
         if not m or int(m.group(1)) < 8:
-            p.append(f"Flag pattern {pat!r} must look like flag{{...<ran_12>...}} with N >= 8")
-        c["extra"] = {"scoring_type": "dynamic", **c["extra"], "decay_function": "linear",
-                      "image": f"deectf-{folder}:latest", "internal_ports": str(port or ""),
-                      "connection_type": (r.get("conn") or "http").lower(), "flag_pattern": pat}
+            p.append(
+                f"Flag pattern {pat!r} must look like flag{{...<ran_12>...}} with N >= 8"
+            )
+        c["extra"] = {
+            "scoring_type": "dynamic",
+            **c["extra"],
+            "decay_function": "linear",
+            "image": f"deectf-{folder}:latest",
+            "internal_ports": str(port or ""),
+            "connection_type": (r.get("conn") or "http").lower(),
+            "flag_pattern": pat,
+        }
         c["flags"] = []
     else:
         flag = (r.get("flag") or "").strip()
         if not STATIC_RE.match(flag):
             p.append(f"Static flag {flag!r} must look like flag{{...}}")
-        case = "case_insensitive" if "insensitive" in (r.get("case") or "").lower() else "case_sensitive"
+        case = (
+            "case_insensitive"
+            if "insensitive" in (r.get("case") or "").lower()
+            else "case_sensitive"
+        )
         c["flags"] = [{"type": "static", "content": flag, "data": case}]
 
     files = lines(r.get("files"))
@@ -118,8 +166,6 @@ def convert(r, check_folder=True):
     if canaries:  # honeypot flags: kept in the yml for the organizers, never sent to CTFd as flags
         c["canaries"] = canaries
     return c, p, canaries, (r.get("notes") or "").strip()
-
-
 
 
 def dump(c, f, header=""):

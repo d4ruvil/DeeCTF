@@ -27,7 +27,9 @@ from CTFd.utils.config import get_themes
 
 class SetupForm(BaseForm):
     ctf_name = StringField(
-        _l("Event Name"), default="DeeCTF", description=_l("The name of your CTF event/workshop")
+        _l("Event Name"),
+        default="DeeCTF",
+        description=_l("The name of your CTF event/workshop"),
     )
     ctf_description = TextAreaField(
         _l("Event Description"), description=_l("Description for the CTF")

@@ -1,4 +1,5 @@
 """DeeCTF feature tests. Shared bits for the files in this folder."""
+
 from tests.helpers import login_as_user
 
 

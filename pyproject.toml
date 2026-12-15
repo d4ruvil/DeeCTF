@@ -42,6 +42,12 @@ dependencies = [
     "six==1.17.0",
     "urllib3==2.8.0",
     "pynacl==1.6.2",
+    # DeeCTF core: containers + bulk upload
+    "docker==7.2.0",
+    "paramiko==4.0.0",
+    "APScheduler==3.11.3",
+    "openpyxl==3.1.5",
+    "PyYAML==6.0.2",
 ]
 
 [dependency-groups]
@@ -83,6 +89,12 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S"]
 "**/tests/**" = ["S"]
+# DeeCTF self-checks, benchmark and sample challenges: asserts, test passwords and random data are intended.
+"CTFd/*/selfcheck*.py" = ["S"]
+"CTFd/ops/bench.py" = ["S"]
+# CLI that shells out to docker/git with fixed argv lists.
+"CTFd/bulk_upload/deploy.py" = ["S603", "S607"]
+"CTFd/bulk_upload/samples/**" = ["S"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["CTFd", "tests"]

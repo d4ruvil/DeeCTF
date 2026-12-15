@@ -10,6 +10,7 @@ per-user-flag pattern.
 > admin-supplied Python via `exec()` with an "empty `__builtins__`" sandbox and
 > a `threading.Timer` timeout. That design is **not safe** and is intentionally
 > not used here:
+>
 > - An empty `__builtins__` is trivially escaped via object introspection
 >   (e.g. `().__class__.__bases__[0].__subclasses__()`), reaching `os` /
 >   `subprocess` and full RCE (CWE-95).
@@ -87,11 +88,11 @@ crashes submission.
 
 ## Schemes
 
-| Scheme        | Computation                                       |
-|---------------|---------------------------------------------------|
-| `sha256`      | `sha256(secret_bytes + source_bytes).hexdigest()` |
-| `hmac-sha256` | `hmac(key=secret, msg=source, sha256).hexdigest()`|
-| `base64`      | `base64(secret_bytes + source_bytes)`             |
+| Scheme        | Computation                                        |
+| ------------- | -------------------------------------------------- |
+| `sha256`      | `sha256(secret_bytes + source_bytes).hexdigest()`  |
+| `hmac-sha256` | `hmac(key=secret, msg=source, sha256).hexdigest()` |
+| `base64`      | `base64(secret_bytes + source_bytes)`              |
 
 ## Examples
 

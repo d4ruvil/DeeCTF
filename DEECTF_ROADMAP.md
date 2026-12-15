@@ -56,7 +56,7 @@ Order: Section A first (it protects everything else), then B (P1), then C, D.
 ## C. P2
 
 - [-] **C1. Practice mode** (dropped by user 2026-12-15): keep challenges open after the event with a separate long-running leaderboard;
-      profile stats, streaks, badges.
+  profile stats, streaks, badges.
 - [x] **C2. Roles**: author (sees/edits only own challenges), support, judge/mentor (scoped permissions). ✅ 2026-12-15: `CTFd/roles`: author/support/judge + audit log
 - [x] **C3. Writeup collection** from top teams (also helps against AI cheating). ✅ 2026-12-15: `CTFd/writeups` (off by default)
 - [x] **C4. Registration**: manual approval, waitlist, caps, custom questions. ✅ 2026-12-15: `CTFd/registration`: approval/invite/caps+waitlist
@@ -81,22 +81,22 @@ Order: Section A first (it protects everything else), then B (P1), then C, D.
 
 ## Comparison snapshot (2026-12-14)
 
-| Feature | CTFd (OSS) | CTF7 | Traboda Arena | DeeCTF |
-|---|---|---|---|---|
-| Per-team containers + flags | plugin | yes | yes | yes |
-| Flag-sharing detection | no | 25 detectors | yes | container + canary only |
-| Anti-cheat dashboard | no | yes | yes | no (B1) |
-| Tracks / paths | brackets | no | yes | yes |
-| Author self-submit + solve test | no | no | no | yes |
-| 2FA / social login | no | yes | SSO | no (B2) |
-| First blood / blood bot | no | yes | ? | no (B4) |
-| Certificates | no | yes | ? | no (B5) |
-| Payments / ticketing | no | yes (INR) | no | no (D2) |
-| Practice mode, badges | no | yes | yes | no (C1) |
-| Roles / RBAC | admin only | yes | yes | no (C2) |
-| Multi-node scaling | no | k8s/Swarm | k8s | no (D1) |
-| A/D, KotH | KotH (enterprise) | managed | yes | no (D3) |
-| Challenge library | no | no | 1000+ | no (D4) |
+| Feature                         | CTFd (OSS)        | CTF7         | Traboda Arena | DeeCTF                  |
+| ------------------------------- | ----------------- | ------------ | ------------- | ----------------------- |
+| Per-team containers + flags     | plugin            | yes          | yes           | yes                     |
+| Flag-sharing detection          | no                | 25 detectors | yes           | container + canary only |
+| Anti-cheat dashboard            | no                | yes          | yes           | no (B1)                 |
+| Tracks / paths                  | brackets          | no           | yes           | yes                     |
+| Author self-submit + solve test | no                | no           | no            | yes                     |
+| 2FA / social login              | no                | yes          | SSO           | no (B2)                 |
+| First blood / blood bot         | no                | yes          | ?             | no (B4)                 |
+| Certificates                    | no                | yes          | ?             | no (B5)                 |
+| Payments / ticketing            | no                | yes (INR)    | no            | no (D2)                 |
+| Practice mode, badges           | no                | yes          | yes           | no (C1)                 |
+| Roles / RBAC                    | admin only        | yes          | yes           | no (C2)                 |
+| Multi-node scaling              | no                | k8s/Swarm    | k8s           | no (D1)                 |
+| A/D, KotH                       | KotH (enterprise) | managed      | yes           | no (D3)                 |
+| Challenge library               | no                | no           | 1000+         | no (D4)                 |
 
 Sources: ctf7.com (home, /features, /compare/*), arena.traboda.com, github.com/SilentProcess87/awesome-ctf-hosting,
 sylvie.fyi/posts/ritsec-2026, conint.io/2021/12/2021-ctf-incident-post-mortem, kabir.au/blog/the-ctf-scene-is-dead.

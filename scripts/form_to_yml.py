@@ -25,29 +25,57 @@ import os
 import sys
 
 # the conversion rules live in CTFd/bulk_upload/ymlform.py (shared with the Bulk Upload page)
-_p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "CTFd", "bulk_upload", "ymlform.py")
+_p = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "..",
+    "CTFd",
+    "bulk_upload",
+    "ymlform.py",
+)
 _spec = importlib.util.spec_from_file_location("ymlform", _p)
 ymlform = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(ymlform)
 TITLES, convert, lines = ymlform.TITLES, ymlform.convert, ymlform.lines
 
+
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     ap.add_argument("csv", help="responses CSV downloaded from the Sheet")
-    ap.add_argument("--out", required=True, help="Challenges folder; writes <out>/<Folder name>/challenge.yml")
-    ap.add_argument("--honeypots", default="honeypots.txt", help="canary flag list for cheat_report.py")
+    ap.add_argument(
+        "--out",
+        required=True,
+        help="Challenges folder; writes <out>/<Folder name>/challenge.yml",
+    )
+    ap.add_argument(
+        "--honeypots",
+        default="honeypots.txt",
+        help="canary flag list for cheat_report.py",
+    )
     a = ap.parse_args()
 
     with open(a.csv, newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         head = {h.strip(): h for h in reader.fieldnames or []}
-        missing = [t for k, t in TITLES.items() if t not in head and k not in ("email", "time")
-                   and not k.startswith("hint")]
+        missing = [
+            t
+            for k, t in TITLES.items()
+            if t not in head and k not in ("email", "time") and not k.startswith("hint")
+        ]
         if missing:
-            sys.exit(f"ERROR: CSV has no column(s) {missing}: wrong file, or form titles changed")
-        cols = dict(TITLES, **{f"hint{i}": f"Hint {i}" for i in (1, 2, 3)},
-                    **{f"hint{i}cost": f"Hint {i} cost" for i in (1, 2, 3)})
-        rows = [{k: (row.get(head.get(t, t)) or "").strip() for k, t in cols.items()} for row in reader]
+            sys.exit(
+                f"ERROR: CSV has no column(s) {missing}: wrong file, or form titles changed"
+            )
+        cols = dict(
+            TITLES,
+            **{f"hint{i}": f"Hint {i}" for i in (1, 2, 3)},
+            **{f"hint{i}cost": f"Hint {i} cost" for i in (1, 2, 3)},
+        )
+        rows = [
+            {k: (row.get(head.get(t, t)) or "").strip() for k, t in cols.items()}
+            for row in reader
+        ]
 
     latest = {}
     for n, r in enumerate(rows, start=2):  # row 1 is the header
@@ -73,8 +101,10 @@ def main():
         if os.path.exists(path):
             os.replace(path, path + ".bak")
         with open(path, "w") as f:
-            f.write(f"# GENERATED from the challenge form ({who}, {r.get('time') or 'no timestamp'}).\n"
-                    f"# Change answers in the form and re-run form_to_yml.py instead of editing here.\n")
+            f.write(
+                f"# GENERATED from the challenge form ({who}, {r.get('time') or 'no timestamp'}).\n"
+                f"# Change answers in the form and re-run form_to_yml.py instead of editing here.\n"
+            )
             ymlform.dump(c, f)
         if notes:
             with open(os.path.join(d, "NOTES_FROM_FORM.md"), "w") as f:
@@ -84,10 +114,16 @@ def main():
         print(f"✓ {key}  [{c['type']}, {c['track']}]  -> {path}")
 
     if canaries:
-        old = set(lines(open(a.honeypots).read())) if os.path.exists(a.honeypots) else set()
+        old = (
+            set(lines(open(a.honeypots).read()))
+            if os.path.exists(a.honeypots)
+            else set()
+        )
         with open(a.honeypots, "w") as f:
             f.write("\n".join(sorted(old | canaries)) + "\n")
-        print(f"\n{len(canaries)} canary flag(s) -> {a.honeypots} (use: cheat_report.py --honeypot-file {a.honeypots})")
+        print(
+            f"\n{len(canaries)} canary flag(s) -> {a.honeypots} (use: cheat_report.py --honeypot-file {a.honeypots})"
+        )
     print(f"\n{ok} written, {problems} with problems (fix in the form, then re-run).")
     sys.exit(1 if problems else 0)
 

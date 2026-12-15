@@ -15,7 +15,9 @@ def new_secret():
 def hotp(key, counter, digits=6, digest="sha1"):
     h = hmac.new(key, struct.pack(">Q", counter), digest).digest()
     o = h[-1] & 15
-    return str((struct.unpack(">I", h[o : o + 4])[0] & 0x7FFFFFFF) % 10**digits).zfill(digits)
+    return str((struct.unpack(">I", h[o : o + 4])[0] & 0x7FFFFFFF) % 10**digits).zfill(
+        digits
+    )
 
 
 def b32key(secret):
@@ -24,7 +26,9 @@ def b32key(secret):
 
 
 def totp(secret, t=None, step=30, digits=6, digest="sha1"):
-    return hotp(b32key(secret), int((time.time() if t is None else t) // step), digits, digest)
+    return hotp(
+        b32key(secret), int((time.time() if t is None else t) // step), digits, digest
+    )
 
 
 def match(secret, code, last_step=0, t=None, window=1):
@@ -46,7 +50,24 @@ def uri(secret, account, issuer):
 
 
 # ---------------- QR code ----------------
-ECC_M = [None, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24]  # ecc codewords per block, by version
+ECC_M = [
+    None,
+    10,
+    16,
+    26,
+    18,
+    24,
+    16,
+    18,
+    22,
+    22,
+    26,
+    30,
+    22,
+    22,
+    24,
+    24,
+]  # ecc codewords per block, by version
 BLOCKS_M = [None, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10]
 
 
@@ -95,7 +116,11 @@ def qr_matrix(text):
     else:
         raise ValueError("too long for QR v15")
     # data bits
-    bits = "0100" + format(len(data), "08b" if v < 10 else "016b") + "".join(format(b, "08b") for b in data)
+    bits = (
+        "0100"
+        + format(len(data), "08b" if v < 10 else "016b")
+        + "".join(format(b, "08b") for b in data)
+    )
     bits += "0" * min(4, ndata * 8 - len(bits))
     bits += "0" * (-len(bits) % 8)
     cw = [int(bits[i : i + 8], 2) for i in range(0, len(bits), 8)]
@@ -114,7 +139,12 @@ def qr_matrix(text):
         if i < nshort:
             d.append(0)
         blocks.append(d + e)
-    out = [b[i] for i in range(len(blocks[0])) for j, b in enumerate(blocks) if i != shortlen - el or j >= nshort]
+    out = [
+        b[i]
+        for i in range(len(blocks[0]))
+        for j, b in enumerate(blocks)
+        if i != shortlen - el or j >= nshort
+    ]
 
     size = v * 4 + 17
     m = [[False] * size for _ in range(size)]
@@ -188,7 +218,12 @@ def qr_matrix(text):
 def qr_svg(text, scale=5):
     m = qr_matrix(text)
     n = len(m) + 8
-    path = "".join(f"M{x + 4},{y + 4}h1v1h-1z" for y, row in enumerate(m) for x, d in enumerate(row) if d)
+    path = "".join(
+        f"M{x + 4},{y + 4}h1v1h-1z"
+        for y, row in enumerate(m)
+        for x, d in enumerate(row)
+        if d
+    )
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {n} {n}" width="{n * scale}" height="{n * scale}" '
         f'shape-rendering="crispEdges"><rect width="{n}" height="{n}" fill="#fff"/><path d="{path}" fill="#000"/></svg>'

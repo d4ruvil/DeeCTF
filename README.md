@@ -85,15 +85,15 @@ registers. Then go through the "Before the event" checklist in the admin guide.
 
 ## Main scripts
 
-| Script | What it does |
-|---|---|
-| `scripts/gen_cert.sh [host]` | Self-signed TLS certificate for nginx |
-| `scripts/backup.sh [--install-cron \| --remove-cron]` | Saves a DB dump and the uploads to `~/deectf-backups`. `--install-cron` adds a daily run at 03:00 |
-| `scripts/check_all.sh [--pytest]` | Pre-deploy check: services, HTTPS, every self-check, logs, disk, backup age |
-| `scripts/deploy_challenges.py <folder> [--dry-run] [--check] [--state visible]` | Deploys `challenge.yml` folders through the API |
-| `scripts/form_to_yml.py responses.csv --out <folder>` | Google Form answers (`scripts/challenge_form.gs`) to `challenge.yml` |
-| `scripts/cheat_report.py` | Read-only cheat report from the command line |
-| `scripts/load_test.py setup\|run\|cleanup` | Load test: fake teams all fetching an instance |
+| Script                                                                          | What it does                                                                                      |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `scripts/gen_cert.sh [host]`                                                    | Self-signed TLS certificate for nginx                                                             |
+| `scripts/backup.sh [--install-cron \| --remove-cron]`                           | Saves a DB dump and the uploads to `~/deectf-backups`. `--install-cron` adds a daily run at 03:00 |
+| `scripts/check_all.sh [--pytest]`                                               | Pre-deploy check: services, HTTPS, every self-check, logs, disk, backup age                       |
+| `scripts/deploy_challenges.py <folder> [--dry-run] [--check] [--state visible]` | Deploys `challenge.yml` folders through the API                                                   |
+| `scripts/form_to_yml.py responses.csv --out <folder>`                           | Google Form answers (`scripts/challenge_form.gs`) to `challenge.yml`                              |
+| `scripts/cheat_report.py`                                                       | Read-only cheat report from the command line                                                      |
+| `scripts/load_test.py setup\|run\|cleanup`                                      | Load test: fake teams all fetching an instance                                                    |
 
 ## Documentation
 

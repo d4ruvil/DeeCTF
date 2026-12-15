@@ -250,7 +250,5 @@ def load(app):
     FLAG_CLASSES["dynamic_formula"] = DynamicFormulaFlag
 
     # Serve the create/edit templates from CTFd/dynamic_flag/assets/ at /dynamic_flag/assets/...
-    register_plugin_assets_directory(
-        app, base_path="/dynamic_flag/assets/"
-    )
+    register_plugin_assets_directory(app, base_path="/dynamic_flag/assets/")
     logger.info("Dynamic flags (dynamic_formula) loaded")

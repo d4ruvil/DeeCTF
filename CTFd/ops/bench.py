@@ -33,9 +33,16 @@ def make_app():
 
 
 def seed(db, n_teams, n_chals=20, per_user=4):
-    from CTFd.models import Challenges, Flags, Solves, Submissions, Tags, Teams, Users
-
-    from CTFd.models import Brackets
+    from CTFd.models import (
+        Brackets,
+        Challenges,
+        Flags,
+        Solves,
+        Submissions,
+        Tags,
+        Teams,
+        Users,
+    )
 
     pw = hash_password("t_ops_pw")
     tb = Brackets.query.filter_by(type="teams").first()
@@ -43,23 +50,59 @@ def seed(db, n_teams, n_chals=20, per_user=4):
     now = datetime.utcnow()
     cids = []
     for i in range(n_chals):
-        c = db.session.execute(Challenges.__table__.insert().values(
-            name=f"{P}chal{i}", description="x", value=100, category=f"{P}cat{i % 4}",
-            type="standard", state="visible")).inserted_primary_key[0]
-        db.session.execute(Flags.__table__.insert().values(challenge_id=c, type="static", content=f"{P}flag{i}"))
-        db.session.execute(Tags.__table__.insert().values(challenge_id=c, value=f"{P}tag"))
+        c = db.session.execute(
+            Challenges.__table__.insert().values(
+                name=f"{P}chal{i}",
+                description="x",
+                value=100,
+                category=f"{P}cat{i % 4}",
+                type="standard",
+                state="visible",
+            )
+        ).inserted_primary_key[0]
+        db.session.execute(
+            Flags.__table__.insert().values(
+                challenge_id=c, type="static", content=f"{P}flag{i}"
+            )
+        )
+        db.session.execute(
+            Tags.__table__.insert().values(challenge_id=c, value=f"{P}tag")
+        )
         cids.append(c)
     users = []
     for t in range(n_teams):
-        tid = db.session.execute(Teams.__table__.insert().values(
-            name=f"{P}team{t}", email=f"{P}team{t}@x.invalid", password=pw, hidden=False,
-            banned=False, created=now, bracket_id=tb and tb.id)).inserted_primary_key[0]
+        tid = db.session.execute(
+            Teams.__table__.insert().values(
+                name=f"{P}team{t}",
+                email=f"{P}team{t}@x.invalid",
+                password=pw,
+                hidden=False,
+                banned=False,
+                created=now,
+                bracket_id=tb and tb.id,
+            )
+        ).inserted_primary_key[0]
         for k in range(2):
-            uid = db.session.execute(Users.__table__.insert().values(
-                name=f"{P}user{t}_{k}", email=f"{P}user{t}_{k}@x.invalid", password=pw, type="user",
-                verified=True, hidden=False, banned=False, team_id=tid, created=now, bracket_id=ub and ub.id)).inserted_primary_key[0]
+            uid = db.session.execute(
+                Users.__table__.insert().values(
+                    name=f"{P}user{t}_{k}",
+                    email=f"{P}user{t}_{k}@x.invalid",
+                    password=pw,
+                    type="user",
+                    verified=True,
+                    hidden=False,
+                    banned=False,
+                    team_id=tid,
+                    created=now,
+                    bracket_id=ub and ub.id,
+                )
+            ).inserted_primary_key[0]
             users.append((uid, tid))
-        db.session.execute(Teams.__table__.update().where(Teams.id == tid).values(captain_id=users[-2][0]))
+        db.session.execute(
+            Teams.__table__.update()
+            .where(Teams.id == tid)
+            .values(captain_id=users[-2][0])
+        )
     rnd = random.Random(1)
     done = set()
     for uid, tid in users:
@@ -67,10 +110,22 @@ def seed(db, n_teams, n_chals=20, per_user=4):
             if (tid, c) in done:
                 continue
             done.add((tid, c))
-            sid = db.session.execute(Submissions.__table__.insert().values(
-                challenge_id=c, user_id=uid, team_id=tid, ip="10.0.0.1", provided="x", type="correct",
-                date=now)).inserted_primary_key[0]
-            db.session.execute(Solves.__table__.insert().values(id=sid, challenge_id=c, user_id=uid, team_id=tid))
+            sid = db.session.execute(
+                Submissions.__table__.insert().values(
+                    challenge_id=c,
+                    user_id=uid,
+                    team_id=tid,
+                    ip="10.0.0.1",
+                    provided="x",
+                    type="correct",
+                    date=now,
+                )
+            ).inserted_primary_key[0]
+            db.session.execute(
+                Solves.__table__.insert().values(
+                    id=sid, challenge_id=c, user_id=uid, team_id=tid
+                )
+            )
     db.session.commit()
     return users, cids
 
@@ -81,13 +136,20 @@ def cleanup(db):
     uids = [u.id for u in Users.query.filter(Users.name.like(P + "%"))]
     tids = [t.id for t in Teams.query.filter(Teams.name.like(P + "%"))]
     cids = [c.id for c in Challenges.query.filter(Challenges.name.like(P + "%"))]
-    for model, col, ids in ((Awards, Awards.user_id, uids), (Tracking, Tracking.user_id, uids)):
+    for model, col, ids in (
+        (Awards, Awards.user_id, uids),
+        (Tracking, Tracking.user_id, uids),
+    ):
         if ids:
             model.query.filter(col.in_(ids)).delete(synchronize_session=False)
     sub = db.Table("submissions", db.metadata, autoload_with=db.engine)
     if uids:
-        db.session.execute(db.text("DELETE FROM solves WHERE user_id IN :i").bindparams(
-            db.bindparam("i", expanding=True)), {"i": uids})
+        db.session.execute(
+            db.text("DELETE FROM solves WHERE user_id IN :i").bindparams(
+                db.bindparam("i", expanding=True)
+            ),
+            {"i": uids},
+        )
         db.session.execute(sub.delete().where(sub.c.user_id.in_(uids)))
     from CTFd.models import Flags, Tags
 
@@ -95,9 +157,13 @@ def cleanup(db):
     Tags.query.filter(Tags.value.like(P + "%")).delete(synchronize_session=False)
     for c in Challenges.query.filter(Challenges.id.in_(cids)):
         db.session.delete(c)
-    Users.query.filter(Users.id.in_(uids)).update({"team_id": None}, synchronize_session=False)
+    Users.query.filter(Users.id.in_(uids)).update(
+        {"team_id": None}, synchronize_session=False
+    )
     if tids:
-        Teams.query.filter(Teams.id.in_(tids)).update({"captain_id": None}, synchronize_session=False)
+        Teams.query.filter(Teams.id.in_(tids)).update(
+            {"captain_id": None}, synchronize_session=False
+        )
     Users.query.filter(Users.id.in_(uids)).delete(synchronize_session=False)
     Teams.query.filter(Teams.id.in_(tids)).delete(synchronize_session=False)
     db.session.commit()
@@ -109,7 +175,11 @@ def run(app, users, cids, samples):
     from CTFd.models import db
 
     counter = {"n": 0}
-    event.listen(db.engine, "before_cursor_execute", lambda *a: counter.__setitem__("n", counter["n"] + 1))
+    event.listen(
+        db.engine,
+        "before_cursor_execute",
+        lambda *a: counter.__setitem__("n", counter["n"] + 1),
+    )
 
     def hit(c, method, url, **kw):
         counter["n"] = 0
@@ -121,25 +191,46 @@ def run(app, users, cids, samples):
     picks = random.Random(2).sample(users, samples)
     for phase in ("cold", "warm"):
         for i, (uid, _) in enumerate(picks):
-            if phase == "cold":  # cold = right after a solve: what the attempt path invalidates
+            if (
+                phase == "cold"
+            ):  # cold = right after a solve: what the attempt path invalidates
                 clear_standings()
                 clear_challenges(listing=False)
             c = app.test_client()
             ip = {"REMOTE_ADDR": f"10.9.{i // 250}.{i % 250 + 1}"}
-            name = f"{P}user" + str(users.index((uid, _)) // 2) + "_" + str(users.index((uid, _)) % 2)
+            name = (
+                f"{P}user"
+                + str(users.index((uid, _)) // 2)
+                + "_"
+                + str(users.index((uid, _)) % 2)
+            )
             c.get("/login", environ_base=ip)
             with c.session_transaction() as s:
                 nonce = s.get("nonce")
             tests = [
-                ("login", "post", "/login", dict(data={"name": name, "password": "t_ops_pw", "nonce": nonce})),
+                (
+                    "login",
+                    "post",
+                    "/login",
+                    {"data": {"name": name, "password": "t_ops_pw", "nonce": nonce}},
+                ),
                 ("/challenges page", "get", "/challenges", {}),
                 ("/api/v1/challenges", "get", "/api/v1/challenges", {}),
-                ("challenge detail", "get", f"/api/v1/challenges/{random.choice(cids)}", {}),
+                (
+                    "challenge detail",
+                    "get",
+                    f"/api/v1/challenges/{random.choice(cids)}",
+                    {},
+                ),
                 ("/api/v1/scoreboard", "get", "/api/v1/scoreboard", {}),
                 ("/api/v1/scoreboard/top/10", "get", "/api/v1/scoreboard/top/10", {}),
                 ("/scoreboard page", "get", "/scoreboard", {}),
-                ("instance request (cheap path)", "post", "/api/v1/containers/request",
-                 dict(json={"challenge_id": cids[0]})),
+                (
+                    "instance request (cheap path)",
+                    "post",
+                    "/api/v1/containers/request",
+                    {"json": {"challenge_id": cids[0]}},
+                ),
             ]
             for label, method, url, kw in tests:
                 kw.setdefault("environ_base", ip)
@@ -148,11 +239,15 @@ def run(app, users, cids, samples):
                         kw["headers"] = {"CSRF-Token": s.get("nonce")}
                 ms, q, st = hit(c, method, url, **kw)
                 rows.setdefault((phase, label), []).append((ms, q, st))
-    print(f"{'phase':5} {'endpoint':32} {'p50 ms':>7} {'max ms':>7} {'queries':>7}  status")
+    print(
+        f"{'phase':5} {'endpoint':32} {'p50 ms':>7} {'max ms':>7} {'queries':>7}  status"
+    )
     for (phase, label), v in rows.items():
         ms = [x[0] for x in v]
-        print(f"{phase:5} {label:32} {statistics.median(ms):7.1f} {max(ms):7.1f} "
-              f"{statistics.median([x[1] for x in v]):7.0f}  {sorted({x[2] for x in v})}")
+        print(
+            f"{phase:5} {label:32} {statistics.median(ms):7.1f} {max(ms):7.1f} "
+            f"{statistics.median([x[1] for x in v]):7.0f}  {sorted({x[2] for x in v})}"
+        )
 
 
 if __name__ == "__main__":
@@ -168,7 +263,9 @@ if __name__ == "__main__":
             users, cids = seed(db, n_teams)
             clear_standings()
             clear_challenges()
-            print(f"seeded {len(users)} users / {n_teams} teams / {len(cids)} challenges")
+            print(
+                f"seeded {len(users)} users / {n_teams} teams / {len(cids)} challenges"
+            )
             run(app, users, cids, samples)
         finally:
             db.session.rollback()

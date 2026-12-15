@@ -1,8 +1,8 @@
 import re
 from html import unescape
 
-from CTFd.models import Pages, db
 from CTFd.cache import clear_pages
+from CTFd.models import Pages, db
 from CTFd.utils.config.pages import _LEGACY_HOME
 from tests.helpers import create_ctfd, destroy_ctfd, login_as_user, setup_ctfd
 
@@ -40,9 +40,16 @@ def test_deectf_pages():
             check_brand(client, "/")
             with login_as_user(app, "admin") as admin:
                 for path in (
-                    "/admin/help", "/admin/config", "/admin/pages", "/admin/pages/new",
-                    f"/admin/pages/{page_id}", "/admin/reset", "/admin/challenges",
-                    "/admin/users", "/challenges", "/settings",
+                    "/admin/help",
+                    "/admin/config",
+                    "/admin/pages",
+                    "/admin/pages/new",
+                    f"/admin/pages/{page_id}",
+                    "/admin/reset",
+                    "/admin/challenges",
+                    "/admin/users",
+                    "/challenges",
+                    "/settings",
                 ):
                     check_brand(admin, path)
             page = Pages.query.filter_by(route="index").one()

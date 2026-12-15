@@ -1,6 +1,13 @@
 from CTFd.utils import set_config
 from tests.deectf import admin, post_form
-from tests.helpers import create_ctfd, destroy_ctfd, gen_challenge, gen_solve, login_as_user, register_user
+from tests.helpers import (
+    create_ctfd,
+    destroy_ctfd,
+    gen_challenge,
+    gen_solve,
+    login_as_user,
+    register_user,
+)
 
 
 def test_writeups_disabled_gives_404():
@@ -26,12 +33,21 @@ def test_writeups_enabled_submit_only_for_solved():
         set_config("writeups_enabled", "1")
         c = login_as_user(app)
         assert c.get("/writeups").status_code == 200
-        assert post_form(c, "/writeups", challenge_id=str(unsolved), content="x").status_code == 403
-        r = post_form(c, "/writeups", challenge_id=str(solved), content="my **writeup**")
+        assert (
+            post_form(
+                c, "/writeups", challenge_id=str(unsolved), content="x"
+            ).status_code
+            == 403
+        )
+        r = post_form(
+            c, "/writeups", challenge_id=str(solved), content="my **writeup**"
+        )
         assert r.status_code == 200 and b"Writeup saved" in r.data
         from CTFd.writeups import Writeups
 
         w = Writeups.query.one()
         assert c.get(f"/writeups/{w.id}").status_code == 200
-        assert login_as_user(app, name="other").get(f"/writeups/{w.id}").status_code == 404
+        assert (
+            login_as_user(app, name="other").get(f"/writeups/{w.id}").status_code == 404
+        )
     destroy_ctfd(app)

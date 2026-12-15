@@ -1,4 +1,5 @@
 """Container instances with Docker replaced by a fake: nothing here talks to a Docker daemon."""
+
 import itertools
 
 import pytest
@@ -65,14 +66,24 @@ def _client(app, uid):
 def _chal(db, name):
     from CTFd.containers.models import ContainerChallenge
 
-    c = ContainerChallenge(name=name, category="x", description="x", value=100, state="visible",
-                           image="t_check:latest", internal_port=80, internal_ports="80",
-                           container_connection_type="tcp", flag_mode="random",
-                           flag_prefix="CTF{", flag_suffix="}", random_flag_length=12)
+    c = ContainerChallenge(
+        name=name,
+        category="x",
+        description="x",
+        value=100,
+        state="visible",
+        image="t_check:latest",
+        internal_port=80,
+        internal_ports="80",
+        container_connection_type="tcp",
+        flag_mode="random",
+        flag_prefix="CTF{",
+        flag_suffix="}",
+        random_flag_length=12,
+    )
     db.session.add(c)
     db.session.commit()
     return c.id
-
 
 
 def _start(c, cid):
@@ -82,7 +93,9 @@ def _start(c, cid):
 def _flag(plugin, uuid):
     from CTFd.containers.models import ContainerInstance
 
-    return plugin.flag_service.decrypt_flag(ContainerInstance.query.filter_by(uuid=uuid).first().flag_encrypted)
+    return plugin.flag_service.decrypt_flag(
+        ContainerInstance.query.filter_by(uuid=uuid).first().flag_encrypted
+    )
 
 
 def test_instance_request_with_docker_mocked(ctx):
@@ -104,7 +117,9 @@ def test_instance_request_with_docker_mocked(ctx):
 
     flag = _flag(plugin, j["instance_uuid"])
     assert flag.startswith("CTF{") and flag.endswith("}")
-    r = c.post("/api/v1/challenges/attempt", json={"challenge_id": cid, "submission": flag})
+    r = c.post(
+        "/api/v1/challenges/attempt", json={"challenge_id": cid, "submission": flag}
+    )
     assert r.get_json()["data"]["status"] == "correct"
     assert len(fake.running) == 0  # a solve stops the instance
 
@@ -117,14 +132,18 @@ def test_instance_stop_and_hidden_challenge(ctx):
     db.session.commit()
     c, cid = _client(app, u.id), _chal(db, "t_check_c1")
     _start(c, cid)
-    assert c.post("/api/v1/containers/stop", json={"challenge_id": cid}).status_code == 200
+    assert (
+        c.post("/api/v1/containers/stop", json={"challenge_id": cid}).status_code == 200
+    )
     assert fake.running == {}
     from CTFd.containers.models import ContainerChallenge
 
     ContainerChallenge.query.get(cid).state = "hidden"
     db.session.commit()
     assert _start(c, cid).status_code == 403
-    assert app.test_client().post("/api/v1/containers/request", json={"challenge_id": cid}).status_code in (302, 401, 403)
+    assert app.test_client().post(
+        "/api/v1/containers/request", json={"challenge_id": cid}
+    ).status_code in (302, 401, 403)
 
 
 def test_per_member_instances_n2(ctx):
@@ -137,7 +156,12 @@ def test_per_member_instances_n2(ctx):
     db.session.commit()
     ids = []
     for i in range(3):
-        u = Users(name=f"member{i}", email=f"m{i}@examplectf.com", password="password", team_id=t.id)
+        u = Users(
+            name=f"member{i}",
+            email=f"m{i}@examplectf.com",
+            password="password",
+            team_id=t.id,
+        )
         db.session.add(u)
         db.session.commit()
         ids.append(u.id)
@@ -160,7 +184,12 @@ def test_per_member_instances_n2(ctx):
     rx = _start(x, c2)
     assert rx.status_code == 409 and "member0" in rx.get_json()["error"]
     # no cross control of a teammate's instance
-    r = a.post("/api/v1/containers/stop", json={"challenge_id": c2, "instance_uuid": jb["instance_uuid"]})
+    r = a.post(
+        "/api/v1/containers/stop",
+        json={"challenge_id": c2, "instance_uuid": jb["instance_uuid"]},
+    )
     assert r.status_code == 403
-    assert a.post("/api/v1/containers/stop", json={"challenge_id": c2}).status_code == 200
+    assert (
+        a.post("/api/v1/containers/stop", json={"challenge_id": c2}).status_code == 200
+    )
     assert _start(x, c2).get_json()["status"] == "created"  # a slot is free again

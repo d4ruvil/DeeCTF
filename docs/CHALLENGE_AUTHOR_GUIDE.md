@@ -28,14 +28,14 @@ my-challenge/
 
 ```yaml
 version: "0.1"
-name: "My Challenge"          # REQUIRED, unique: an existing challenge with this name is UPDATED
+name: "My Challenge" # REQUIRED, unique: an existing challenge with this name is UPDATED
 author: "Your Name"
-category: "Web"               # REQUIRED
-description: |                # REQUIRED, Markdown. Say WHAT to do, not HOW.
+category: "Web" # REQUIRED
+description: | # REQUIRED, Markdown. Say WHAT to do, not HOW.
   Find the flag.
 
   Flag format: `DeeCTF{...}`
-type: standard                # REQUIRED: standard | dynamic | container
+type: standard # REQUIRED: standard | dynamic | container
 ```
 
 ### Pick one type
@@ -48,7 +48,7 @@ value: 100
 flags:
   - type: static
     content: "DeeCTF{replace_me}"
-    data: case_sensitive      # or case_insensitive
+    data: case_sensitive # or case_insensitive
 ```
 
 **dynamic**: one flag for everyone. Points drop as more teams solve it. This is about scoring,
@@ -57,9 +57,9 @@ not about the flag.
 ```yaml
 type: dynamic
 extra:
-  initial: 200                # points at the start
-  decay: 5                    # points lost per solve
-  minimum: 50                 # never below this
+  initial: 200 # points at the start
+  decay: 5 # points lost per solve
+  minimum: 50 # never below this
 flags:
   - type: static
     content: "DeeCTF{replace_me}"
@@ -71,17 +71,17 @@ flags:
 ```yaml
 type: container
 extra:
-  scoring_type: dynamic       # or standard (then set `value:`)
+  scoring_type: dynamic # or standard (then set `value:`)
   initial: 200
   decay: 5
   minimum: 50
   decay_function: linear
-  image: "deectf-my-challenge:latest"     # use deectf-<folder name>:latest
-  internal_ports: "5000"                  # port(s) the app listens on INSIDE the container, comma separated
-  connection_type: "http"                 # http | https | tcp | ssh
+  image: "deectf-my-challenge:latest" # use deectf-<folder name>:latest
+  internal_ports: "5000" # port(s) the app listens on INSIDE the container, comma separated
+  connection_type: "http" # http | https | tcp | ssh
   flag_pattern: "DeeCTF{my_bug_<ran_12>}" # MUST contain <ran_N>
   # command: "..."                        # optional; {FLAG} in it is replaced by the team's flag
-flags: []                                 # MUST be empty
+flags: [] # MUST be empty
 ```
 
 ### Flag patterns (`<ran_N>`)
@@ -98,19 +98,19 @@ flags: []                                 # MUST be empty
 ### Optional fields
 
 ```yaml
-files:                        # only files inside dist/
+files: # only files inside dist/
   - dist/handout.txt
-hints:                        # cost = points to unlock (0 = free); order them vague → almost-spoiler
+hints: # cost = points to unlock (0 = free); order them vague → almost-spoiler
   - content: "First hint"
     cost: 0
-tags: [easy, web]             # players see these
-topics: [IDOR]                # admins only; set only when the challenge is first created
-attempts: 0                   # 0 = unlimited
-state: hidden                 # leave hidden; organisers publish
-track: All                    # a track name the organisers gave you, or All
-connection_info: "..."        # optional, shown to players
-canaries:                     # optional fake flags you hide in the challenge;
-  - "DeeCTF{n0t_th3_r34l_fl4g}"   # anyone who submits one is reported to the organisers
+tags: [easy, web] # players see these
+topics: [IDOR] # admins only; set only when the challenge is first created
+attempts: 0 # 0 = unlimited
+state: hidden # leave hidden; organisers publish
+track: All # a track name the organisers gave you, or All
+connection_info: "..." # optional, shown to players
+canaries: # optional fake flags you hide in the challenge;
+  - "DeeCTF{n0t_th3_r34l_fl4g}" # anyone who submits one is reported to the organisers
 ```
 
 ## 3. Container challenges: the Dockerfile
@@ -160,6 +160,7 @@ On your `/submit/<token>` page:
   4. Fill in **Your email or phone** and, optionally, **Notes for the organizers**.
 
   The form writes `challenge.yml` for you.
+
 - **Upload zip / challenge.yml**: either
   - **one zip** of one or more challenge folders, each with a `challenge.yml` (each folder
     becomes its own submission; the page lists any folder that was refused and why), or
@@ -186,34 +187,34 @@ Organisers who have the CLI can also validate a folder locally with
 
 These are the messages you may see, and how to fix each one.
 
-| Message | Fix |
-|---|---|
-| ``missing `name` `` / `category` / `description` / `type` | Add the field |
-| `unknown type 'x' (container / dynamic / standard)` | Use one of the three types |
-| `container: missing extra.image` (or `internal_ports`, `connection_type`, `flag_pattern`) | Fill in all four `extra:` fields |
-| `container: flag_pattern has no <ran_N>: every team would get the SAME flag` | Add `<ran_12>` (N ≥ 8) |
-| `` container: `flags` must be empty `` | Use `flags: []`; the flag comes from `flag_pattern` |
-| `container: no Dockerfile` / `Container challenge: upload a .zip that has the Dockerfile` | Put the Dockerfile at the top of the folder or zip |
-| `` file-only: `flags` is empty `` | Add a flag |
-| ``standard: missing `value` `` | Add `value:` |
-| `dynamic: extra needs initial, decay, minimum` | Add all three |
-| `Minimum points is higher than Initial points` / `points must be numbers` | Fix the numbers (forms) |
-| `Points must be between X and Y`, `Category ... is not allowed`, `Difficulty ... is not allowed` | Use the choices in the form (form submissions only) |
-| `Flag pattern '...' must look like flag{...<ran_12>...} with N >= 8` | Fix the pattern (forms) |
-| `Static flag '...' must look like flag{...}` | Use `word{...}` (forms) |
-| `Internal port missing or invalid` | A port from 1 to 65535 (forms) |
-| `file not found: dist/x` | The file is not in the upload |
-| `file x is not in dist/ (only dist/ is meant for players)` / `Player files must be in dist/` | Move player files to `dist/` |
-| `file x points outside the challenge folder` | Use a path inside the folder |
-| `` `canaries` must be a list of fake flags (text) `` / `a canary is the same as the real flag` | Fix `canaries:` |
-| `track 'X' has no module linked to an audience of that name` | Use a track name the organisers gave you, or `All` |
-| `same name as <folder>` | Two folders in one upload have the same `name` |
-| `image name 'x' is used by the platform itself: pick another name` | Use `deectf-<folder>:latest` |
-| `challenge.yml: ...` | The YAML does not parse: check indentation and quotes |
-| `no challenge.yml: submit this one with the form instead` | Add a `challenge.yml`, or use the form |
-| `Upload ONE .zip, or ONE challenge.yml (plus its player files)` | Upload exactly one zip, or one yml plus files |
-| `zip is bigger than N MB when extracted` / `Upload too big: at most N MB at once` | Make it smaller (no `node_modules`, no big images) |
-| `unsafe path in zip` / `zip has more than 20000 files` | Re-create the zip from the folder |
-| `N submissions are already waiting for review` | Ask the organisers to review first |
-| `The organizers' submission storage is full: contact them` | Contact the organisers |
-| `empty: <field>` | Fill in the required form field |
+| Message                                                                                          | Fix                                                   |
+| ------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| ``missing `name` `` / `category` / `description` / `type`                                        | Add the field                                         |
+| `unknown type 'x' (container / dynamic / standard)`                                              | Use one of the three types                            |
+| `container: missing extra.image` (or `internal_ports`, `connection_type`, `flag_pattern`)        | Fill in all four `extra:` fields                      |
+| `container: flag_pattern has no <ran_N>: every team would get the SAME flag`                     | Add `<ran_12>` (N ≥ 8)                                |
+| ``container: `flags` must be empty``                                                             | Use `flags: []`; the flag comes from `flag_pattern`   |
+| `container: no Dockerfile` / `Container challenge: upload a .zip that has the Dockerfile`        | Put the Dockerfile at the top of the folder or zip    |
+| ``file-only: `flags` is empty``                                                                  | Add a flag                                            |
+| ``standard: missing `value` ``                                                                   | Add `value:`                                          |
+| `dynamic: extra needs initial, decay, minimum`                                                   | Add all three                                         |
+| `Minimum points is higher than Initial points` / `points must be numbers`                        | Fix the numbers (forms)                               |
+| `Points must be between X and Y`, `Category ... is not allowed`, `Difficulty ... is not allowed` | Use the choices in the form (form submissions only)   |
+| `Flag pattern '...' must look like flag{...<ran_12>...} with N >= 8`                             | Fix the pattern (forms)                               |
+| `Static flag '...' must look like flag{...}`                                                     | Use `word{...}` (forms)                               |
+| `Internal port missing or invalid`                                                               | A port from 1 to 65535 (forms)                        |
+| `file not found: dist/x`                                                                         | The file is not in the upload                         |
+| `file x is not in dist/ (only dist/ is meant for players)` / `Player files must be in dist/`     | Move player files to `dist/`                          |
+| `file x points outside the challenge folder`                                                     | Use a path inside the folder                          |
+| `` `canaries` must be a list of fake flags (text) `` / `a canary is the same as the real flag`   | Fix `canaries:`                                       |
+| `track 'X' has no module linked to an audience of that name`                                     | Use a track name the organisers gave you, or `All`    |
+| `same name as <folder>`                                                                          | Two folders in one upload have the same `name`        |
+| `image name 'x' is used by the platform itself: pick another name`                               | Use `deectf-<folder>:latest`                          |
+| `challenge.yml: ...`                                                                             | The YAML does not parse: check indentation and quotes |
+| `no challenge.yml: submit this one with the form instead`                                        | Add a `challenge.yml`, or use the form                |
+| `Upload ONE .zip, or ONE challenge.yml (plus its player files)`                                  | Upload exactly one zip, or one yml plus files         |
+| `zip is bigger than N MB when extracted` / `Upload too big: at most N MB at once`                | Make it smaller (no `node_modules`, no big images)    |
+| `unsafe path in zip` / `zip has more than 20000 files`                                           | Re-create the zip from the folder                     |
+| `N submissions are already waiting for review`                                                   | Ask the organisers to review first                    |
+| `The organizers' submission storage is full: contact them`                                       | Contact the organisers                                |
+| `empty: <field>`                                                                                 | Fill in the required form field                       |

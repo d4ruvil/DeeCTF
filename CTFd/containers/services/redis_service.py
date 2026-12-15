@@ -6,6 +6,7 @@ expiry event kills the container at the exact second. The APScheduler sweep in
 ``__init__.py`` remains as a backstop, so a deployment without Redis (or with
 keyspace notifications disabled) still expires containers, just less precisely.
 """
+
 import json
 import logging
 import threading
@@ -14,7 +15,7 @@ from datetime import datetime
 
 logger = logging.getLogger(__name__)
 
-KEY_PREFIX = 'container:expire:'
+KEY_PREFIX = "container:expire:"
 DEFAULT_REDIS_DB = 0
 
 #: Reconnect backoff for the keyspace-notification listener.
@@ -55,16 +56,17 @@ class RedisExpirationService:
         try:
             from CTFd.cache import cache
 
-            backend = getattr(cache, 'cache', None)
+            backend = getattr(cache, "cache", None)
             if backend is None:
-                logger.info("No CTFd cache backend available, Redis expiration disabled")
+                logger.info(
+                    "No CTFd cache backend available, Redis expiration disabled"
+                )
                 return
 
-            client = (
-                getattr(backend, '_write_client', None)
-                or getattr(backend, '_client', None)
+            client = getattr(backend, "_write_client", None) or getattr(
+                backend, "_client", None
             )
-            if client is None or not hasattr(client, 'setex'):
+            if client is None or not hasattr(client, "setex"):
                 logger.info(
                     "CTFd cache backend is %s (not Redis): exact expiration disabled, "
                     "the scheduler sweep will expire containers instead",
@@ -82,16 +84,19 @@ class RedisExpirationService:
         """Best-effort detection of the Redis database index in use."""
         try:
             from CTFd.config import CACHE_REDIS_URL
-            if CACHE_REDIS_URL and CACHE_REDIS_URL.rstrip('/').count('/') >= 3:
-                tail = CACHE_REDIS_URL.rstrip('/').rsplit('/', 1)[-1]
+
+            if CACHE_REDIS_URL and CACHE_REDIS_URL.rstrip("/").count("/") >= 3:
+                tail = CACHE_REDIS_URL.rstrip("/").rsplit("/", 1)[-1]
                 return int(tail)
-        except Exception:  # noqa: BLE001
+        except Exception:  # noqa: BLE001, S110
             pass
         try:
-            connection = getattr(self.redis, 'connection_pool', None)
-            if connection is not None and getattr(connection, 'connection_kwargs', None):
-                return int(connection.connection_kwargs.get('db', DEFAULT_REDIS_DB))
-        except Exception:  # noqa: BLE001
+            connection = getattr(self.redis, "connection_pool", None)
+            if connection is not None and getattr(
+                connection, "connection_kwargs", None
+            ):
+                return int(connection.connection_kwargs.get("db", DEFAULT_REDIS_DB))
+        except Exception:  # noqa: BLE001, S110
             pass
         return DEFAULT_REDIS_DB
 
@@ -110,10 +115,12 @@ class RedisExpirationService:
             self.redis.setex(
                 f"{KEY_PREFIX}{instance_uuid}",
                 max(1, int(expires_in_seconds)),
-                json.dumps({
-                    'instance_uuid': instance_uuid,
-                    'scheduled_at': datetime.utcnow().isoformat(),
-                })
+                json.dumps(
+                    {
+                        "instance_uuid": instance_uuid,
+                        "scheduled_at": datetime.utcnow().isoformat(),
+                    }
+                ),
             )
             return True
         except Exception as e:  # noqa: BLE001
@@ -176,7 +183,7 @@ class RedisExpirationService:
         self._listener_thread = threading.Thread(
             target=self._listen_forever,
             daemon=True,
-            name='RedisExpirationListener',
+            name="RedisExpirationListener",
         )
         self._listener_thread.start()
         logger.info("Redis expiration listener started")
@@ -191,15 +198,15 @@ class RedisExpirationService:
         start redis with ``--notify-keyspace-events Ex``.
         """
         try:
-            current = self.redis.config_get('notify-keyspace-events')
-            flags = (current or {}).get('notify-keyspace-events', '') or ''
-            if 'E' in flags and 'x' in flags:
+            current = self.redis.config_get("notify-keyspace-events")
+            flags = (current or {}).get("notify-keyspace-events", "") or ""
+            if "E" in flags and "x" in flags:
                 return True
-        except Exception:  # noqa: BLE001
+        except Exception:  # noqa: BLE001, S110
             pass
 
         try:
-            self.redis.config_set('notify-keyspace-events', 'Ex')
+            self.redis.config_set("notify-keyspace-events", "Ex")
             logger.info("Enabled Redis keyspace notifications (Ex)")
             return True
         except Exception as e:  # noqa: BLE001
@@ -226,18 +233,22 @@ class RedisExpirationService:
                 for message in pubsub.listen():
                     if not self._running:
                         break
-                    if message.get('type') != 'pmessage':
+                    if message.get("type") != "pmessage":
                         continue
-                    raw = message.get('data')
-                    expired_key = raw.decode('utf-8') if isinstance(raw, bytes) else str(raw)
+                    raw = message.get("data")
+                    expired_key = (
+                        raw.decode("utf-8") if isinstance(raw, bytes) else str(raw)
+                    )
                     if expired_key.startswith(KEY_PREFIX):
-                        instance_uuid = expired_key[len(KEY_PREFIX):]
+                        instance_uuid = expired_key[len(KEY_PREFIX) :]
                         logger.info(f"Container {instance_uuid} expired, stopping it")
                         self._handle_expiration(instance_uuid)
             except Exception as e:  # noqa: BLE001
                 if not self._running:
                     break
-                logger.error(f"Redis listener error, retrying in {LISTENER_BACKOFF_SECONDS}s: {e}")
+                logger.error(
+                    f"Redis listener error, retrying in {LISTENER_BACKOFF_SECONDS}s: {e}"
+                )
                 time.sleep(LISTENER_BACKOFF_SECONDS)
 
     def _handle_expiration(self, instance_uuid: str):
@@ -256,15 +267,22 @@ class RedisExpirationService:
                     logger.info(f"Instance {instance_uuid} not found in database")
                     return
 
-                if instance.status not in ('running', 'provisioning', 'pending'):
-                    logger.info(f"Instance {instance_uuid} already stopped ({instance.status})")
+                if instance.status not in ("running", "provisioning", "pending"):
+                    logger.info(
+                        f"Instance {instance_uuid} already stopped ({instance.status})"
+                    )
                     return
 
-                container_service.stop_instance(instance, user_id=None, reason='expired')
+                container_service.stop_instance(
+                    instance, user_id=None, reason="expired"
+                )
             except Exception as e:  # noqa: BLE001
-                logger.error(f"Error handling expiration for {instance_uuid}: {e}", exc_info=True)
+                logger.error(
+                    f"Error handling expiration for {instance_uuid}: {e}", exc_info=True
+                )
                 try:
                     from CTFd.models import db
+
                     db.session.rollback()
-                except Exception:  # noqa: BLE001
+                except Exception:  # noqa: BLE001, S110
                     pass

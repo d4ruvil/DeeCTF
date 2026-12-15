@@ -20,7 +20,16 @@ import functools
 import secrets
 from datetime import datetime, timedelta
 
-from flask import Blueprint, has_request_context, jsonify, redirect, render_template, request, session, url_for
+from flask import (
+    Blueprint,
+    has_request_context,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 from sqlalchemy import event, func, select
 
 from CTFd.cache import cache
@@ -35,14 +44,23 @@ bp = Blueprint("registration", __name__, template_folder="templates")
 MODES = ("open", "approval", "invite")
 SIGNUP_ENDPOINTS = {"auth.register", "auth.oauth_redirect", "twofa.oauth_callback"}
 OPEN_ENDPOINTS = {
-    "registration.waiting", "auth.logout", "auth.login", "views.themes", "views.themes_beta", "static",
-    "views.static_html", "twofa.verify", "twofa.settings",
+    "registration.waiting",
+    "auth.logout",
+    "auth.login",
+    "views.themes",
+    "views.themes_beta",
+    "static",
+    "views.static_html",
+    "twofa.verify",
+    "twofa.settings",
 }
 
 
 class RegStatus(db.Model):
     __tablename__ = "reg_status"
-    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    user_id = db.Column(
+        db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
     state = db.Column(db.String(16), nullable=False)  # pending | waitlist | ok
     reason = db.Column(db.String(32), default="")
     created = db.Column(db.DateTime, default=datetime.utcnow)
@@ -96,15 +114,25 @@ def _cfg(conn, key):
 
 @event.listens_for(Users, "after_insert", propagate=True)
 def _on_signup(mapper, conn, target):
-    if not has_request_context() or request.endpoint not in SIGNUP_ENDPOINTS or target.type != "user":
+    if (
+        not has_request_context()
+        or request.endpoint not in SIGNUP_ENDPOINTS
+        or target.type != "user"
+    ):
         return
     new = None
     cap = int(_cfg(conn, "reg_max_users") or 0)
     if cap:
         waiting = select(rs.c.user_id).where(rs.c.state == "waitlist")
         n = conn.execute(
-            select(func.count()).select_from(us).where(
-                us.c.type == "user", us.c.banned.is_(False), us.c.hidden.is_(False), us.c.id != target.id, us.c.id.notin_(waiting)
+            select(func.count())
+            .select_from(us)
+            .where(
+                us.c.type == "user",
+                us.c.banned.is_(False),
+                us.c.hidden.is_(False),
+                us.c.id != target.id,
+                us.c.id.notin_(waiting),
             )
         ).scalar()
         if n >= cap:
@@ -112,7 +140,14 @@ def _on_signup(mapper, conn, target):
     if not new and (_cfg(conn, "reg_mode") or "open") == "approval":
         new = ("pending", "approval")
     if new:
-        conn.execute(rs.insert().values(user_id=target.id, state=new[0], reason=new[1], created=datetime.utcnow()))
+        conn.execute(
+            rs.insert().values(
+                user_id=target.id,
+                state=new[0],
+                reason=new[1],
+                created=datetime.utcnow(),
+            )
+        )
 
 
 # ---------------- invite codes ----------------
@@ -121,19 +156,19 @@ def consume(code):
     if not code:
         return False
     now = datetime.utcnow()
-    n = (
-        InviteCode.query.filter(
-            InviteCode.code == code, InviteCode.uses < InviteCode.max_uses,
-            (InviteCode.expires.is_(None)) | (InviteCode.expires > now),
-        )
-        .update({InviteCode.uses: InviteCode.uses + 1}, synchronize_session=False)
-    )
+    n = InviteCode.query.filter(
+        InviteCode.code == code,
+        InviteCode.uses < InviteCode.max_uses,
+        (InviteCode.expires.is_(None)) | (InviteCode.expires > now),
+    ).update({InviteCode.uses: InviteCode.uses + 1}, synchronize_session=False)
     db.session.commit()
     return n == 1
 
 
 def refund(code):
-    InviteCode.query.filter_by(code=code).update({InviteCode.uses: InviteCode.uses - 1}, synchronize_session=False)
+    InviteCode.query.filter_by(code=code).update(
+        {InviteCode.uses: InviteCode.uses - 1}, synchronize_session=False
+    )
     db.session.commit()
 
 
@@ -145,8 +180,10 @@ def wrap_register(orig):
         code = request.form.get("invite_code", "").strip()
         if not consume(code):
             return render_template(
-                "register.html", errors=["A valid invite code is required to register."],
-                name=request.form.get("name"), email=request.form.get("email"),
+                "register.html",
+                errors=["A valid invite code is required to register."],
+                name=request.form.get("name"),
+                email=request.form.get("email"),
             )
         resp = orig(*args, **kwargs)
         if not session.get("id"):  # validation failed, no account was created
@@ -162,14 +199,21 @@ def block():
         return
     uid = session["id"]
     st = state(uid)
-    if st not in ("pending", "waitlist") and request.endpoint == "teams.new" and request.method == "POST" and st != "ok":
+    if (
+        st not in ("pending", "waitlist")
+        and request.endpoint == "teams.new"
+        and request.method == "POST"
+        and st != "ok"
+    ):
         cap = int(get_config("reg_max_teams") or 0)
         if cap and Teams.query.filter_by(banned=False, hidden=False).count() >= cap:
             _set_state(uid, "waitlist", "team cap")
             st = "waitlist"
     if st in ("pending", "waitlist"):
         if request.path.startswith("/api/"):
-            return jsonify(success=False, errors=["Your account is waiting for approval"]), 403
+            return jsonify(
+                success=False, errors=["Your account is waiting for approval"]
+            ), 403
         return redirect(url_for("registration.waiting"))
 
 
@@ -179,7 +223,9 @@ def waiting():
     if st == "waitlist" and session["id"] in promote():
         st = state(session["id"])
     if st not in ("pending", "waitlist"):
-        return redirect(url_for("challenges.listing") if authed() else url_for("auth.login"))
+        return redirect(
+            url_for("challenges.listing") if authed() else url_for("auth.login")
+        )
     return render_template("registration/waiting.html", st=st)
 
 
@@ -188,7 +234,9 @@ def _mail(uid, text, subject):
     user = Users.query.filter_by(id=uid).first()
     if user and user.email and can_send_mail():
         name = get_config("ctf_name") or "the CTF"
-        email.sendmail(user.email, f"Your account on {name} {text}", f"{name}: {subject}")
+        email.sendmail(
+            user.email, f"Your account on {name} {text}", f"{name}: {subject}"
+        )
 
 
 def _approve(uid):
@@ -207,27 +255,46 @@ def promote():
     if not autopromote_on():
         return []
     out = []
-    waiting = RegStatus.query.filter_by(state="waitlist").order_by(RegStatus.created, RegStatus.user_id)
+    waiting = RegStatus.query.filter_by(state="waitlist").order_by(
+        RegStatus.created, RegStatus.user_id
+    )
     # ponytail: two promote() at the same instant may overshoot a cap by one; add a lock if that ever matters
     rows = waiting.filter_by(reason="user cap").all()
     if rows:
         cap = int(get_config("reg_max_users") or 0)
         active = Users.query.filter(
-            Users.type == "user", Users.banned.is_(False), Users.hidden.is_(False),
-            Users.id.notin_(db.session.query(RegStatus.user_id).filter(RegStatus.state == "waitlist")),
+            Users.type == "user",
+            Users.banned.is_(False),
+            Users.hidden.is_(False),
+            Users.id.notin_(
+                db.session.query(RegStatus.user_id).filter(
+                    RegStatus.state == "waitlist"
+                )
+            ),
         ).count()
         for r in rows[: max(0, cap - active) if cap else None]:
             if mode() == "approval":
                 _set_state(r.user_id, "pending", "approval")
-                _mail(r.user_id, "is off the waitlist and now waits for approval by an organizer.", "off the waitlist")
+                _mail(
+                    r.user_id,
+                    "is off the waitlist and now waits for approval by an organizer.",
+                    "off the waitlist",
+                )
             else:
                 _approve(r.user_id)
             out.append(r.user_id)
     rows = waiting.filter_by(reason="team cap").all()
     if rows:
         cap = int(get_config("reg_max_teams") or 0)
-        held = (RegStatus.query.join(Users, Users.id == RegStatus.user_id)
-                .filter(RegStatus.state == "ok", RegStatus.reason == "team cap", Users.team_id.is_(None)).count())
+        held = (
+            RegStatus.query.join(Users, Users.id == RegStatus.user_id)
+            .filter(
+                RegStatus.state == "ok",
+                RegStatus.reason == "team cap",
+                Users.team_id.is_(None),
+            )
+            .count()
+        )
         used = Teams.query.filter_by(banned=False, hidden=False).count() + held
         for r in rows[: max(0, cap - used) if cap else None]:
             _approve(r.user_id)
@@ -239,7 +306,11 @@ PROMOTE_ON = {"api.users_user_public", "api.teams_team_public"}
 
 
 def _after_admin_change(response):
-    if request.endpoint in PROMOTE_ON and request.method in ("DELETE", "PATCH") and response.status_code < 300:
+    if (
+        request.endpoint in PROMOTE_ON
+        and request.method in ("DELETE", "PATCH")
+        and response.status_code < 300
+    ):
         promote()
     return response
 
@@ -261,11 +332,26 @@ def admin():
         action = request.form.get("action")
         ids = [int(i) for i in request.form.getlist("ids") if i.isdigit()]
         # only users that are actually in the queue can be approved/rejected here
-        ids = [r.user_id for r in RegStatus.query.filter(RegStatus.user_id.in_(ids or [0]), RegStatus.state.in_(("pending", "waitlist")))]
+        ids = [
+            r.user_id
+            for r in RegStatus.query.filter(
+                RegStatus.user_id.in_(ids or [0]),
+                RegStatus.state.in_(("pending", "waitlist")),
+            )
+        ]
         if action == "settings":
-            set_config("reg_mode", request.form.get("mode") if request.form.get("mode") in MODES else "open")
-            set_config("reg_max_users", max(0, request.form.get("max_users", 0, type=int)))
-            set_config("reg_max_teams", max(0, request.form.get("max_teams", 0, type=int)))
+            set_config(
+                "reg_mode",
+                request.form.get("mode")
+                if request.form.get("mode") in MODES
+                else "open",
+            )
+            set_config(
+                "reg_max_users", max(0, request.form.get("max_users", 0, type=int))
+            )
+            set_config(
+                "reg_max_teams", max(0, request.form.get("max_teams", 0, type=int))
+            )
             set_config("reg_autopromote", 1 if request.form.get("autopromote") else 0)
             msg = "Saved."
         elif action == "approve":
@@ -280,13 +366,23 @@ def admin():
             code = request.form.get("code", "").strip()[:64] or secrets.token_urlsafe(9)
             exp = request.form.get("expires", "").strip()
             try:
-                expires = datetime.strptime(exp, "%Y-%m-%d") + timedelta(days=1) if exp else None
+                expires = (
+                    datetime.strptime(exp, "%Y-%m-%d") + timedelta(days=1)
+                    if exp
+                    else None
+                )
             except ValueError:
                 expires, err = None, "Bad expiry date."
             if InviteCode.query.filter_by(code=code).first():
                 err = "That code already exists."
             elif not err:
-                db.session.add(InviteCode(code=code, max_uses=max(1, request.form.get("max_uses", 1, type=int)), expires=expires))
+                db.session.add(
+                    InviteCode(
+                        code=code,
+                        max_uses=max(1, request.form.get("max_uses", 1, type=int)),
+                        expires=expires,
+                    )
+                )
                 db.session.commit()
                 msg = f"Code {code} created."
         elif action == "del_code":
@@ -300,15 +396,26 @@ def admin():
 
     def queue(st):
         return (
-            db.session.query(RegStatus, Users).join(Users, Users.id == RegStatus.user_id)
-            .filter(RegStatus.state == st).order_by(RegStatus.created).all()
+            db.session.query(RegStatus, Users)
+            .join(Users, Users.id == RegStatus.user_id)
+            .filter(RegStatus.state == st)
+            .order_by(RegStatus.created)
+            .all()
         )
 
     return render_template(
-        "registration/admin.html", msg=msg, err=err, mode=mode(),
-        max_users=int(get_config("reg_max_users") or 0), max_teams=int(get_config("reg_max_teams") or 0),
-        autopromote=autopromote_on(), pending=queue("pending"), waitlist=queue("waitlist"), codes=InviteCode.query.order_by(InviteCode.id.desc()).all(),
-        now=datetime.utcnow(), users=Users.query.filter_by(type="user", banned=False, hidden=False).count(),
+        "registration/admin.html",
+        msg=msg,
+        err=err,
+        mode=mode(),
+        max_users=int(get_config("reg_max_users") or 0),
+        max_teams=int(get_config("reg_max_teams") or 0),
+        autopromote=autopromote_on(),
+        pending=queue("pending"),
+        waitlist=queue("waitlist"),
+        codes=InviteCode.query.order_by(InviteCode.id.desc()).all(),
+        now=datetime.utcnow(),
+        users=Users.query.filter_by(type="user", banned=False, hidden=False).count(),
         teams=Teams.query.filter_by(banned=False, hidden=False).count(),
     )
 
@@ -318,6 +425,10 @@ def load(app):
     app.register_blueprint(bp)
     app.before_request(block)
     app.after_request(_after_admin_change)
-    app.view_functions["auth.register"] = wrap_register(app.view_functions["auth.register"])
+    app.view_functions["auth.register"] = wrap_register(
+        app.view_functions["auth.register"]
+    )
     app.jinja_env.globals["deectf_reg_mode"] = mode
-    app.jinja_env.globals["deectf_admin_links"].append(("registration.admin", "Registration"))
+    app.jinja_env.globals["deectf_admin_links"].append(
+        ("registration.admin", "Registration")
+    )

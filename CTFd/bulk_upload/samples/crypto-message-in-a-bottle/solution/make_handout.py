@@ -23,5 +23,7 @@ secret = base64.b64encode(codecs.encode(FLAG, "rot13").encode()).decode()
 with open(out, "w") as f:
     f.write("A bottle washed ashore. Inside, a note in a strange hand:\n\n")
     f.write(f"    {secret}\n\n")
-    f.write("Scrawled underneath: 'first the sea of sixty-four, then rotate thirteen'\n")
+    f.write(
+        "Scrawled underneath: 'first the sea of sixty-four, then rotate thirteen'\n"
+    )
 print(f"wrote {os.path.normpath(out)}")

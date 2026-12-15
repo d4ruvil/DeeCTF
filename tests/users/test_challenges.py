@@ -860,7 +860,9 @@ def test_challenges_cannot_be_solved_while_paused():
         resp = r.get_json()["data"]
         assert r.status_code == 403
         assert resp["status"] == "paused"
-        assert resp["message"] == "DeeCTF is paused"  # DeeCTF: get_config maps a stored 'CTFd' event name to 'DeeCTF'
+        assert (
+            resp["message"] == "DeeCTF is paused"
+        )  # DeeCTF: get_config maps a stored 'CTFd' event name to 'DeeCTF'
 
         # There are no solves saved
         solves = Solves.query.count()

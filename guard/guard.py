@@ -9,6 +9,7 @@ buffered, except the small JSON bodies the policy has to read). Everything else 
 Docker decodes JSON keys case-insensitively (last one wins), so every JSON body the
 policy reads is checked against exact-key allowlists: any other key must be null.
 """
+
 import hmac
 import http.client
 import json
@@ -23,23 +24,83 @@ SOCK = os.environ.get("DOCKER_SOCK", "/var/run/docker.sock")
 TOKEN = os.environ.get("DOCKER_GUARD_TOKEN", "")
 TOKEN_HEADER = "X-Docker-Guard-Token"
 MAX_JSON = 1024 * 1024
-HOP = {"connection", "keep-alive", "proxy-connection", "te", "trailer", "upgrade", TOKEN_HEADER.lower()}
+HOP = {
+    "connection",
+    "keep-alive",
+    "proxy-connection",
+    "te",
+    "trailer",
+    "upgrade",
+    TOKEN_HEADER.lower(),
+}
 NAME = r"([A-Za-z0-9][A-Za-z0-9_.-]*)"
 IMAGE = r"([A-Za-z0-9][A-Za-z0-9_./:@-]*)"
 
 # Challenge containers do cap_drop ALL and add back these three (all in Docker's default set).
 CAPS_OK = {"CHOWN", "SETUID", "SETGID"}
 NNP = {"no-new-privileges", "no-new-privileges:true", "no-new-privileges=true"}
-CREATE_KEYS = {"Hostname", "Domainname", "ExposedPorts", "User", "Tty", "OpenStdin", "StdinOnce", "AttachStdin",
-               "AttachStdout", "AttachStderr", "Env", "Cmd", "Image", "NetworkDisabled", "Entrypoint", "WorkingDir",
-               "HostConfig", "NetworkingConfig", "Labels", "StopSignal", "StopTimeout", "Healthcheck"}
-HOST_KEYS = {"Memory", "MemorySwap", "NetworkMode", "CapAdd", "CapDrop", "SecurityOpt", "PortBindings", "CpuQuota",
-             "CpuPeriod", "NanoCpus", "PidsLimit", "AutoRemove"}
+CREATE_KEYS = {
+    "Hostname",
+    "Domainname",
+    "ExposedPorts",
+    "User",
+    "Tty",
+    "OpenStdin",
+    "StdinOnce",
+    "AttachStdin",
+    "AttachStdout",
+    "AttachStderr",
+    "Env",
+    "Cmd",
+    "Image",
+    "NetworkDisabled",
+    "Entrypoint",
+    "WorkingDir",
+    "HostConfig",
+    "NetworkingConfig",
+    "Labels",
+    "StopSignal",
+    "StopTimeout",
+    "Healthcheck",
+}
+HOST_KEYS = {
+    "Memory",
+    "MemorySwap",
+    "NetworkMode",
+    "CapAdd",
+    "CapDrop",
+    "SecurityOpt",
+    "PortBindings",
+    "CpuQuota",
+    "CpuPeriod",
+    "NanoCpus",
+    "PidsLimit",
+    "AutoRemove",
+}
 NET_KEYS = {"Name", "Driver", "Options", "CheckDuplicate", "Labels", "Internal"}
 NET_OPTS = {"com.docker.network.bridge.enable_icc"}
-BUILD_PARAMS = {"t", "q", "nocache", "rm", "forcerm", "pull", "dockerfile", "memory", "memswap", "cpushares",
-                "cpusetcpus", "cpuperiod", "cpuquota", "buildargs", "shmsize", "labels", "cachefrom", "target",
-                "networkmode", "platform"}
+BUILD_PARAMS = {
+    "t",
+    "q",
+    "nocache",
+    "rm",
+    "forcerm",
+    "pull",
+    "dockerfile",
+    "memory",
+    "memswap",
+    "cpushares",
+    "cpusetcpus",
+    "cpuperiod",
+    "cpuquota",
+    "buildargs",
+    "shmsize",
+    "labels",
+    "cachefrom",
+    "target",
+    "networkmode",
+    "platform",
+}
 
 
 class Deny(Exception):
@@ -70,7 +131,9 @@ def inspect(path):
 
 def deectf(labels):
     labels = labels or {}
-    return labels.get("ctfd.managed") == "true" or labels.get("deectf.solvecheck") == "1"
+    return (
+        labels.get("ctfd.managed") == "true" or labels.get("deectf.solvecheck") == "1"
+    )
 
 
 def container_ok(cid):
@@ -106,21 +169,38 @@ def no_dupes(pairs):
 
 def check_create(body):
     only(body, CREATE_KEYS, "body")
-    need(deectf(body.get("Labels")), "container needs a DeeCTF label (ctfd.managed=true or deectf.solvecheck=1)")
+    need(
+        deectf(body.get("Labels")),
+        "container needs a DeeCTF label (ctfd.managed=true or deectf.solvecheck=1)",
+    )
     hc = body.get("HostConfig") or {}
     only(hc, HOST_KEYS, "HostConfig")
-    need(isinstance(hc.get("Memory"), int) and hc["Memory"] > 0, "a memory limit is required")
+    need(
+        isinstance(hc.get("Memory"), int) and hc["Memory"] > 0,
+        "a memory limit is required",
+    )
     caps = {str(c).upper().removeprefix("CAP_") for c in hc.get("CapAdd") or []}
     need(caps <= CAPS_OK, f"CapAdd {sorted(caps - CAPS_OK)} is not allowed")
-    need(all(str(s).lower() in NNP for s in hc.get("SecurityOpt") or []), "SecurityOpt is not allowed")
+    need(
+        all(str(s).lower() in NNP for s in hc.get("SecurityOpt") or []),
+        "SecurityOpt is not allowed",
+    )
     for binds in (hc.get("PortBindings") or {}).values():
         for b in binds or []:
             only(b, {"HostIp", "HostPort"}, "PortBindings")
             port = str(b.get("HostPort") or "0")
-            need(port.isdigit() and (port == "0" or int(port) >= 1024), "host ports below 1024 are not allowed")
-    need(network_ok(hc.get("NetworkMode") or "default"), f"network {hc.get('NetworkMode')!r} is not allowed")
+            need(
+                port.isdigit() and (port == "0" or int(port) >= 1024),
+                "host ports below 1024 are not allowed",
+            )
+    need(
+        network_ok(hc.get("NetworkMode") or "default"),
+        f"network {hc.get('NetworkMode')!r} is not allowed",
+    )
     nc = body.get("NetworkingConfig") or {}
-    only(nc, {"EndpointsConfig"}, "NetworkingConfig")  # the SDK sends {"<net>": null}, which Docker ignores
+    only(
+        nc, {"EndpointsConfig"}, "NetworkingConfig"
+    )  # the SDK sends {"<net>": null}, which Docker ignores
     for net, ep in (nc.get("EndpointsConfig") or {}).items():
         need(network_ok(net), f"network {net!r} is not allowed")
         only(ep or {}, {"Aliases"}, "EndpointsConfig")
@@ -129,13 +209,18 @@ def check_create(body):
 def check_network_create(body):
     only(body, NET_KEYS, "body")
     need(deectf(body.get("Labels")), "network needs a DeeCTF label")
-    need(body.get("Driver") in (None, "", "bridge"), "only the bridge driver is allowed")
+    need(
+        body.get("Driver") in (None, "", "bridge"), "only the bridge driver is allowed"
+    )
     need(set(body.get("Options") or {}) <= NET_OPTS, "network options are not allowed")
 
 
 def check_connect(net, body):
     only(body, {"Container", "Force"}, "body")
-    need(network_ok(net) and net not in ("default", "bridge", "none"), "network is not a DeeCTF network")
+    need(
+        network_ok(net) and net not in ("default", "bridge", "none"),
+        "network is not a DeeCTF network",
+    )
     need(container_ok(body.get("Container")), "container is not a DeeCTF container")
 
 
@@ -144,31 +229,57 @@ def tag_ok(tag):
     if tag.startswith("deectf-"):
         return True
     d = inspect(f"/images/{quote(tag, safe='/:@')}/json")
-    return d is None or ((d.get("Config") or {}).get("Labels") or {}).get("deectf.build") == "1"
+    return (
+        d is None
+        or ((d.get("Config") or {}).get("Labels") or {}).get("deectf.build") == "1"
+    )
 
 
 def check_build(q):
-    need(set(q) <= BUILD_PARAMS, f"build parameters {sorted(set(q) - BUILD_PARAMS)} are not allowed")
-    need(all(v in ("", "default", "bridge") for v in q.get("networkmode", [])), "build networkmode is not allowed")
+    need(
+        set(q) <= BUILD_PARAMS,
+        f"build parameters {sorted(set(q) - BUILD_PARAMS)} are not allowed",
+    )
+    need(
+        all(v in ("", "default", "bridge") for v in q.get("networkmode", [])),
+        "build networkmode is not allowed",
+    )
     for t in q.get("t", []):
         need(tag_ok(t), f"tag {t!r} belongs to an image DeeCTF did not build")
 
 
 def policy(method, path, q, body):
     """Raise Deny unless the request is allowed. `body` is parsed JSON where the policy needs it."""
+
     def m(rx):
         return re.fullmatch(rx, path)
 
-    if (method, path) in {("GET", "/_ping"), ("HEAD", "/_ping"), ("GET", "/version"), ("GET", "/info"),
-                          ("GET", "/images/json"), ("GET", "/networks"), ("GET", "/containers/json")}:
+    if (method, path) in {
+        ("GET", "/_ping"),
+        ("HEAD", "/_ping"),
+        ("GET", "/version"),
+        ("GET", "/info"),
+        ("GET", "/images/json"),
+        ("GET", "/networks"),
+        ("GET", "/containers/json"),
+    }:
         return
     if method == "GET" and (m(r"/images/" + IMAGE + "/json") or m("/networks/" + NAME)):
         return
     if method == "POST" and path == "/containers/create":
         return check_create(body)
-    r = m("/containers/" + NAME + r"(?:/(json|logs|archive|start|stop|kill|restart|wait|update|rename))?")
+    r = m(
+        "/containers/"
+        + NAME
+        + r"(?:/(json|logs|archive|start|stop|kill|restart|wait|update|rename))?"
+    )
     if r:
-        allowed = {None: {"DELETE"}, "json": {"GET"}, "logs": {"GET"}, "archive": {"GET", "HEAD", "PUT"}}
+        allowed = {
+            None: {"DELETE"},
+            "json": {"GET"},
+            "logs": {"GET"},
+            "archive": {"GET", "HEAD", "PUT"},
+        }
         need(method in allowed.get(r[2], {"POST"}), "endpoint is not allowed")
         return need(container_ok(r[1]), "container is not a DeeCTF container")
     if method == "POST" and path == "/networks/create":
@@ -178,17 +289,26 @@ def policy(method, path, q, body):
         return check_connect(r[1], body)
     r = m("/networks/" + NAME)
     if method == "DELETE" and r:
-        return need(r[1] not in ("default", "bridge", "none") and network_ok(r[1]), "not a DeeCTF network")
+        return need(
+            r[1] not in ("default", "bridge", "none") and network_ok(r[1]),
+            "not a DeeCTF network",
+        )
     if method == "POST" and path == "/build":
         return check_build(q)
     if method == "POST" and path == "/images/create":
-        return need(q.get("fromImage") and "fromSrc" not in q, "only pulls (fromImage) are allowed")
+        return need(
+            q.get("fromImage") and "fromSrc" not in q,
+            "only pulls (fromImage) are allowed",
+        )
     r = m("/images/" + IMAGE)
     if method == "DELETE" and r:
         return need(r[1].startswith("deectf-"), "only deectf-* images may be deleted")
     r = m("/images/" + IMAGE + "/tag")
     if method == "POST" and r:
-        return need(all(x.startswith("deectf-") for x in q.get("repo", [""])), "only deectf-* repos may be tagged")
+        return need(
+            all(x.startswith("deectf-") for x in q.get("repo", [""])),
+            "only deectf-* repos may be tagged",
+        )
     raise Deny("endpoint is not allowed")
 
 
@@ -199,7 +319,11 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
     def deny(self, code, msg):
-        print(f"DENY {self.client_address[0]} {self.command} {self.path}: {msg}", file=sys.stderr, flush=True)
+        print(
+            f"DENY {self.client_address[0]} {self.command} {self.path}: {msg}",
+            file=sys.stderr,
+            flush=True,
+        )
         data = json.dumps({"message": f"docker-guard: {msg}"}).encode()
         self.send_response(code)
         self.send_header("Content-Type", "application/json")
@@ -209,23 +333,46 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def handle_any(self):
-        self.close_connection = True  # one request per connection: nothing unchecked can follow a body
+        self.close_connection = (
+            True  # one request per connection: nothing unchecked can follow a body
+        )
         h = self.headers
         url = urlsplit(self.path)
         path = re.sub(r"^/v[0-9.]+(?=/)", "", unquote(url.path))
         q = parse_qs(url.query, keep_blank_values=True)
         te, cl = h.get("Transfer-Encoding"), h.get("Content-Length")
         try:
-            need(path.startswith("/") and "//" not in path and not re.search(r"/\.\.?(/|$)", path), "bad path")
-            if TOKEN and path not in ("/_ping", "/version"):  # the SDK asks /version before headers can be set
-                need(hmac.compare_digest(h.get(TOKEN_HEADER, "").encode(), TOKEN.encode()), "bad or missing token")
+            need(
+                path.startswith("/")
+                and "//" not in path
+                and not re.search(r"/\.\.?(/|$)", path),
+                "bad path",
+            )
+            if TOKEN and path not in (
+                "/_ping",
+                "/version",
+            ):  # the SDK asks /version before headers can be set
+                need(
+                    hmac.compare_digest(
+                        h.get(TOKEN_HEADER, "").encode(), TOKEN.encode()
+                    ),
+                    "bad or missing token",
+                )
             need(not (te and cl) and te in (None, "chunked"), "bad body framing")
-            need("upgrade" not in h.get("Connection", "").lower() and not h.get("Upgrade"), "upgrades are not allowed")
+            need(
+                "upgrade" not in h.get("Connection", "").lower()
+                and not h.get("Upgrade"),
+                "upgrades are not allowed",
+            )
             # Docker merges form-encoded bodies into the query: never let a body carry parameters.
-            need("form" not in h.get("Content-Type", "").lower(), "form bodies are not allowed")
+            need(
+                "form" not in h.get("Content-Type", "").lower(),
+                "form bodies are not allowed",
+            )
             body = None
-            if self.command == "POST" and re.fullmatch(r"/(containers|networks)/create|/networks/[^/]+/(dis)?connect",
-                                                       path):
+            if self.command == "POST" and re.fullmatch(
+                r"/(containers|networks)/create|/networks/[^/]+/(dis)?connect", path
+            ):
                 raw = self.read_all(te, cl)
                 try:
                     body = json.loads(raw or b"{}", object_pairs_hook=no_dupes)
@@ -256,19 +403,26 @@ class Handler(BaseHTTPRequestHandler):
 
     def forward(self, te, cl, body):
         up = socket.socket(socket.AF_UNIX)
-        up.settimeout(3600)  # ponytail: an abandoned silent stream holds a thread up to 1h
+        up.settimeout(
+            3600
+        )  # ponytail: an abandoned silent stream holds a thread up to 1h
         try:
             up.connect(SOCK)
             head = [f"{self.command} {self.path} HTTP/1.1"]
-            head += [f"{k}: {v}" for k, v in self.headers.items() if k.lower() not in HOP | {"content-length",
-                                                                                              "transfer-encoding"}]
+            head += [
+                f"{k}: {v}"
+                for k, v in self.headers.items()
+                if k.lower() not in HOP | {"content-length", "transfer-encoding"}
+            ]
             if body is not None:
                 head.append(f"Content-Length: {len(body)}")
             elif te:
                 head.append("Transfer-Encoding: chunked")
             elif cl:
                 head.append(f"Content-Length: {int(cl)}")
-            up.sendall(("\r\n".join(head + ["Connection: close", "", ""])).encode("latin-1"))
+            up.sendall(
+                ("\r\n".join(head + ["Connection: close", "", ""])).encode("latin-1")
+            )
             if body is not None:
                 up.sendall(body)
             elif te:  # relay the chunked framing exactly, stop at the last chunk
@@ -281,10 +435,14 @@ class Handler(BaseHTTPRequestHandler):
                         break
             elif cl:
                 self.copy(int(cl), up)
-            while True:  # stream the response as it comes (build output, logs, wait, pull)
+            while (
+                True
+            ):  # stream the response as it comes (build output, logs, wait, pull)
                 try:
                     data = up.recv(65536)
-                except ConnectionResetError:  # /build leaves tar padding unread: reset comes after all data
+                except (
+                    ConnectionResetError
+                ):  # /build leaves tar padding unread: reset comes after all data
                     break
                 if not data:
                     break
@@ -307,29 +465,53 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     if "--selftest" in sys.argv:
+
         def denied(*a):
             try:
                 policy(*a)
                 return False
             except Deny:
                 return True
+
         globals()["inspect"] = lambda p: None  # no daemon: nothing is labelled
         assert not denied("GET", "/_ping", {}, None)
         assert denied("POST", "/swarm/init", {}, None)
         assert denied("POST", "/containers/prune", {}, None)
         assert denied("POST", "/containers/x/exec", {}, None)
         assert denied("POST", "/containers/x/stop", {}, None)
-        ok = {"Image": "i", "Labels": {"ctfd.managed": "true"}, "HostConfig": {"Memory": 1, "NetworkMode": "none"}}
+        ok = {
+            "Image": "i",
+            "Labels": {"ctfd.managed": "true"},
+            "HostConfig": {"Memory": 1, "NetworkMode": "none"},
+        }
         assert not denied("POST", "/containers/create", {}, ok)
-        for bad in ({"Privileged": True}, {"privileged": True}, {"Binds": ["/:/host"]}, {"Memory": 0},
-                    {"NetworkMode": "host"}, {"PidMode": "host"}, {"CapAdd": ["SYS_ADMIN"]}):
-            assert denied("POST", "/containers/create", {}, dict(ok, HostConfig=dict(ok["HostConfig"], **bad))), bad
+        for bad in (
+            {"Privileged": True},
+            {"privileged": True},
+            {"Binds": ["/:/host"]},
+            {"Memory": 0},
+            {"NetworkMode": "host"},
+            {"PidMode": "host"},
+            {"CapAdd": ["SYS_ADMIN"]},
+        ):
+            assert denied(
+                "POST",
+                "/containers/create",
+                {},
+                dict(ok, HostConfig=dict(ok["HostConfig"], **bad)),
+            ), bad
         assert denied("POST", "/containers/create", {}, dict(ok, Labels={}))
         assert denied("POST", "/build", {"networkmode": ["host"]}, None)
         assert denied("POST", "/build", {"extrahosts": ["a:1.2.3.4"]}, None)
-        assert not denied("POST", "/build", {"t": ["anything:new"], "memory": ["1"]}, None)
+        assert not denied(
+            "POST", "/build", {"t": ["anything:new"], "memory": ["1"]}, None
+        )
         print("selftest OK")
         sys.exit(0)
     port = int(os.environ.get("PORT", "2375"))
-    print(f"docker-guard on :{port} -> {SOCK} (token {'on' if TOKEN else 'OFF'})", file=sys.stderr, flush=True)
+    print(
+        f"docker-guard on :{port} -> {SOCK} (token {'on' if TOKEN else 'OFF'})",
+        file=sys.stderr,
+        flush=True,
+    )
     ThreadingHTTPServer(("0.0.0.0", port), Handler).serve_forever()

@@ -5,7 +5,14 @@ import zipfile
 from unittest.mock import patch
 
 from tests.deectf import SyncThread, admin, post_form
-from tests.helpers import create_ctfd, destroy_ctfd, gen_challenge, gen_flag, gen_solve, register_user
+from tests.helpers import (
+    create_ctfd,
+    destroy_ctfd,
+    gen_challenge,
+    gen_flag,
+    gen_solve,
+    register_user,
+)
 
 FLAG = "DeeCTF{t_check_never_in_archive}"
 
@@ -14,7 +21,9 @@ def test_archive_built_without_flags_or_emails(tmp_path):
     app = create_ctfd()
     app.config["UPLOAD_FOLDER"] = str(tmp_path)
     with app.app_context():
-        cid = gen_challenge(app.db, name="Visible One", description=f"Leaked by mistake: {FLAG}").id
+        cid = gen_challenge(
+            app.db, name="Visible One", description=f"Leaked by mistake: {FLAG}"
+        ).id
         gen_flag(app.db, challenge_id=cid, content=FLAG)
         gen_challenge(app.db, name="Hidden One", state="hidden")
         register_user(app, name="solver", email="solver@examplectf.com")

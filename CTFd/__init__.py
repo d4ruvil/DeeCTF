@@ -389,7 +389,9 @@ def create_app(config="CTFd.config.Config"):
 
         # Admin "DeeCTF" menu: a feature appends (endpoint, label) in its load().
         app.jinja_env.globals["deectf_admin_links"] = []
-        app.jinja_env.globals["deectf_user_links"] = []  # player navbar: (endpoint, label, needs_login)
+        app.jinja_env.globals[
+            "deectf_user_links"
+        ] = []  # player navbar: (endpoint, label, needs_login)
         for feature in (dynamic_flag, containers, tracks, bulk_upload):
             feature.load(app)
         # Newer DeeCTF features; each is a package CTFd/<name>/ with load(app).
