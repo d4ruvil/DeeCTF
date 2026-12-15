@@ -1,0 +1,13 @@
+<label>
+	Dynamic (per user / team)<br>
+	<small>JSON config. scheme: sha256 | hmac-sha256 | base64 | simple. Placeholders: {user_id} {user_name} {user_email} {team_id} {team_name} {challenge_id}</small>
+</label>
+<div class="form-group">
+	<textarea class="form-control" name="content" rows="7">{{ content }}</textarea>
+</div>
+<input type="hidden" name="type" value="dynamic_formula">
+<input type="hidden" name="id" value="{{ id }}">
+<hr>
+<div class="form-group">
+	<button class="btn btn-success float-right">Update</button>
+</div>

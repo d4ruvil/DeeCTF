@@ -1,0 +1,84 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<div class="jumbotron"><div class="container">
+  <h1>Registration</h1>
+  <p class="text-muted mb-0">Who may join: open, approval or invite codes; user/team caps with a waitlist.</p>
+</div></div>
+<div class="container pb-5">
+  {% if msg %}<div class="alert alert-success">{{ msg }}</div>{% endif %}
+  {% if err %}<div class="alert alert-danger">{{ err }}</div>{% endif %}
+
+  <h4>Settings</h4>
+  <form method="POST" class="mb-2">
+    <input type="hidden" name="nonce" value="{{ Session.nonce }}">
+    <input type="hidden" name="action" value="settings">
+    <div class="form-row row mb-2">
+      <div class="col-md-4"><label class="form-label">Mode</label>
+        <select name="mode" class="form-control form-select">
+          <option value="open" {% if mode == 'open' %}selected{% endif %}>Open (anyone can register and play)</option>
+          <option value="approval" {% if mode == 'approval' %}selected{% endif %}>Approval (an admin approves each new account)</option>
+          <option value="invite" {% if mode == 'invite' %}selected{% endif %}>Invite codes only</option>
+        </select></div>
+      <div class="col-md-3"><label class="form-label">Max users (0 = no cap; now {{ users }})</label>
+        <input name="max_users" type="number" min="0" class="form-control" value="{{ max_users }}"></div>
+      <div class="col-md-3"><label class="form-label">Max teams (0 = no cap; now {{ teams }})</label>
+        <input name="max_teams" type="number" min="0" class="form-control" value="{{ max_teams }}"></div>
+    </div>
+    <div class="form-check mb-2">
+      <input class="form-check-input" type="checkbox" id="autopromote" name="autopromote" {% if autopromote %}checked{% endif %}>
+      <label class="form-check-label" for="autopromote">Auto-promote from waitlist (oldest first, when a deleted, banned or hidden account or a raised cap frees room; promoted users are emailed if mail is set up)</label>
+    </div>
+    <button class="btn btn-primary">Save</button>
+  </form>
+  <p class="text-muted mb-5">Signups over a cap go to the waitlist. Registration must also be public (Config &rarr; Visibility). Extra signup questions: <a href="{{ url_for('admin.config') }}#fields">Config &rarr; Custom Fields</a>.</p>
+
+  {% for title, rows, what in [("Pending approval", pending, "pending"), ("Waitlist", waitlist, "waitlist")] %}
+  <h4>{{ title }} ({{ rows|length }})</h4>
+  <form method="POST" class="mb-5">
+    <input type="hidden" name="nonce" value="{{ Session.nonce }}">
+    <table class="table table-striped bg-white">
+      <thead><tr><th style="width:30px"><input type="checkbox" onclick="this.closest('table').querySelectorAll('tbody input').forEach(c => c.checked = this.checked)"></th><th>User</th><th>Email</th><th>Reason</th><th>Signed up</th></tr></thead>
+      <tbody>
+      {% for r, u in rows %}
+        <tr><td><input type="checkbox" name="ids" value="{{ u.id }}"></td>
+          <td><a href="{{ url_for('admin.users_detail', user_id=u.id) }}">{{ u.name }}</a></td><td>{{ u.email }}</td><td>{{ r.reason }}</td>
+          <td>{{ r.created.strftime('%Y-%m-%d %H:%M') if r.created }}</td></tr>
+      {% else %}
+        <tr><td colspan="5" class="text-muted">Nobody.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% if rows %}
+    <button class="btn btn-success" name="action" value="approve">{{ 'Approve' if what == 'pending' else 'Promote' }} selected</button>
+    <button class="btn btn-outline-danger" name="action" value="reject" onclick="return confirm('Delete the selected accounts?')">Reject (delete) selected</button>
+    {% endif %}
+  </form>
+  {% endfor %}
+
+  <h4>Invite codes</h4>
+  <table class="table table-striped bg-white">
+    <thead><tr><th>Code</th><th>Used</th><th>Expires</th><th></th></tr></thead>
+    <tbody>
+    {% for c in codes %}
+      <tr><td><code>{{ c.code }}</code>
+          {% if c.uses >= c.max_uses or (c.expires and c.expires < now) %}<span class="badge badge-secondary bg-secondary">spent</span>{% endif %}</td>
+        <td>{{ c.uses }} / {{ c.max_uses }}</td><td>{{ c.expires.strftime('%Y-%m-%d %H:%M UTC') if c.expires else 'never' }}</td>
+        <td><form method="POST" class="d-inline"><input type="hidden" name="nonce" value="{{ Session.nonce }}">
+          <input type="hidden" name="action" value="del_code"><input type="hidden" name="id" value="{{ c.id }}">
+          <button class="btn btn-sm btn-outline-danger">Delete</button></form></td></tr>
+    {% else %}
+      <tr><td colspan="4" class="text-muted">No codes.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <form method="POST" class="form-inline">
+    <input type="hidden" name="nonce" value="{{ Session.nonce }}">
+    <input type="hidden" name="action" value="add_code">
+    <input name="code" class="form-control mr-2 me-2" placeholder="Code (empty = random)" maxlength="64">
+    <input name="max_uses" type="number" min="1" value="1" class="form-control mr-2 me-2" style="width:110px" title="Max uses">
+    <input name="expires" type="date" class="form-control mr-2 me-2" title="Expires (end of day, UTC)">
+    <button class="btn btn-primary">Create code</button>
+  </form>
+  <p class="text-muted small mt-2">Share a link like <code>{{ url_for('auth.register', invite='CODE', _external=True) }}</code> to pre-fill the code.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="jumbotron"><div class="container"><h1>Two-factor authentication</h1></div></div>
+<div class="container pb-5"><div class="row"><div class="col-md-8 offset-md-2">
+  {% if required %}<div class="alert alert-warning">The organizers require admins to use two-factor authentication. Enable it below to continue.</div>{% endif %}
+  {% if msg %}<div class="alert alert-success">{{ msg }}</div>{% endif %}
+  {% if err %}<div class="alert alert-danger">{{ err }}</div>{% endif %}
+
+  {% if codes %}
+  <div class="card mb-4"><div class="card-body">
+    <h5>Recovery codes</h5>
+    <p class="text-muted">Each code works once, if you lose your phone. Store them somewhere safe.</p>
+    <pre class="mb-0">{% for c in codes %}{{ c }}
+{% endfor %}</pre>
+  </div></div>
+  {% endif %}
+
+  {% if row and row.enabled %}
+    <p><span class="badge bg-success badge-success">ON</span> Two-factor authentication is enabled. Recovery codes left: {{ left }}.</p>
+    <form method="POST" class="mb-4">
+      <input type="hidden" name="nonce" value="{{ Session.nonce }}">
+      <input type="hidden" name="action" value="disable">
+      <label class="form-label">To turn it off, enter a current code (or a recovery code)</label>
+      <div class="input-group">
+        <input name="code" class="form-control" autocomplete="one-time-code" required maxlength="32">
+        <button class="btn btn-outline-danger">Disable 2FA</button>
+      </div>
+    </form>
+  {% elif row %}
+    <ol>
+      <li>In Google Authenticator, Aegis or a similar app, scan this QR code, or add the key by hand.</li>
+      <li>Enter the 6-digit code the app shows.</li>
+    </ol>
+    {% if qr %}<div class="mb-3">{{ qr }}</div>{% endif %}
+    <p>Key: <code style="font-size:1.1em">{{ row.secret }}</code> (time-based, 6 digits, 30 s)</p>
+    <p class="small text-muted text-break">{{ uri }}</p>
+    <form method="POST" class="mb-4">
+      <input type="hidden" name="nonce" value="{{ Session.nonce }}">
+      <input type="hidden" name="action" value="confirm">
+      <div class="input-group">
+        <input name="code" class="form-control" autocomplete="one-time-code" inputmode="numeric" required maxlength="8" placeholder="123456" autofocus>
+        <button class="btn btn-primary">Confirm and enable</button>
+      </div>
+    </form>
+  {% elif allowed %}
+    <p>Protect your account with a code from an authenticator app on your phone, in addition to your password.</p>
+    <form method="POST" class="mb-4">
+      <input type="hidden" name="nonce" value="{{ Session.nonce }}">
+      <input type="hidden" name="action" value="start">
+      <button class="btn btn-primary">Set up two-factor authentication</button>
+    </form>
+  {% else %}
+    <p class="text-muted">Two-factor authentication is not offered for player accounts on this CTF.</p>
+  {% endif %}
+
+  {% if providers or identities %}
+  <h4 class="mt-5">Linked logins</h4>
+  <ul>
+  {% for i in identities %}
+    <li>{{ names[i.provider].name if i.provider in names else i.provider }}
+      <form method="POST" action="{{ url_for('twofa.unlink', provider=i.provider) }}" class="d-inline">
+        <input type="hidden" name="nonce" value="{{ Session.nonce }}">
+        <button class="btn btn-sm btn-link">unlink</button>
+      </form></li>
+  {% endfor %}
+  </ul>
+  {% for key, name in providers %}
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('twofa.oauth_login', provider=key) }}">Link {{ name }}</a>
+  {% endfor %}
+  {% endif %}
+</div></div></div>
+{% endblock %}

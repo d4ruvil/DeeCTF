@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block body %}
+  <h2>Manifest #{{ mid }}</h2>
+  <table>
+    <tr><th>Crew</th><td>{{ record.crew }}</td></tr>
+    <tr><th>Ship</th><td>{{ record.ship }}</td></tr>
+    <tr><th>Cargo</th><td>{{ record.cargo }}</td></tr>
+  </table>
+  {# AUTHOR: the URL shows the manifest number. That's the thread players should pull. #}
+  <p class="small">Your manifest is #{{ mine }}. Address: <code>/manifest/{{ mine }}</code></p>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "admin/base.html" %}
+
+{% block content %}
+<div class="jumbotron">
+	<div class="container">
+		<h1>Roles</h1>
+		<p class="text-muted mb-0">Scoped staff accounts. Admins stay full owners. Author: only challenges they own. Support: users, teams, password resets, submissions, notifications. Judge: read-only scoreboard, submissions, anti-cheat (case status), writeups.</p>
+	</div>
+</div>
+
+<div class="container pb-5">
+	{% if msg %}<div class="alert alert-success">{{ msg }}</div>{% endif %}
+	{% if err %}<div class="alert alert-danger">{{ err }}</div>{% endif %}
+
+	<h4>Staff</h4>
+	<table class="table table-striped bg-white">
+		<thead><tr><th>User</th><th>Role</th><th></th></tr></thead>
+		<tbody>
+		{% for r, u in staff %}
+			<tr><td>{{ u.name }} <small class="text-muted">{{ u.email }}</small></td><td>{{ r.role }}</td>
+			<td><form method="POST" class="d-inline"><input type="hidden" name="nonce" value="{{ Session.nonce }}">
+				<input type="hidden" name="action" value="remove"><input type="hidden" name="user_id" value="{{ u.id }}">
+				<button class="btn btn-sm btn-outline-danger">Remove</button></form></td></tr>
+		{% else %}<tr><td colspan="3" class="text-muted">No staff yet.</td></tr>{% endfor %}
+		</tbody>
+	</table>
+	<form method="POST" class="form-inline mb-5">
+		<input type="hidden" name="nonce" value="{{ Session.nonce }}"><input type="hidden" name="action" value="add">
+		<input name="user" class="form-control mr-2" placeholder="User name or email" required maxlength="128">
+		<select name="role" class="form-control mr-2">{% for r in roles %}<option>{{ r }}</option>{% endfor %}</select>
+		<button class="btn btn-primary">Give role</button>
+	</form>
+
+	<h4>Challenge authors</h4>
+	<table class="table table-striped bg-white">
+		<thead><tr><th>Challenge</th><th>Author</th><th></th></tr></thead>
+		<tbody>
+		{% for o, c, u in owners %}
+			<tr><td>#{{ c.id }} {{ c.name }}</td><td>{{ u.name }}</td>
+			<td><form method="POST" class="d-inline"><input type="hidden" name="nonce" value="{{ Session.nonce }}">
+				<input type="hidden" name="action" value="unown"><input type="hidden" name="challenge_id" value="{{ c.id }}">
+				<button class="btn btn-sm btn-outline-danger">Unassign</button></form></td></tr>
+		{% else %}<tr><td colspan="3" class="text-muted">No owned challenges. Challenges an author creates are theirs automatically.</td></tr>{% endfor %}
+		</tbody>
+	</table>
+	<form method="POST" class="form-inline mb-5">
+		<input type="hidden" name="nonce" value="{{ Session.nonce }}"><input type="hidden" name="action" value="own">
+		<input name="challenge_id" type="number" class="form-control mr-2" placeholder="Challenge id" required>
+		<input name="user" class="form-control mr-2" placeholder="Author name or email" required maxlength="128">
+		<button class="btn btn-primary">Assign author</button>
+	</form>
+
+	<h4>Audit log <small class="text-muted">(last 200 staff writes)</small></h4>
+	<table class="table table-sm table-striped bg-white">
+		<thead><tr><th>Time (UTC)</th><th>User</th><th>Role</th><th>Method</th><th>Endpoint</th><th>Object</th><th>Status</th></tr></thead>
+		<tbody>
+		{% for a in audit %}
+			<tr><td>{{ a.date.strftime('%Y-%m-%d %H:%M:%S') if a.date }}</td><td>{{ names.get(a.user_id, a.user_id) }}</td><td>{{ a.role }}</td>
+			<td>{{ a.method }}</td><td><code>{{ a.endpoint }}</code></td><td>{{ a.object_id or '' }}</td><td>{{ a.status }}</td></tr>
+		{% else %}<tr><td colspan="7" class="text-muted">Nothing yet.</td></tr>{% endfor %}
+		</tbody>
+	</table>
+</div>
+{% endblock %}

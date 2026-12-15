@@ -1,0 +1,20 @@
+# LOCAL TESTING ONLY. On the CTF server, CTFd starts the image itself (one per
+# team) and ignores this file. Use it to run and solve your challenge on your laptop:
+#   cp .env.example .env
+#   docker compose up -d --build
+#   python3 solution/solve.py http://127.0.0.1:8080
+#   docker compose down
+#
+# AUTHOR: the per-team setup needs ONE image. If your challenge needs a second
+# service (an admin bot, a database), it can't run per team: it becomes a shared
+# challenge that organizers deploy with this compose file. Ask the infra team.
+services:
+  web:
+    build: .
+    image: deectf-web-harbour-manifest   # same name as extra.image in challenge.yml
+    env_file: .env                     # FLAG lives only in .env, never in git or the image
+    ports:
+      - "127.0.0.1:8080:5000"          # laptop port 8080 -> container port 5000; 127.0.0.1 = only you can reach it
+    mem_limit: 256m                    # same limit as on the CTF server: test that it fits
+    cpus: 0.5
+    restart: unless-stopped

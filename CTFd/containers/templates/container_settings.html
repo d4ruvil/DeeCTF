@@ -1,0 +1,549 @@
+{% extends "container_base.html" %}
+
+{% block menu %}
+{% include "config/container_menu.html" %}
+{% endblock %}
+
+{% block panel %}
+<div class="alert alert-info border-0 shadow-sm mb-3">
+	<div class="d-flex justify-content-between align-items-center">
+		<span><i class="fas fa-cog mr-2"></i> <strong>Global Settings:</strong> Applies to all container
+			challenges.</span>
+		<button class="btn btn-sm btn-link text-info p-0" type="button" data-toggle="collapse"
+			data-target="#settingsHelp">
+			<i class="far fa-question-circle mr-1"></i> Legend & Help
+		</button>
+	</div>
+	<div class="collapse mt-2" id="settingsHelp">
+		<div class="card card-body bg-light border-0 small">
+			<div class="row">
+				<div class="col-md-6 border-right">
+					<h6 class="font-weight-bold text-uppercase text-muted mb-2">Docker Configuration</h6>
+					<ul class="list-unstyled mb-0">
+						<li class="mb-2"><strong>Docker Type:</strong>
+							<ul>
+								<li><code>Local</code>: Uses local socket <code>/var/run/docker.sock</code>.</li>
+								<li><code>SSH</code>: Remote Docker over SSH (requires Key/Agent).</li>
+							</ul>
+						</li>
+						<li class="mb-2"><strong>Routing Modes:</strong>
+							<ul>
+								<li><code>Host:Port</code>: Uses <strong>Connection Hostname</strong> + allocated port
+									(e.g. <code>challenges.ctf.com:30001</code>). Used for TCP/SSH.</li>
+								<li><code>Subdomain</code>: Uses <strong>Base Domain</strong> (e.g.
+									<code>uuid.challenges.ctf.com</code>). Used for Web/HTTP.</li>
+							</ul>
+						</li>
+						<li class="mb-2"><strong>Connection Hostname:</strong>
+							<br>The public domain/IP for Host:Port challenges.
+							<br><span class="text-danger"><i class="fas fa-exclamation-triangle"></i> Security:</span>
+							Do
+							not use the same domain as CTFd to prevent cookie theft.
+						</li>
+					</ul>
+				</div>
+				<div class="col-md-6 pl-md-4">
+					<h6 class="font-weight-bold text-uppercase text-muted mb-2">Limits & Resources</h6>
+					<dl class="mb-0">
+						<dt>Expiration</dt>
+						<dd>Minutes before container is killed. 0 = Infinite.</dd>
+						<dt>Max Renewals</dt>
+						<dd>How many times user can extend time (+5 mins each).</dd>
+						<dt>Concurrent Limit</dt>
+						<dd>Max containers per User/Team at once.</dd>
+						<dt>CPU / Memory</dt>
+						<dd>Hard limits applied to every container (e.g. 0.5 CPU, 512MB RAM).</dd>
+					</dl>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<form id="settings-form">
+	<div class="card">
+		<div class="card-header">
+			<h5>Docker Configuration</h5>
+		</div>
+		<div class="card-body">
+			<div class="form-group">
+				<label>Docker Connection Type</label>
+				<div>
+					<div class="form-check form-check-inline">
+						<input class="form-check-input" type="radio" name="docker_type" id="docker_type_local"
+							value="local" {{ 'checked' if settings.docker_type=='local' or not settings.docker_type
+							else '' }}>
+						<label class="form-check-label" for="docker_type_local">
+							<i class="fas fa-server"></i> Local Docker
+						</label>
+					</div>
+					<div class="form-check form-check-inline">
+						<input class="form-check-input" type="radio" name="docker_type" id="docker_type_ssh" value="ssh"
+							{{ 'checked' if settings.docker_type=='ssh' else '' }}>
+						<label class="form-check-label" for="docker_type_ssh">
+							<i class="fas fa-network-wired"></i> Remote SSH
+						</label>
+					</div>
+				</div>
+			</div>
+
+			<!-- SSH Configuration -->
+			<div id="ssh-config-section" style="display: none;">
+				<hr>
+				<h6><i class="fas fa-key"></i> SSH Configuration</h6>
+
+				<div class="form-row">
+					<div class="form-group col-md-8">
+						<label for="ssh_hostname">Hostname / IP Address</label>
+						<input class="form-control" type="text" name="ssh_hostname" id="ssh_hostname"
+							placeholder="192.168.1.100 or docker.example.com" value="{{ settings.ssh_hostname }}">
+					</div>
+					<div class="form-group col-md-4">
+						<label for="ssh_port">Port</label>
+						<input class="form-control" type="number" name="ssh_port" id="ssh_port" placeholder="22"
+							value="{{ settings.ssh_port or '22' }}">
+					</div>
+				</div>
+
+				<div class="form-group">
+					<label for="ssh_user">SSH User</label>
+					<input class="form-control" type="text" name="ssh_user" id="ssh_user" placeholder="root"
+						value="{{ settings.ssh_user or 'root' }}">
+				</div>
+
+				<div class="form-group">
+					<label for="ssh_key_content">SSH Private Key</label>
+					<textarea class="form-control" name="ssh_key_content" id="ssh_key_content" rows="8"
+						placeholder="-----BEGIN OPENSSH PRIVATE KEY-----\n...">{{ settings.ssh_key_content }}</textarea>
+					<small class="form-text text-muted">
+						Paste your SSH private key here (ed25519, RSA, etc.)
+					</small>
+				</div>
+
+				<div class="form-group">
+					<label for="ssh_known_hosts">Known Hosts Entry</label>
+					<textarea class="form-control" name="ssh_known_hosts" id="ssh_known_hosts" rows="3"
+						placeholder="192.168.1.100 ssh-ed25519 AAAA...">{{ settings.ssh_known_hosts }}</textarea>
+					<small class="form-text text-muted">
+						Paste the known_hosts entry for the remote server. Get it with:
+						<code>ssh-keyscan hostname</code>
+					</small>
+				</div>
+			</div>
+
+			<div class="form-group">
+				<label for="docker_hostname">Connection Hostname (for users)</label>
+				<input class="form-control" type="text" name="connection_host" id="docker_hostname"
+					placeholder="example.com or 10.0.1.8" value="{{ settings.docker_hostname }}">
+				<small class="form-text text-muted">
+					Hostname displayed to users in connection strings
+				</small>
+			</div>
+
+			<div class="form-group">
+				<label for="container_expiration">Default Container Timeout (minutes)</label>
+				<input class="form-control" type="number" name="default_timeout" id="container_expiration"
+					placeholder="30" value="{{ settings.container_expiration }}">
+				<small class="form-text text-muted">
+					How long containers run before auto-termination (0 = never)
+				</small>
+			</div>
+
+			<div class="form-group">
+				<label for="max_renewals">Default Max Renewals</label>
+				<input class="form-control" type="number" name="max_renewals" id="max_renewals" placeholder="3"
+					value="{{ settings.max_renewals }}">
+				<small class="form-text text-muted">
+					Maximum number of times users can extend container lifetime
+				</small>
+			</div>
+
+			<div class="form-group">
+				<label for="container_max_concurrent_count">Max Concurrent Containers (per User/Team)</label>
+				<input class="form-control" type="number" name="container_max_concurrent_count"
+					id="container_max_concurrent_count" placeholder="3"
+					value="{{ settings.container_max_concurrent_count }}">
+				<small class="form-text text-muted">
+					Maximum number of containers a user or team can run simultaneously.
+					When "Instances per team per challenge" is above 1 this cap applies to each team member instead.
+				</small>
+			</div>
+
+			{% if is_teams_mode %}
+			<div class="form-group">
+				<label for="instances_per_team">Instances per team per challenge</label>
+				<input class="form-control" type="number" min="1" max="{{ slot_limit }}" name="instances_per_team"
+					id="instances_per_team" data-teams="{{ team_count }}" value="{{ settings.instances_per_team }}">
+				<small class="form-text text-muted">
+					1 (default) = one shared instance per team, any member controls it.
+					Above 1 = every member runs their own instance (same team flag), up to this many per team
+					per challenge (max {{ slot_limit }}, the team size limit). A container challenge can override it.
+				</small>
+				<small class="form-text text-warning" id="instances_per_team_warning"></small>
+			</div>
+			{% endif %}
+
+			<div class="form-group">
+				<label for="container_discord_webhook_url">Discord Webhook URL</label>
+				<input class="form-control" type="text" name="container_discord_webhook_url"
+					id="container_discord_webhook_url" placeholder="https://discord.com/api/webhooks/..."
+					value="{{ settings.container_discord_webhook_url }}">
+				<small class="form-text text-muted">
+					Optional: URL to send notifications for Cheat Alerts and System Errors. Leave empty to disable.
+				</small>
+
+				<div class="mt-2">
+					<button type="button" class="btn btn-outline-success btn-sm" onclick="testWebhook('connection')">
+						<i class="fas fa-plug"></i> Test Connection
+					</button>
+					<button type="button" class="btn btn-outline-danger btn-sm" onclick="testWebhook('demo_cheat')">
+						<i class="fas fa-exclamation-triangle"></i> Demo Cheat
+					</button>
+					<button type="button" class="btn btn-outline-warning btn-sm" onclick="testWebhook('demo_error')">
+						<i class="fas fa-bug"></i> Demo Error
+					</button>
+				</div>
+			</div>
+
+			<div class="form-group">
+				<label for="container_maxmemory">Max Memory per Container</label>
+				<input class="form-control" type="text" name="max_memory" id="container_maxmemory" placeholder="512m"
+					value="{{ settings.container_maxmemory }}">
+				<small class="form-text text-muted">
+					e.g., 512m, 1g
+				</small>
+			</div>
+
+			<div class="form-group">
+				<label for="container_maxcpu">Max CPUs per Container</label>
+				<input class="form-control" type="text" name="max_cpu" id="container_maxcpu" placeholder="1.0"
+					value="{{ settings.container_maxcpu }}">
+				<small class="form-text text-muted">
+					Float value, e.g., 1.5 means 1.5 cores maximum
+				</small>
+			</div>
+
+			<div class="form-group">
+				<label for="renew_extension_minutes">Renewal Extension (minutes)</label>
+				<input class="form-control" type="number" name="renew_extension_minutes"
+					id="renew_extension_minutes" placeholder="5" value="{{ settings.renew_extension_minutes }}">
+				<small class="form-text text-muted">
+					How much time each "Extend" click adds to the current expiry
+				</small>
+			</div>
+		</div>
+	</div>
+
+	<div class="card mt-3">
+		<div class="card-header">
+			<h5><i class="fas fa-user-secret"></i> Anti-Cheat &amp; Retention</h5>
+		</div>
+		<div class="card-body">
+			<div class="form-group">
+				<label for="anticheat_autoban_threshold">Auto-ban Threshold (flag reuse detections)</label>
+				<input class="form-control" type="number" name="anticheat_autoban_threshold"
+					id="anticheat_autoban_threshold" placeholder="0"
+					value="{{ settings.anticheat_autoban_threshold }}">
+				<small class="form-text text-muted">
+					<strong>0 = never auto-ban (recommended).</strong>
+					Any value above 0 bans both the submitter and the flag owner after that many reuse
+					detections on the same challenge. Submitting somebody else's flag is trivial, so
+					auto-banning has to be an explicit decision.
+				</small>
+			</div>
+
+			<div class="form-group">
+				<div class="form-check">
+					<input class="form-check-input" type="checkbox" name="anticheat_log_all_attempts"
+						id="anticheat_log_all_attempts" value="true"
+						{{ 'checked' if settings.anticheat_log_all_attempts != 'false' else '' }}>
+					<label class="form-check-label" for="anticheat_log_all_attempts">
+						Log every flag submission attempt
+					</label>
+				</div>
+				<small class="form-text text-muted">
+					Disable on very large events to reduce database writes.
+				</small>
+			</div>
+
+			<div class="form-group">
+				<label for="audit_retention_days">Audit Retention (days)</label>
+				<input class="form-control" type="number" name="audit_retention_days" id="audit_retention_days"
+					placeholder="7" value="{{ settings.audit_retention_days }}">
+				<small class="form-text text-muted">
+					How long stopped/solved/errored instances are kept before the cleanup job deletes them
+				</small>
+			</div>
+		</div>
+	</div>
+
+	<div class="card mt-3">
+		<div class="card-header">
+			<h5>Port Configuration</h5>
+		</div>
+		<div class="card-body">
+			<div class="form-row">
+				<div class="form-group col-md-6">
+					<label for="port_range_start">Port Range Start</label>
+					<input class="form-control" type="number" name="port_range_start" id="port_range_start"
+						placeholder="30000" value="{{ settings.port_range_start }}">
+					<small class="form-text text-muted">
+						Starting port for container allocation
+					</small>
+				</div>
+				<div class="form-group col-md-6">
+					<label for="port_range_end">Port Range End</label>
+					<input class="form-control" type="number" name="port_range_end" id="port_range_end"
+						placeholder="31000" value="{{ settings.port_range_end }}">
+					<small class="form-text text-muted">
+						Ending port for container allocation
+					</small>
+				</div>
+			</div>
+
+			<div class="form-group">
+				<label for="port_bind_ip">Bind Challenge Ports To (optional)</label>
+				<input class="form-control" type="text" name="port_bind_ip" id="port_bind_ip"
+					placeholder="leave empty for 0.0.0.0" value="{{ settings.port_bind_ip }}">
+				<small class="form-text text-muted">
+					Publish challenge ports on a single interface instead of every interface.
+					Set this to your public IP / challenge-only IP when the CTFd host itself
+					must not be reachable on the challenge port range.
+				</small>
+			</div>
+			<div class="alert alert-warning">
+				<i class="fas fa-exclamation-triangle"></i> <strong>Note:</strong>
+				Make sure these ports are open in your firewall and not used by other services.
+				Port range: {{ settings.port_range_start }} - {{ settings.port_range_end }}
+				(Total: {{ (settings.port_range_end|int - settings.port_range_start|int) + 1 }} ports available)
+			</div>
+		</div>
+	</div>
+
+	<div class="card mt-3">
+		<div class="card-header">
+			<h5><i class="fas fa-globe"></i> Subdomain Routing (Traefik)</h5>
+		</div>
+		<div class="card-body">
+			<div class="alert alert-info">
+				<i class="fas fa-info-circle"></i> Enable subdomain routing for web challenges.
+				Each container gets a unique subdomain (e.g., <code>abc123.challenges.example.com</code>).
+				Requires Traefik as reverse proxy.
+			</div>
+
+			<div class="form-group">
+				<div class="form-check">
+					<input class="form-check-input" type="checkbox" name="subdomain_enabled" id="subdomain_enabled"
+						value="true" {{ 'checked' if settings.subdomain_enabled=='true' else '' }}>
+					<label class="form-check-label" for="subdomain_enabled">
+						<strong>Enable Subdomain Routing</strong>
+					</label>
+				</div>
+				<small class="form-text text-muted">
+					When enabled, challenges with connection type "http", "https", or "web" will get a random subdomain
+					instead of port-based access.
+				</small>
+			</div>
+
+			<div id="subdomain-config-section" style="display: none;">
+				<hr>
+				<div class="form-group">
+					<label for="subdomain_base_domain">Base Domain</label>
+					<input class="form-control" type="text" name="subdomain_base_domain" id="subdomain_base_domain"
+						placeholder="challenges.example.com" value="{{ settings.subdomain_base_domain }}">
+					<small class="form-text text-muted">
+						Base domain for challenges. Subdomains will be:
+						<code>&lt;random&gt;.challenges.example.com</code>
+						<br>Make sure you have a wildcard DNS record: <code>*.challenges.example.com</code> pointing to
+						your server.
+					</small>
+				</div>
+
+				<div class="form-group">
+					<label for="subdomain_network">Docker Network Name</label>
+					<input class="form-control" type="text" name="subdomain_network" id="subdomain_network"
+						placeholder="ctfd-challenges" value="{{ settings.subdomain_network or 'ctfd-challenges' }}">
+					<small class="form-text text-muted">
+						Docker network where Traefik can reach challenge containers.
+					</small>
+				</div>
+
+				<div class="form-row">
+					<div class="form-group col-md-6">
+						<label for="subdomain_entrypoint">Traefik Entrypoint</label>
+						<input class="form-control" type="text" name="subdomain_entrypoint" id="subdomain_entrypoint"
+							placeholder="web" value="{{ settings.subdomain_entrypoint or 'web' }}">
+						<small class="form-text text-muted">
+							Entrypoint name Traefik routes the challenge subdomains on.
+						</small>
+					</div>
+					<div class="form-group col-md-6">
+						<label>Use TLS</label>
+						<div class="form-check mt-2">
+							<input class="form-check-input" type="checkbox" name="subdomain_tls" id="subdomain_tls"
+								value="true" {{ 'checked' if settings.subdomain_tls == 'true' else '' }}>
+							<label class="form-check-label" for="subdomain_tls">
+								Add the <code>tls=true</code> router label and show <code>https://</code> links
+							</label>
+						</div>
+					</div>
+				</div>
+
+				<div class="alert alert-warning">
+					<i class="fas fa-exclamation-triangle"></i> <strong>Requirements:</strong>
+					<ul class="mb-0 mt-2">
+						<li>Traefik running with Docker provider enabled</li>
+						<li>Wildcard DNS record pointing to your server</li>
+						<li>Challenge containers in the same Docker network as Traefik</li>
+					</ul>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="form-group mt-3">
+		<button type="submit" class="btn btn-primary">
+			<i class="fas fa-check-circle"></i> Save Settings
+		</button>
+	</div>
+</form>
+
+{% include "config/container_status.html" %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+	// Toggle SSH config section
+	function toggleDockerType() {
+		const sshRadio = document.getElementById('docker_type_ssh');
+		const sshSection = document.getElementById('ssh-config-section');
+
+		if (sshRadio.checked) {
+			sshSection.style.display = 'block';
+		} else {
+			sshSection.style.display = 'none';
+		}
+	}
+
+	// Toggle Subdomain config section
+	function toggleSubdomainConfig() {
+		const checkbox = document.getElementById('subdomain_enabled');
+		const section = document.getElementById('subdomain-config-section');
+
+		if (checkbox.checked) {
+			section.style.display = 'block';
+		} else {
+			section.style.display = 'none';
+		}
+	}
+
+	// Live cost warning for "instances per team per challenge"
+	function updateSlotsWarning() {
+		const input = document.getElementById('instances_per_team');
+		const out = document.getElementById('instances_per_team_warning');
+		if (!input || !out) return;
+		const n = parseInt(input.value, 10) || 1;
+		const teams = parseInt(input.dataset.teams, 10) || 0;
+		const mem = (document.getElementById('container_maxmemory').value || '512m').trim().toLowerCase();
+		const m = mem.match(/^(\d+(?:\.\d+)?)\s*([kmg]?)b?$/);
+		const mb = m ? parseFloat(m[1]) * ({ k: 1 / 1024, m: 1, g: 1024, '': 1 / 1048576 }[m[2]]) : 512;
+		const total = teams * n * mb;
+		out.textContent = n > 1
+			? 'Up to ' + n + '\u00d7 more containers/RAM: \u2248 ' + teams + ' teams \u00d7 ' + n + ' \u00d7 ' + mem +
+			  ' = ' + (total >= 1024 ? (total / 1024).toFixed(1) + ' GB' : Math.round(total) + ' MB') + ' per challenge'
+			: '';
+	}
+
+	// Initialize
+	document.addEventListener('DOMContentLoaded', function () {
+		updateSlotsWarning();
+		['instances_per_team', 'container_maxmemory'].forEach(function (id) {
+			const node = document.getElementById(id);
+			if (node) node.addEventListener('input', updateSlotsWarning);
+		});
+		toggleDockerType();
+		toggleSubdomainConfig();
+		document.getElementById('docker_type_local').addEventListener('change', toggleDockerType);
+		document.getElementById('docker_type_ssh').addEventListener('change', toggleDockerType);
+		document.getElementById('subdomain_enabled').addEventListener('change', toggleSubdomainConfig);
+	});
+
+	document.getElementById('settings-form').addEventListener('submit', function (e) {
+		e.preventDefault();
+		const formData = new FormData(this);
+
+		// Checkboxes are omitted when unchecked, so send explicit values
+		['subdomain_enabled', 'subdomain_tls', 'anticheat_log_all_attempts'].forEach(function (name) {
+			if (!formData.has(name)) {
+				formData.append(name, 'false');
+			}
+		});
+
+		const data = Object.fromEntries(formData);
+
+		fetch('{{ url_for("containers_admin.api_config_update") }}', {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+				'CSRF-Token': '{{ Session.nonce }}'
+			},
+			body: JSON.stringify(data)
+		})
+			.then(r => r.json())
+			.then(data => {
+				const problems = (data.errors || []).filter(Boolean);
+				if (data.success !== false) {
+					if (problems.length) {
+						alert('Settings saved, with notes:\n- ' + problems.join('\n- '));
+					} else {
+						alert('Settings saved successfully');
+					}
+					location.reload();
+				} else {
+					alert('Error:\n- ' + (problems.join('\n- ') || data.error || 'Unknown error'));
+				}
+			})
+			.catch(e => alert('Network error: ' + e));
+	});
+
+	// Webhook testing
+	function testWebhook(type) {
+		const url = document.getElementById('container_discord_webhook_url').value;
+		if (!url) {
+			alert('Please enter a Webhook URL first');
+			return;
+		}
+
+		const btn = event.target.closest('button');
+		const originalText = btn.innerHTML;
+		btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+		btn.disabled = true;
+
+		fetch('{{ url_for("containers_admin.api_notification_test") }}', {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+				'CSRF-Token': '{{ Session.nonce }}'
+			},
+			body: JSON.stringify({
+				type: type,
+				url: url
+			})
+		})
+			.then(r => r.json())
+			.then(data => {
+				if (data.success) {
+					alert('Test sent successfully! Check your Discord.');
+				} else {
+					alert('Failed: ' + (data.error || 'Unknown error'));
+				}
+			})
+			.catch(e => alert('Network error: ' + e))
+			.finally(() => {
+				btn.innerHTML = originalText;
+				btn.disabled = false;
+			});
+	}
+</script>
+{% endblock %}

@@ -1,0 +1,399 @@
+{% extends "admin/base.html" %}
+
+{% block stylesheets %}
+<style>
+	.bu-drop { border: 2px dashed #9aa5b1; border-radius: 10px; padding: 48px 20px; text-align: center; cursor: pointer; transition: .15s; background: #fff; }
+	.bu-drop.over { border-color: #2ecc71; background: #f0fbf4; }
+	.bu-drop i { font-size: 2.6rem; color: #9aa5b1; }
+	.bu-steps { counter-reset: s; list-style: none; padding: 0; display: flex; gap: 12px; flex-wrap: wrap; }
+	.bu-steps li { counter-increment: s; flex: 1; min-width: 180px; background: #fff; border: 1px solid #e3e7eb; border-radius: 8px; padding: 10px 12px; font-size: .9rem; }
+	.bu-steps li::before { content: counter(s); display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 50%; background: #2ecc71; color: #fff; font-weight: 700; margin-right: 6px; }
+	.bu-table td { vertical-align: middle; }
+	.bu-problems { margin: 4px 0 0; padding-left: 18px; font-size: .85rem; color: #c0392b; }
+	.bu-log { background: #0f1724; color: #d6e2f0; border-radius: 8px; padding: 14px; max-height: 420px; overflow: auto; font-size: .85rem; white-space: pre-wrap; }
+	.bu-form { background: #fff; border: 1px solid #e3e7eb; border-radius: 10px; padding: 20px; }
+	.bu-form h5 { margin-top: 18px; font-size: 1rem; color: #52606d; border-bottom: 1px solid #eef1f4; padding-bottom: 4px; }
+	.bu-hidden { display: none !important; }
+	.bu-viewer pre { background: #f5f7f9; padding: 10px; max-height: 480px; overflow: auto; font-size: .8rem; white-space: pre-wrap; }
+	.bu-viewer .list-group-item { padding: 4px 10px; font-size: .85rem; cursor: pointer; }
+	.bu-viewer .bu-dockerfile { font-weight: 700; background: #fff8e1; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="jumbotron">
+	<div class="container">
+		<h1>Bulk Upload</h1>
+		<p class="text-muted mb-0">Import many challenges at once from a zip</p>
+	</div>
+</div>
+
+<div class="container pb-5">
+	<ol class="bu-steps mb-4">
+		<li>Zip one or more challenge folders (each folder = one challenge)</li>
+		<li>Drop the zip below: every challenge is checked</li>
+		<li>Fix red rows, fill details for yellow rows</li>
+		<li>Select and Import: images are built and challenges created</li>
+	</ol>
+
+	<!-- 0. author submissions -->
+	<div id="authors" class="bu-form mb-4">
+		<h4>Author submissions</h4>
+		<p class="text-muted small mb-2">Give each author their own link: they fill the challenge form and upload files, no account needed.
+			Submissions show up below; nothing goes live until you import it. Revoking a link keeps its submissions.</p>
+		{% for l in links %}
+		<div class="input-group input-group-sm mb-1">
+			<div class="input-group-prepend"><span class="input-group-text">{{ l.label }}{% if l.pending %} · {{ l.pending }} waiting{% endif %}</span></div>
+			<input id="bu-link-{{ l.id }}" class="form-control text-monospace" value="{{ l.url }}" readonly>
+			<div class="input-group-append">
+				<button class="btn btn-outline-secondary" type="button" onclick="navigator.clipboard.writeText(document.getElementById('bu-link-{{ l.id }}').value)">Copy</button>
+				<form method="POST" action="{{ url_for('bulk_upload.author_link') }}" onsubmit="return confirm('Revoke this link? Its submissions stay.')">
+					<input type="hidden" name="nonce" value="{{ Session.nonce }}"><input type="hidden" name="id" value="{{ l.id }}">
+					<button name="action" value="revoke" class="btn btn-sm btn-outline-danger" style="border-radius:0 .2rem .2rem 0">Revoke</button>
+				</form>
+			</div>
+		</div>
+		{% endfor %}
+		<form method="POST" action="{{ url_for('bulk_upload.author_link') }}" class="form-inline mt-2">
+			<input type="hidden" name="nonce" value="{{ Session.nonce }}">
+			<input name="label" class="form-control form-control-sm mr-2" placeholder="Author name (e.g. Alice)" maxlength="100" required>
+			<button name="action" value="add" class="btn btn-sm btn-outline-primary">Add author link</button>
+		</form>
+		<form method="POST" action="{{ url_for('bulk_upload.author_link') }}" class="form-inline mt-2">
+			<input type="hidden" name="nonce" value="{{ Session.nonce }}">
+			<input name="email" type="email" class="form-control form-control-sm mr-2" placeholder="Email me on new submissions" value="{{ notify }}" maxlength="200">
+			<button name="action" value="email" class="btn btn-sm btn-outline-secondary">Save</button>
+			{% if notify and not can_mail %}<small class="text-warning ml-2">Email is not configured (Config → Email): nothing will be sent.</small>{% endif %}
+		</form>
+		{% if subs %}
+		<table class="table table-sm mt-3 mb-0">
+			<thead><tr><th>Challenge</th><th>Author</th><th>Link</th><th>Type</th><th>Track</th><th>Submitted</th><th></th></tr></thead>
+			<tbody>
+			{% for x in subs %}
+				<tr>
+					<td><b>{{ x.name }}</b>{% if x.notes %}<div class="small text-muted">Note: {{ x.notes }}</div>{% endif %}</td>
+					<td>{{ x.author }}{% if x.contact %}<div class="small text-muted">{{ x.contact }}</div>{% endif %}</td>
+					<td>{{ x.link or "–" }}</td>
+					<td>{{ x.type }}</td><td>{{ x.track }}</td>
+					<td class="small bu-time" data-t="{{ x.time }}"></td>
+					<td class="text-nowrap">
+						<button class="btn btn-sm btn-primary bu-review" data-id="{{ x.id }}">Review &amp; import</button>
+						<form method="POST" action="{{ url_for('bulk_upload.delete_submission', sid=x.id) }}" class="d-inline" onsubmit="return confirm('Delete this submission?')">
+							<input type="hidden" name="nonce" value="{{ Session.nonce }}"><button class="btn btn-sm btn-outline-danger">Delete</button>
+						</form>
+					</td>
+				</tr>
+			{% endfor %}
+			</tbody>
+		</table>
+		{% elif links %}<p class="text-muted small mt-2 mb-0">No submissions waiting.</p>{% endif %}
+	</div>
+
+	<!-- form options: choices of the challenge form (admin form + author page) -->
+	<form id="form-options" method="POST" action="{{ url_for('bulk_upload.form_options') }}" class="bu-form mb-4">
+		<input type="hidden" name="nonce" value="{{ Session.nonce }}">
+		<h4>Form options</h4>
+		<p class="text-muted small mb-2">Choices in the challenge form, one per line. Empty = the defaults. Uploaded challenge.yml files are not limited by these.</p>
+		<div class="form-row">
+			<div class="form-group col-md-4"><label>Categories</label><textarea name="categories" rows="4" class="form-control form-control-sm">{{ opts.categories|join("\n") }}</textarea></div>
+			<div class="form-group col-md-4"><label>Difficulties</label><textarea name="difficulties" rows="4" class="form-control form-control-sm">{{ opts.difficulties|join("\n") }}</textarea></div>
+			<div class="form-group col-md-2"><label>Min points</label><input name="points_min" type="number" min="0" class="form-control form-control-sm" value="{{ opts.points_min }}" required></div>
+			<div class="form-group col-md-2"><label>Max points</label><input name="points_max" type="number" min="0" class="form-control form-control-sm" value="{{ opts.points_max }}" required></div>
+		</div>
+		<button class="btn btn-sm btn-outline-primary">Save form options</button>
+	</form>
+
+	<!-- limits: upload sizes, author-link caps, docker build + solve check -->
+	<form id="limits" method="POST" action="{{ url_for('bulk_upload.limits') }}" class="bu-form mb-4">
+		<input type="hidden" name="nonce" value="{{ Session.nonce }}">
+		<h4>Limits</h4>
+		<p class="text-muted small mb-2">Whole numbers, 1 up to the shown maximum. Empty = the default.</p>
+		{% for h in limit_hints %}<div class="alert alert-warning small py-1 mb-2">{{ h }}</div>{% endfor %}
+		<div class="form-row">
+			{% for k, v, d, unit, hi, label in limits %}
+			<div class="form-group col-md-3">
+				<label class="small mb-0" for="lim-{{ k }}">{{ label }}{% if unit %} ({{ unit }}){% endif %}</label>
+				<input id="lim-{{ k }}" name="{{ k }}" type="number" min="1" max="{{ hi }}" step="1" class="form-control form-control-sm"
+					value="{{ v if v != d else '' }}" placeholder="{{ d }}{{ ' ' + unit if unit }} (default)">
+			</div>
+			{% endfor %}
+		</div>
+		<button class="btn btn-sm btn-outline-primary">Save limits</button>
+	</form>
+
+	{% include "admin/challenges/bulk_samples.html" %}
+
+	<!-- 1. upload -->
+	<div id="bu-drop" class="bu-drop">
+		<i class="fas fa-file-archive"></i>
+		<h5 class="mt-3 mb-1">Drop a .zip, or a <code>challenge.yml</code> (+ its player files), or click to choose</h5>
+		<small class="text-muted">A folder with <code>challenge.yml</code> is ready to import. A folder without one
+			(but with a <code>Dockerfile</code> or <code>dist/</code>) gets a short form. Max 2 GB unzipped.</small>
+		<input id="bu-file" type="file" accept=".zip,.yml,.yaml,*" multiple class="d-none">
+	</div>
+	<div class="text-center mt-3">
+		<span class="text-muted">No zip?</span>
+		<label class="btn btn-sm btn-outline-secondary mb-0 ml-1">Player files (optional) <input id="bu-new-files" type="file" multiple hidden></label>
+		<button id="bu-new" class="btn btn-sm btn-primary ml-1"><i class="fas fa-pen"></i> Create one challenge with the form</button>
+		<small id="bu-new-count" class="text-muted ml-1"></small>
+		<div><small class="text-muted">For Dynamic / Standard challenges. A Container challenge needs its Dockerfile, so use a zip.</small></div>
+	</div>
+	<div id="bu-progress" class="progress mt-3 bu-hidden"><div class="progress-bar progress-bar-striped progress-bar-animated" style="width:0%"></div></div>
+	<div id="bu-alert" class="alert alert-danger mt-3 bu-hidden"></div>
+
+	<!-- 2. results -->
+	<div id="bu-results" class="mt-4 bu-hidden">
+		<div class="d-flex align-items-center mb-2">
+			<h4 class="mb-0 mr-auto">Challenges found</h4>
+			<span id="bu-summary" class="text-muted small"></span>
+		</div>
+		<table class="table table-striped bu-table bg-white">
+			<thead><tr>
+				<th style="width:36px"><input type="checkbox" id="bu-all" title="Select all ready"></th>
+				<th>Folder</th><th>Name</th><th>Type</th><th>Track</th><th>Will</th><th>Status</th>
+			</tr></thead>
+			<tbody id="bu-rows"></tbody>
+		</table>
+
+		<!-- file viewer: see what you import -->
+		<div id="bu-viewer" class="bu-form bu-viewer mb-4 bu-hidden">
+			<div class="d-flex align-items-center mb-2">
+				<h5 class="m-0 mr-auto border-0">Files of <code id="bu-viewer-dir"></code></h5>
+				<button type="button" class="close" id="bu-viewer-close" aria-label="Close">&times;</button>
+			</div>
+			<div class="row">
+				<div class="col-md-4"><div id="bu-viewer-list" class="list-group"></div></div>
+				<div class="col-md-8"><div id="bu-viewer-name" class="small text-muted mb-1">Click a file to see it.</div><pre id="bu-viewer-text"></pre></div>
+			</div>
+		</div>
+
+		<!-- 3. form for a folder without challenge.yml -->
+		<form id="bu-form" class="bu-form mb-4 bu-hidden" novalidate>
+			<div class="d-flex align-items-center">
+				<h4 class="mb-0 mr-auto">Challenge details: <code id="bu-form-dir"></code></h4>
+				<button type="button" class="close" id="bu-form-close" aria-label="Close">&times;</button>
+			</div>
+			<p class="text-muted small mb-0">Every field marked * is required, so nothing gets forgotten. This creates the folder's <code>challenge.yml</code>.</p>
+
+			{% include "admin/challenges/bulk_fields.html" %}
+
+			<h5>Player files <small class="text-muted">(from the folder's dist/)</small></h5>
+			<div id="bu-files" class="mb-2"></div>
+
+			<div id="bu-form-alert" class="alert alert-danger bu-hidden"></div>
+			<button class="btn btn-success" type="submit"><i class="fas fa-check"></i> Save details</button>
+		</form>
+
+		<!-- 4. import -->
+		<div class="d-flex align-items-center flex-wrap">
+			<label class="mb-0 mr-2">After import, challenges are</label>
+			<select id="bu-state" class="form-control mr-3" style="width:auto">
+				<option value="hidden">Hidden (recommended: check, then publish)</option>
+				<option value="visible">Visible to players</option>
+			</select>
+			<button id="bu-import" class="btn btn-primary" disabled><i class="fas fa-upload"></i> Import selected</button>
+		</div>
+	</div>
+
+	<!-- 5. progress -->
+	<div id="bu-job" class="mt-4 bu-hidden">
+		<h4><span id="bu-job-title">Import progress</span> <span id="bu-job-state" class="badge badge-info">running</span></h4>
+		<pre id="bu-log" class="bu-log"></pre>
+		<a href="{{ url_for('admin.challenges_listing') }}" class="btn btn-outline-secondary bu-hidden" id="bu-done">Go to Challenges</a>
+	</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+	const base = init.urlRoot + "/admin/challenges/bulk/api";
+	const $ = (id) => document.getElementById(id);
+	const show = (node, on) => node.classList.toggle("bu-hidden", !on);
+	let uploadId = null, rows = [], formRow = null;
+
+	// tiny DOM builder: text always goes through textContent (yml content comes from authors)
+	function el(tag, attrs, ...kids) {
+		const n = document.createElement(tag);
+		for (const [k, v] of Object.entries(attrs || {})) {
+			if (k === "on") for (const [ev, fn] of Object.entries(v)) n.addEventListener(ev, fn);
+			else if (v !== false && v != null) n.setAttribute(k, v === true ? "" : v);
+		}
+		for (const k of kids.flat()) if (k != null) n.append(k.nodeType ? k : String(k));
+		return n;
+	}
+	async function api(path, body) {
+		const r = await fetch(base + path, {
+			method: body ? "POST" : "GET", credentials: "same-origin",
+			headers: Object.assign({ "CSRF-Token": init.csrfNonce }, body ? { "Content-Type": "application/json" } : {}),
+			body: body ? JSON.stringify(body) : undefined,
+		});
+		const j = await r.json().catch(() => ({ error: "HTTP " + r.status }));
+		if (!r.ok) throw j;
+		return j;
+	}
+	function alertBox(node, msg) { node.textContent = msg || ""; show(node, !!msg); }
+
+	// ---- 1. upload
+	const drop = $("bu-drop"), file = $("bu-file");
+	drop.addEventListener("click", () => file.click());
+	["dragenter", "dragover"].forEach((e) => drop.addEventListener(e, (ev) => { ev.preventDefault(); drop.classList.add("over"); }));
+	["dragleave", "drop"].forEach((e) => drop.addEventListener(e, (ev) => { ev.preventDefault(); drop.classList.remove("over"); }));
+	drop.addEventListener("drop", (ev) => ev.dataTransfer.files.length && send(ev.dataTransfer.files));
+	file.addEventListener("change", () => file.files.length && send(file.files));
+
+	function send(list) {
+		alertBox($("bu-alert"));
+		const names = [...list].map((f) => f.name.toLowerCase());
+		const zips = names.filter((n) => n.endsWith(".zip")).length, ymls = names.filter((n) => /\.ya?ml$/.test(n)).length;
+		if (!((zips === 1 && names.length === 1) || (ymls === 1 && !zips)))
+			return alertBox($("bu-alert"), "Choose ONE .zip, or ONE challenge.yml (plus its player files).");
+		const fd = new FormData(); for (const f of list) fd.append("file", f); fd.append("nonce", init.csrfNonce);
+		const xhr = new XMLHttpRequest(), bar = $("bu-progress").firstElementChild;
+		show($("bu-progress"), true); show($("bu-results"), false); show($("bu-job"), false);
+		xhr.upload.onprogress = (e) => { bar.style.width = (e.loaded / e.total * 100) + "%"; bar.textContent = e.loaded === e.total ? "Checking challenges…" : ""; };
+		xhr.onload = () => {
+			show($("bu-progress"), false);
+			let j = {}; try { j = JSON.parse(xhr.responseText); } catch (e) { j = { error: "Upload failed (HTTP " + xhr.status + ")" }; }
+			if (xhr.status !== 200) return alertBox($("bu-alert"), j.error || j.message || "Upload failed");
+			uploadId = j.upload_id; render(j.rows);
+		};
+		xhr.onerror = () => { show($("bu-progress"), false); alertBox($("bu-alert"), "Upload failed: network error"); };
+		xhr.open("POST", base + "/upload"); xhr.setRequestHeader("CSRF-Token", init.csrfNonce); xhr.send(fd);
+	}
+
+	$("bu-new-files").addEventListener("change", (e) => ($("bu-new-count").textContent = e.target.files.length ? e.target.files.length + " file(s)" : ""));
+	$("bu-new").addEventListener("click", () => {
+		alertBox($("bu-alert"));
+		const fd = new FormData(); fd.append("nonce", init.csrfNonce);
+		for (const f of $("bu-new-files").files) fd.append("files", f);
+		fetch(base + "/new", { method: "POST", body: fd, credentials: "same-origin", headers: { "CSRF-Token": init.csrfNonce } })
+			.then((r) => r.json().then((j) => (r.ok ? j : Promise.reject(j))))
+			.then((j) => { uploadId = j.upload_id; render(j.rows); openForm(j.rows[0]); },
+				(e) => alertBox($("bu-alert"), (e && (e.error || e.message)) || "Could not start"));
+	});
+
+	document.querySelectorAll(".bu-time").forEach((t) => (t.textContent = new Date(t.dataset.t * 1000).toLocaleString()));
+	document.querySelectorAll(".bu-review").forEach((b) => b.addEventListener("click", () =>
+		api(`/${b.dataset.id}/rows`).then((j) => { uploadId = j.upload_id; render(j.rows); $("bu-results").scrollIntoView({ behavior: "smooth" }); },
+			(e) => alertBox($("bu-alert"), e.error || e.message || "Could not open"))));
+
+	// ---- 2. table
+	function render(list) {
+		rows = list; show($("bu-results"), true); show($("bu-form"), false); show($("bu-viewer"), false);
+		const tb = $("bu-rows"); tb.replaceChildren();
+		const n = { ok: 0, error: 0, needs_form: 0 };
+		for (const r of rows) {
+			n[r.status]++;
+			let status;
+			if (r.status === "ok") status = el("span", {}, el("span", { class: "badge badge-success" }, "Ready"), " ",
+				el("a", { href: "#", class: "small", on: { click: (e) => { e.preventDefault(); viewYml(r.dir); } } }, "view yml"),
+				r.has_solver ? [" ", el("button", { class: "btn btn-sm btn-outline-info", title: "Runs solution/solve.py in throwaway containers",
+					on: { click: () => solveCheck(r.dir) } }, "Test with solve.py")] : null);
+			else if (r.status === "error") status = el("div", {}, el("span", { class: "badge badge-danger" }, "Fix needed"),
+				el("ul", { class: "bu-problems" }, r.problems.map((p) => el("li", {}, p))));
+			else status = el("button", { class: "btn btn-sm btn-warning", on: { click: () => openForm(r) } }, el("i", { class: "fas fa-pen" }), " Fill details");
+			tb.append(el("tr", {},
+				el("td", {}, el("input", { type: "checkbox", class: "bu-pick", value: r.dir, disabled: r.status !== "ok", checked: r.status === "ok" })),
+				el("td", {}, el("code", {}, r.dir)), el("td", {}, r.name || "–"), el("td", {}, r.type || "–"),
+				el("td", {}, r.track || "–"), el("td", {}, r.action ? (r.action === "new" ? "create" : r.action) : "–"),
+				el("td", {}, status, " ", el("a", { href: "#", class: "small", on: { click: (e) => { e.preventDefault(); viewFiles(r.dir); } } }, "Files"))));
+		}
+		$("bu-summary").textContent = `${n.ok} ready · ${n.error} need fixes · ${n.needs_form} need details`;
+		syncImport();
+	}
+	function picked() { return [...document.querySelectorAll(".bu-pick:checked")].map((c) => c.value); }
+	function syncImport() { const k = picked().length; $("bu-import").disabled = !k; $("bu-import").lastChild.textContent = ` Import ${k} selected`; }
+	document.addEventListener("change", (e) => { if (e.target.classList.contains("bu-pick")) syncImport(); });
+	$("bu-all").addEventListener("change", (e) => { document.querySelectorAll(".bu-pick:not([disabled])").forEach((c) => (c.checked = e.target.checked)); syncImport(); });
+	async function viewYml(dir) {
+		const r = await fetch(base + `/${uploadId}/yml?dir=` + encodeURIComponent(dir), { credentials: "same-origin" });
+		const w = window.open("", "_blank"); w.document.title = dir + "/challenge.yml";
+		w.document.body.append(el("pre", {}, await r.text()));
+	}
+
+	// file viewer: names and contents come from authors -> textContent only (el() never uses innerHTML)
+	const kb = (n) => n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(1) + " KB" : (n / 1048576).toFixed(1) + " MB";
+	async function viewFiles(dir) {
+		let j;
+		try { j = await api(`/${uploadId}/files?dir=` + encodeURIComponent(dir)); } catch (e) { return alertBox($("bu-alert"), e.error || e.message || "Could not list files"); }
+		$("bu-viewer-dir").textContent = dir; $("bu-viewer-text").textContent = ""; $("bu-viewer-name").textContent = j.files.length ? "Click a file to see it." : "Empty folder.";
+		$("bu-viewer-list").replaceChildren(...j.files.map((f) => el("a", {
+			class: "list-group-item list-group-item-action d-flex" + (f.path === "Dockerfile" ? " bu-dockerfile" : ""),
+			on: { click: () => viewFile(dir, f.path) } }, el("span", { class: "mr-auto text-break" }, f.path), el("small", { class: "text-muted ml-2 text-nowrap" }, kb(f.size)))));
+		show($("bu-viewer"), true); $("bu-viewer").scrollIntoView({ behavior: "smooth" });
+	}
+	async function viewFile(dir, path) {
+		$("bu-viewer-name").textContent = path; $("bu-viewer-text").textContent = "Loading…";
+		try {
+			const j = await api(`/${uploadId}/file?dir=` + encodeURIComponent(dir) + "&path=" + encodeURIComponent(path));
+			$("bu-viewer-text").textContent = j.text !== null ? j.text : (j.size > 1048576 ? "over 1 MB" : "binary file") + `, ${j.size} bytes`;
+		} catch (e) { $("bu-viewer-text").textContent = "Could not read the file."; }
+	}
+	$("bu-viewer-close").addEventListener("click", () => show($("bu-viewer"), false));
+
+	// ---- 3. form
+	const form = $("bu-form");
+	function setKind(k) {
+		form.querySelectorAll("[data-kind]").forEach((b) => {
+			const on = b.dataset.kind.split(" ").includes(k);
+			show(b, on);
+			b.querySelectorAll("input[name=port],input[name=pattern],input[name=flag],input[name=decay],input[name=minimum]").forEach((i) => (i.required = on));
+		});
+	}
+	form.querySelectorAll("input[name=kind]").forEach((r) => r.addEventListener("change", () => setKind(r.value)));
+	function openForm(r) {
+		formRow = r; form.reset(); alertBox($("bu-form-alert"));
+		$("bu-form-dir").textContent = r.dir; form.elements.name.value = r.suggested_name || "";
+		const kind = r.has_dockerfile ? "container" : "dynamic";
+		form.querySelector(`input[name=kind][value=${kind}]`).checked = true; setKind(kind);
+		$("bu-files").replaceChildren(...(r.dist_files.length ? r.dist_files.map((f, i) => el("div", { class: "custom-control custom-checkbox" },
+			el("input", { type: "checkbox", class: "custom-control-input bu-file", id: "f" + i, value: f, checked: true }),
+			el("label", { class: "custom-control-label", for: "f" + i }, f))) : [el("small", { class: "text-muted" }, "No dist/ folder: players get no files.")]));
+		show(form, true); form.scrollIntoView({ behavior: "smooth" });
+	}
+	$("bu-form-close").addEventListener("click", () => show(form, false));
+	form.addEventListener("submit", async (e) => {
+		e.preventDefault();
+		if (!form.checkValidity()) { form.reportValidity(); return; }
+		const fields = Object.fromEntries(new FormData(form).entries());
+		const files = [...form.querySelectorAll(".bu-file:checked")].map((c) => c.value);
+		try {
+			const j = await api(`/${uploadId}/form`, { dir: formRow.dir, fields, files });
+			render(j.rows);
+		} catch (err) {
+			alertBox($("bu-form-alert"), (err.problems || [err.error || err.message || "Could not save"]).join(" · "));
+		}
+	});
+
+	// ---- 4/5. import + live log
+	$("bu-import").addEventListener("click", async () => {
+		const dirs = picked(); if (!dirs.length) return;
+		$("bu-import").disabled = true;
+		try {
+			const j = await api(`/${uploadId}/import`, { dirs, state: $("bu-state").value });
+			show($("bu-results"), false); show($("bu-job"), true); show($("bu-done"), false);
+			$("bu-job-title").textContent = "Import progress"; poll(j.job, true);
+		} catch (err) { alertBox($("bu-alert"), err.error || "Import failed"); $("bu-import").disabled = false; }
+	});
+	async function solveCheck(dir) {
+		try {
+			const j = await api(`/${uploadId}/solvecheck`, { dir });
+			show($("bu-job"), true); show($("bu-done"), false); $("bu-log").textContent = "";
+			$("bu-job-title").textContent = "Solve check: " + dir; $("bu-job-state").className = "badge badge-info";
+			$("bu-job").scrollIntoView({ behavior: "smooth" }); poll(j.job, false);
+		} catch (err) { alertBox($("bu-alert"), err.error || err.message || "Could not start the solve check"); }
+	}
+	async function poll(job, isImport) {
+		let j;
+		try { j = await api(`/job/${job}`); } catch (e) { setTimeout(() => poll(job, isImport), 2000); return; }
+		const log = $("bu-log"); log.textContent = j.log.join("\n"); log.scrollTop = log.scrollHeight;
+		const s = $("bu-job-state");
+		if (j.state !== "done") { s.textContent = isImport ? `running · ${j.ok} done` : "running"; setTimeout(() => poll(job, isImport), 1500); return; }
+		s.textContent = isImport ? (j.failed ? `finished · ${j.failed} failed` : "finished") : (j.failed ? "FAIL" : "PASS");
+		s.className = "badge " + (j.failed ? (isImport ? "badge-warning" : "badge-danger") : "badge-success");
+		show($("bu-done"), isImport);
+	}
+})();
+</script>
+{% endblock %}

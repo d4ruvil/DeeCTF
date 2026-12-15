@@ -1,0 +1,50 @@
+# challenge.yml for a FILE-ONLY challenge: no Docker, no instance.
+# Use this shape for: crypto with files, reverse, forensics, stego, OSINT, most misc.
+# Compare with ../web-harbour-manifest/challenge.yml (container challenge).
+
+version: "0.1"
+name: "Message in a Bottle"
+author: "Your Name"                      # AUTHOR
+category: "Crypto"
+description: |
+  A bottle washed ashore at the Port of the Seven Winds. The note inside is
+  written in no language any sailor knows.
+
+  Flag format: `DeeCTF{...}`
+
+# "dynamic" = dynamic scoring (points drop as more teams solve it).
+# It has nothing to do with dynamic flags. Use "standard" for fixed points
+# (then set `value:` instead of `extra:`).
+type: dynamic
+extra:
+  initial: 100
+  decay: 5
+  minimum: 50
+
+# File-only challenge = ONE static flag for everyone (it's inside the downloaded
+# file). Teams CAN share it and nobody can detect it; that's normal for this
+# category. Keep it in sync with solution/make_handout.py.
+flags:
+  - type: static
+    content: "DeeCTF{r0t13_th3n_b4s364_ahoy}"
+    data: case_sensitive       # or case_insensitive
+
+files:
+  - dist/bottle.txt
+
+hints:
+  - content: "The == at the end is a famous sign of one encoding."
+    cost: 0
+  - content: "After base64 it looks like a flag, just with the letters shifted. ROT13."
+    cost: 20
+
+tags:
+  - easy
+  - crypto
+topics:
+  - base64
+  - ROT13
+attempts: 0
+state: hidden
+# AUTHOR: the track name the organizers gave you | All
+track: All

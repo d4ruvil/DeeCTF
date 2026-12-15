@@ -1,0 +1,4 @@
+# Secrets and junk that must never be committed.
+.env
+__pycache__/
+*.pyc

@@ -1,0 +1,124 @@
+{% extends "admin/base.html" %}
+
+{% block content %}
+<div class="jumbotron">
+	<div class="container">
+		<h1>Live ops</h1>
+		<p class="text-muted mb-0">Refreshes every 10 s. <span id="ops-updated"></span></p>
+	</div>
+</div>
+
+<div class="container-fluid px-5 pb-5">
+	<div id="ops-warnings"></div>
+	<div id="ops-error" class="alert alert-secondary d-none"></div>
+
+	<div class="row">
+		<div class="col-md-4">
+			<h4>Players and activity</h4>
+			<table class="table table-sm bg-white"><tbody id="ops-activity"></tbody></table>
+			<h4>Infrastructure</h4>
+			<table class="table table-sm bg-white"><tbody id="ops-infra"></tbody></table>
+			<h4>Host <small class="text-muted">(ctfd container view)</small></h4>
+			<table class="table table-sm bg-white"><tbody id="ops-host"></tbody></table>
+			<h4>Docker</h4>
+			<table class="table table-sm bg-white"><tbody id="ops-docker"></tbody></table>
+		</div>
+		<div class="col-md-4">
+			<h4>Instances</h4>
+			<table class="table table-sm bg-white"><tbody id="ops-inst"></tbody></table>
+			<table class="table table-sm table-striped bg-white">
+				<thead><tr><th>Challenge</th><th>Running</th><th>Starting</th></tr></thead>
+				<tbody id="ops-inst-per"></tbody>
+			</table>
+			<form method="POST" class="form-inline mb-3">
+				<input type="hidden" name="nonce" value="{{ Session.nonce }}">
+				<label class="mr-2" for="max_starts">Max concurrent instance starts (0 = no cap)</label>
+				<input id="max_starts" name="max_starts" type="number" min="0" value="{{ max_starts }}" class="form-control form-control-sm mr-2" style="width:6em">
+				<button class="btn btn-sm btn-outline-secondary">Save</button>
+				{% if msg %}<span class="ml-2 text-muted">{{ msg }}</span>{% endif %}
+			</form>
+		</div>
+		<div class="col-md-4">
+			<h4>Errors</h4>
+			<table class="table table-sm bg-white"><tbody id="ops-errors"></tbody></table>
+			<h5>Slowest endpoints (p95, last 10 min)</h5>
+			<table class="table table-sm table-striped bg-white">
+				<thead><tr><th>Endpoint</th><th>p95 &le;</th><th>Requests</th></tr></thead>
+				<tbody id="ops-slow"></tbody>
+			</table>
+			<h5>Recent 5xx</h5>
+			<table class="table table-sm table-striped bg-white"><tbody id="ops-5xx"></tbody></table>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+	var url = "{{ url_for('ops.data') }}";
+	function esc(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : String(s); return d.innerHTML; }
+	function gb(n) { return n == null ? "?" : (n / 1073741824).toFixed(1) + " GB"; }
+	function spark(vals, color) {
+		var max = Math.max.apply(null, vals.concat([1])), w = 150, h = 24, step = w / Math.max(vals.length - 1, 1);
+		var pts = vals.map(function (v, i) { return (i * step).toFixed(1) + "," + (h - 2 - (v / max) * (h - 4)).toFixed(1); }).join(" ");
+		return '<svg width="' + w + '" height="' + h + '" style="vertical-align:middle"><polyline fill="none" stroke="' + color + '" stroke-width="1.5" points="' + pts + '"/></svg> <small class="text-muted">max ' + max + '</small>';
+	}
+	function rows(id, list) {
+		document.getElementById(id).innerHTML = list.map(function (r) {
+			return "<tr><th>" + esc(r[0]) + "</th><td>" + (r[2] ? r[1] : esc(r[1])) + "</td></tr>";
+		}).join("");
+	}
+	function sum(a) { return (a || []).reduce(function (x, y) { return x + y; }, 0); }
+	function render(d) {
+		document.getElementById("ops-warnings").innerHTML = (d.warnings || []).map(function (w) {
+			return '<div class="alert alert-' + (w.level === "danger" ? "danger" : "warning") + ' h5">' + esc(w.text) + "</div>";
+		}).join("");
+		var a = d.activity || {};
+		rows("ops-activity", a.error ? [["Error", a.error]] : [
+			["Online (last 5 min)", a.online_5m],
+			["Solves/min (30 min, total " + sum(a.solves_per_min) + ")", spark(a.solves_per_min || [], "#28a745"), true],
+			["Fails/min (30 min, total " + sum(a.fails_per_min) + ")", spark(a.fails_per_min || [], "#dc3545"), true]]);
+		var i = d.infra || {};
+		rows("ops-infra", [["DB ping", i.db_error || i.db_ms + " ms"], ["Redis ping", i.redis_error || i.redis_ms + " ms"]]);
+		var h = d.host || {};
+		var hr = h.error ? [["Error", h.error]] : [
+			["Load (1/5/15 min)", (h.loadavg || []).join(" / ") + " on " + h.cpus + " CPUs"],
+			["RAM used", h.mem_used_pct + "% of " + gb(h.mem_total)]];
+		Object.keys(h.disks || {}).forEach(function (k) {
+			var x = h.disks[k]; hr.push(["Disk " + k + " (" + x.path + ") free", x.free_pct + "% (" + gb(x.free) + " of " + gb(x.total) + ")"]);
+		});
+		rows("ops-host", hr);
+		var k = d.docker || {};
+		rows("ops-docker", k.ok ? [["Containers (running / total)", k.running + " / " + k.containers], ["Images", k.images]] : [["Error", k.error]]);
+		var n = d.instances || {};
+		rows("ops-inst", n.error ? [["Error", n.error]] : [["Running", n.running], ["Starting", n.starting],
+			["Failed starts (10 / 30 min)", n.failed_10m + " / " + n.failed_30m], ["Max concurrent starts", n.max_concurrent_starts || "no cap"]]);
+		document.getElementById("ops-inst-per").innerHTML = (n.per_challenge || []).map(function (p) {
+			return "<tr><td>" + esc(p.name) + "</td><td>" + p.running + "</td><td>" + p.starting + "</td></tr>";
+		}).join("") || '<tr><td colspan="3" class="text-muted">none</td></tr>';
+		var e = d.errors || {};
+		rows("ops-errors", !e.available ? [["Metrics", e.error || "need Redis"]] : [
+			["Requests/min", spark(e.req_per_min, "#007bff"), true],
+			["4xx/min (total " + sum(e.e4xx_per_min) + ")", spark(e.e4xx_per_min, "#ffc107"), true],
+			["5xx/min (total " + sum(e.e5xx_per_min) + ")", spark(e.e5xx_per_min, "#dc3545"), true],
+			["Starts refused as busy", sum(e.busy_per_min)]]);
+		document.getElementById("ops-slow").innerHTML = (e.slow_endpoints || []).map(function (s) {
+			return "<tr><td><code>" + esc(s.endpoint) + "</code></td><td>" + s.p95_ms + " ms</td><td>" + s.count + "</td></tr>";
+		}).join("");
+		document.getElementById("ops-5xx").innerHTML = (e.recent_5xx || []).map(function (x) {
+			return "<tr><td>" + esc(new Date(x.ts * 1000).toLocaleTimeString()) + "</td><td>" + esc(x.status) + "</td><td>" + esc(x.method) + " <code>" + esc(x.path) + "</code></td></tr>";
+		}).join("") || '<tr><td class="text-muted">none</td></tr>';
+		document.getElementById("ops-updated").textContent = "Updated " + new Date(d.generated_at * 1000).toLocaleTimeString();
+	}
+	function tick() {
+		fetch(url, { credentials: "same-origin", headers: { Accept: "application/json" } })
+			.then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+			.then(function (d) { document.getElementById("ops-error").classList.add("d-none"); render(d); })
+			.catch(function (err) { var el = document.getElementById("ops-error"); el.textContent = "Refresh failed: " + err.message; el.classList.remove("d-none"); });
+	}
+	tick();
+	setInterval(tick, 10000);
+})();
+</script>
+{% endblock %}

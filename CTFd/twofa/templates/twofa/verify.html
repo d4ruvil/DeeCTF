@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="jumbotron"><div class="container"><h1>Two-factor check</h1></div></div>
+<div class="container pb-5"><div class="row"><div class="col-md-6 offset-md-3">
+  {% if err %}<div class="alert alert-danger">{{ err }}</div>{% endif %}
+  <p>Enter the 6-digit code from your authenticator app, or one of your recovery codes.</p>
+  <form method="POST">
+    <input type="hidden" name="nonce" value="{{ Session.nonce }}">
+    <input name="code" class="form-control mb-3" autocomplete="one-time-code" inputmode="text" autofocus required maxlength="32" placeholder="123456">
+    <button class="btn btn-primary w-100">Verify</button>
+  </form>
+  <p class="mt-3"><a href="{{ url_for('auth.logout') }}">Cancel</a></p>
+</div></div></div>
+{% endblock %}

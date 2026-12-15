@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="jumbotron"><div class="container"><h1>{{ 'Waiting for approval' if st == 'pending' else 'You are on the waitlist' }}</h1></div></div>
+<div class="container pb-5">
+  {% if st == 'pending' %}
+  <p>Your account was created. The organizers check new accounts before they can play; you will get access as soon as yours is approved.</p>
+  {% else %}
+  <p>This CTF is full right now. Your account is on the waitlist; the organizers will let you in if a place opens up.</p>
+  {% endif %}
+  <p><a href="{{ url_for('auth.logout') }}">Log out</a></p>
+</div>
+{% endblock %}

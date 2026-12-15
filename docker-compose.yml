@@ -1,0 +1,112 @@
+services:
+  ctfd:
+    build: .
+    restart: always
+    # No published port: nginx reaches ctfd:8000 over the compose network.
+    expose:
+      - "8000"
+    environment:
+      - UPLOAD_FOLDER=/var/uploads
+      - DATABASE_URL=mysql+pymysql://ctfd:${MARIADB_PASSWORD:?set in .env}@db/ctfd
+      - SECRET_KEY=${SECRET_KEY:?set in .env}
+      # The repo (incl. the chmod-600 .env) is mounted at /opt/CTFd; stop `flask` CLI from auto-loading it.
+      - FLASK_SKIP_DOTENV=1
+      - REDIS_URL=redis://cache:6379
+      - WORKERS=8
+      - SQLALCHEMY_MAX_OVERFLOW=5  # 8 workers x (pool 10 + 5) = 120 < MariaDB max_connections 151
+      - LOG_FOLDER=/var/log/CTFd
+      - ACCESS_LOG=-
+      - ERROR_LOG=-
+      - REVERSE_PROXY=true
+      - SESSION_COOKIE_SECURE=true  # site is HTTPS-only; keeps the session cookie off http challenge ports
+      # Docker API only via the docker-guard policy proxy (no socket in this container)
+      - DOCKER_HOST=tcp://docker-guard:2375
+      - DOCKER_GUARD_TOKEN=${DOCKER_GUARD_TOKEN:?set in .env}
+    volumes:
+      - .data/CTFd/logs:/var/log/CTFd
+      - .data/CTFd/uploads:/var/uploads
+      - .:/opt/CTFd:ro
+    depends_on:
+      permissions:
+        condition: service_completed_successfully
+      db:
+        condition: service_started
+      cache:
+        condition: service_started
+      docker-guard:
+        condition: service_started
+    networks:
+        default:
+        internal:
+        guard:
+
+  # Deny-by-default Docker API proxy (guard/guard.py): the only service with the socket.
+  docker-guard:
+    build: ./guard
+    restart: always
+    read_only: true
+    user: "65534"
+    group_add:
+      - "128"  # host 'docker' group gid (getent group docker)
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges]
+    environment:
+      - DOCKER_GUARD_TOKEN=${DOCKER_GUARD_TOKEN:?set in .env}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+        guard:
+
+  # TODO: CTFd 4.0 Migrate to named volumes. Users will likely need to manually migrate existing files
+  permissions:
+    image: alpine:3.23
+    user: root
+    volumes:
+      - .data/CTFd/logs:/var/log/CTFd
+      - .data/CTFd/uploads:/var/uploads
+    command: chown -R 1001:1001 /var/uploads /var/log/CTFd
+
+  nginx:
+    image: nginx:stable
+    restart: always
+    volumes:
+      - ./conf/nginx/http.conf:/etc/nginx/nginx.conf:ro
+      - ./conf/nginx/certs:/etc/nginx/certs:ro  # scripts/gen_cert.sh
+    ports:
+      - 80:80
+      - 443:443
+    depends_on:
+      - ctfd
+
+  db:
+    image: mariadb:10.11
+    restart: always
+    environment:
+      # Only applied on FIRST init of .data/mysql; to rotate, ALTER USER in the running DB first.
+      - MARIADB_ROOT_PASSWORD=${MARIADB_ROOT_PASSWORD:?set in .env}
+      - MARIADB_USER=ctfd
+      - MARIADB_PASSWORD=${MARIADB_PASSWORD:?set in .env}
+      - MARIADB_DATABASE=ctfd
+      - MARIADB_AUTO_UPGRADE=1
+    volumes:
+      - .data/mysql:/var/lib/mysql
+    networks:
+        internal:
+    # This command is required to set important mariadb defaults
+    command: [mysqld, --character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci, --wait_timeout=28800, --log-warnings=0]
+
+  cache:
+    image: redis:4
+    restart: always
+    command: redis-server --notify-keyspace-events Ex --appendonly yes  # exact instance expiry
+    volumes:
+    - .data/redis:/data
+    networks:
+        internal:
+
+networks:
+    default:
+    internal:
+        internal: true
+    guard:  # ctfd <-> docker-guard only
+        internal: true

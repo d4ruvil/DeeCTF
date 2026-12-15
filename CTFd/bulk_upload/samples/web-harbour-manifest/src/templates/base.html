@@ -1,0 +1,18 @@
+{# AUTHOR: shared layout. Jinja autoescapes every variable, so player input can't inject HTML.
+   Only turn escaping off (|safe) when XSS is the intended bug, and say so in the README.
+   Use Jinja comments like this one for author notes: they never reach the browser.
+   <!-- HTML comments --> ARE sent to players (view-source), and braces inside them are
+   still parsed by Jinja. #}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ title or "Harbour Office" }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header><h1>⚓ Harbour Office</h1><p>All crews must sign the book before trading.</p></header>
+  <main>{% block body %}{% endblock %}</main>
+  <footer>DeeCTF · sample challenge</footer>
+</body>
+</html>

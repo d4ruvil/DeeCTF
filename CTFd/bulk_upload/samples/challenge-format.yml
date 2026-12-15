@@ -1,0 +1,71 @@
+# ============================================================================
+#  DeeCTF challenge.yml format: copy this file into your challenge folder as
+#  challenge.yml and fill it in. Lines marked REQUIRED must be there.
+#  Full working examples: the sample zip (web-harbour-manifest = container,
+#  crypto-message-in-a-bottle = file-only).
+#
+#  Folder layout (zip one or many of these folders):
+#    my-challenge/
+#      challenge.yml        <- this file
+#      dist/                <- files players download (ONLY these are given out)
+#      Dockerfile, src/     <- container challenges only
+#      solution/            <- your solve script / writeup (never given to players)
+# ============================================================================
+
+version: "0.1"
+name: "My Challenge"                # REQUIRED  unique name players see
+author: "Your Name"                 # REQUIRED
+category: "Web"                     # REQUIRED  Web | Crypto | Pwn | Reverse | Forensics | OSINT | Misc
+description: |                      # REQUIRED  Markdown. Say WHAT to do, not HOW. No URL for container challenges.
+  Find the flag.
+
+  Flag format: `DeeCTF{...}`
+
+# ---------------------------------------------------------------- pick ONE type
+# REQUIRED. Uncomment exactly one of the three blocks below.
+
+# (A) standard: one flag for everyone, FIXED points
+type: standard
+value: 100
+flags:
+  - type: static
+    content: "DeeCTF{replace_me}"
+    data: case_sensitive            # or case_insensitive
+
+# (B) dynamic: one flag for everyone, points DROP as more teams solve it
+# type: dynamic
+# extra:
+#   initial: 200                    # points at the start
+#   decay: 5                        # points lost per solve
+#   minimum: 50                     # never below this
+# flags:
+#   - type: static
+#     content: "DeeCTF{replace_me}"
+#     data: case_sensitive
+
+# (C) container: every team gets its OWN instance and its OWN flag
+#     (needs a Dockerfile in the folder; the app reads its flag from the FLAG env var)
+# type: container
+# extra:
+#   scoring_type: dynamic
+#   initial: 200
+#   decay: 5
+#   minimum: 50
+#   decay_function: linear
+#   image: "deectf-my-challenge:latest"     # deectf-<folder name>:latest
+#   internal_ports: "5000"                  # port your app listens on inside the container
+#   connection_type: "http"                 # http | https | tcp | ssh
+#   flag_pattern: "DeeCTF{my_bug_<ran_12>}" # MUST contain <ran_N> (N >= 8): random per team
+# flags: []                                 # MUST be empty for containers
+
+# ---------------------------------------------------------------- optional
+files:                              # only files inside dist/
+  - dist/handout.txt
+hints:                              # cost = points to unlock (0 = free); vague first
+  - content: "First hint"
+    cost: 0
+tags: [easy, web]                   # players see these
+topics: [IDOR]                      # only admins see these
+attempts: 0                         # 0 = unlimited
+state: hidden                       # keep hidden; organizers publish it
+track: All                          # the track name the organizers gave you, or All

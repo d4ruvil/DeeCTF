@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block body %}
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <h2>Sign the harbour book</h2>
+  <form method="post">
+    <label>Crew name <input name="crew" maxlength="40" required></label>
+    <label>Ship <input name="ship" maxlength="40" required></label>
+    <button>Sign &amp; get my manifest</button>
+  </form>
+  {# AUTHOR: a small in-theme nudge for players. Hints that cost points go in challenge.yml. #}
+  <p class="small">The harbourmaster numbers every manifest in the order crews sign.</p>
+{% endblock %}

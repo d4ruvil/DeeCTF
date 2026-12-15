@@ -1,0 +1,55 @@
+{% extends "admin/base.html" %}
+
+{% block content %}
+<div class="jumbotron"><div class="container">
+  <h1>Archive</h1>
+  <p class="text-muted mb-0">After the event: a zip of a static HTML site (scoreboard, challenges, solves timeline) that anyone can open offline. No flags, emails, IPs, hidden or banned accounts.</p>
+</div></div>
+
+<div class="container pb-5">
+  <form method="POST" class="mb-3">
+    <input type="hidden" name="nonce" value="{{ Session.nonce }}">
+    <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="writeups" id="a-w" checked><label class="form-check-label" for="a-w">Include accepted writeups (text only)</label></div>
+    <button class="btn btn-primary"><i class="fas fa-file-archive"></i> Build static archive</button>
+  </form>
+  <p class="small text-muted">Read-only freeze: DeeCTF uses the existing settings. Set an <b>End</b> time (and a <b>Freeze</b> time for the scoreboard) in
+    <a href="{{ url_for('admin.config') }}#ctftime">Config → Start/End time</a>, or <a href="{{ url_for('admin.config') }}#pause">pause</a> the CTF. After End, no flags are accepted; enable "View after CTF" there to keep challenges readable.
+    The archive's scoreboard and timeline use the same freeze cut as the public scoreboard.</p>
+
+  <div id="a-job" class="mb-4" {% if not job %}hidden{% endif %}>
+    <h5>Build <span id="a-state" class="badge badge-info">running</span></h5>
+    <pre id="a-log" class="bg-light p-2" style="max-height:300px;overflow:auto"></pre>
+  </div>
+
+  <h4>Archives</h4>
+  <table class="table table-striped bg-white">
+    <thead><tr><th>File</th><th>Size</th><th>Built</th><th></th></tr></thead>
+    <tbody>
+    {% for name, size, when in files %}
+      <tr><td><a href="{{ url_for('archive.download', name=name) }}">{{ name }}</a></td><td>{{ (size / 1048576) | round(2) }} MB</td><td>{{ when }}</td>
+        <td><form method="POST" onsubmit="return confirm('Delete this archive?')">
+          <input type="hidden" name="nonce" value="{{ Session.nonce }}"><input type="hidden" name="action" value="delete"><input type="hidden" name="name" value="{{ name }}">
+          <button class="btn btn-sm btn-outline-danger">Delete</button></form></td></tr>
+    {% else %}
+      <tr><td colspan="4" class="text-muted">No archives yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if job %}
+<script>
+(function poll() {
+  fetch("{{ url_for('bulk_upload.job_status', job=job) }}", {credentials: "same-origin"}).then(r => r.json()).then(j => {
+    document.getElementById("a-log").textContent = (j.log || []).join("\n");
+    const s = document.getElementById("a-state");
+    if (j.state !== "done") { setTimeout(poll, 1500); return; }
+    s.textContent = j.failed ? "failed" : "done"; s.className = "badge " + (j.failed ? "badge-danger" : "badge-success");
+    if (!j.failed) setTimeout(() => location.href = "{{ url_for('archive.admin') }}", 1500);
+  }).catch(() => setTimeout(poll, 2000));
+})();
+</script>
+{% endif %}
+{% endblock %}

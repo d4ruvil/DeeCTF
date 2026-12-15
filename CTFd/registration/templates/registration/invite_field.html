@@ -1,0 +1,7 @@
+{% if deectf_reg_mode is defined and deectf_reg_mode() == 'invite' %}
+<div class="mb-3">
+  <b><label class="form-label" for="invite_code">Invite code</label> <span class="text-danger">*</span></b>
+  <input class="form-control" id="invite_code" name="invite_code" required maxlength="64" value="{{ request.args.get('invite', '') }}">
+  <small class="form-text text-muted">Registration on this CTF is by invitation.</small>
+</div>
+{% endif %}

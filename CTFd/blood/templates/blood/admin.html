@@ -1,0 +1,91 @@
+{% extends "admin/base.html" %}
+
+{% block content %}
+<div class="jumbotron">
+	<div class="container">
+		<h1>First blood</h1>
+		<p class="text-muted mb-0">Bonus awards for the 1st, 2nd and 3rd solver of each challenge, plus announcements.</p>
+	</div>
+</div>
+
+<div class="container pb-5">
+	{% if msg %}<div class="alert alert-success">{{ msg }}</div>{% endif %}
+	{% if err %}<div class="alert alert-danger">{{ err }}</div>{% endif %}
+
+	<form method="POST" class="mb-4">
+		<input type="hidden" name="nonce" value="{{ Session.nonce }}">
+		<input type="hidden" name="action" value="settings">
+		<div class="custom-control custom-switch mb-3">
+			<input type="checkbox" class="custom-control-input" id="b-en" name="enabled" {% if on(conf.blood_enabled) %}checked{% endif %}>
+			<label class="custom-control-label" for="b-en"><b>Enable first blood</b> (track places, give bonuses, announce)</label>
+		</div>
+		<div class="form-group">
+			<label for="b-base">Bonus based on</label>
+			<select id="b-base" name="base" class="form-control w-auto">
+				<option value="initial" {% if conf.blood_base != 'current' %}selected{% endif %}>Initial value (default)</option>
+				<option value="current" {% if conf.blood_base == 'current' %}selected{% endif %}>Current value at solve time</option>
+			</select>
+			<small class="text-muted">Dynamic challenges: "current" is the decayed value the solver saw, recomputed from the number of earlier counted solves. Static challenges: same either way.</small>
+		</div>
+		<label>Bonus as % of that value <small class="text-muted">(0 = no award, still announced)</small></label>
+		<div class="form-row mb-3">
+			{% for i, label in [(1, '1st'), (2, '2nd'), (3, '3rd')] %}
+			<div class="col-2"><div class="input-group">
+				<div class="input-group-prepend"><span class="input-group-text">{{ label }}</span></div>
+				<input type="number" min="0" max="1000" class="form-control" name="pct{{ i }}" value="{{ conf['blood_pct%d' % i] }}">
+				<div class="input-group-append"><span class="input-group-text">%</span></div>
+			</div></div>
+			{% endfor %}
+		</div>
+
+		<h5>Announcements</h5>
+		<div class="form-group">
+			<label for="b-dc">Discord webhook URL</label>
+			<input id="b-dc" name="discord" class="form-control" value="{{ conf.blood_discord }}" placeholder="https://discord.com/api/webhooks/...">
+		</div>
+		<div class="form-row">
+			<div class="form-group col-md-8">
+				<label for="b-tt">Telegram bot token</label>
+				<input id="b-tt" name="tg_token" type="password" autocomplete="off" class="form-control" value="{{ conf.blood_tg_token }}">
+			</div>
+			<div class="form-group col-md-4">
+				<label for="b-tc">Telegram chat id</label>
+				<input id="b-tc" name="tg_chat" class="form-control" value="{{ conf.blood_tg_chat }}">
+			</div>
+		</div>
+		<div class="custom-control custom-checkbox">
+			<input type="checkbox" class="custom-control-input" id="b-all" name="announce_all" {% if on(conf.blood_announce_all) %}checked{% endif %}>
+			<label class="custom-control-label" for="b-all">Also announce 2nd and 3rd blood</label>
+		</div>
+		<div class="custom-control custom-checkbox mb-3">
+			<input type="checkbox" class="custom-control-input" id="b-nt" name="notify" {% if on(conf.blood_notify) %}checked{% endif %}>
+			<label class="custom-control-label" for="b-nt">Also post a DeeCTF notification to players</label>
+		</div>
+		<button class="btn btn-success">Save</button>
+	</form>
+
+	<form method="POST" class="d-inline">
+		<input type="hidden" name="nonce" value="{{ Session.nonce }}">
+		<input type="hidden" name="action" value="test">
+		<button class="btn btn-outline-secondary">Send test message</button>
+	</form>
+	<form method="POST" class="d-inline" onsubmit="return confirm('Rebuild all blood awards from the current solves?')">
+		<input type="hidden" name="nonce" value="{{ Session.nonce }}">
+		<input type="hidden" name="action" value="recalc">
+		<button class="btn btn-outline-primary">Recalculate</button>
+	</form>
+	<p class="text-muted small mt-2">Awards are rebuilt automatically when you save here, delete a submission, user, team or award, or hide/ban an account from the admin panel. Recalculate is a manual fallback (e.g. after direct database edits). Rebuilds never post announcements. When disabled, they remove all blood awards.</p>
+
+	<h4 class="mt-4">Current bloods</h4>
+	<table class="table table-sm table-striped bg-white">
+		<thead><tr><th>Challenge</th><th>Place</th><th>By</th><th>Bonus</th></tr></thead>
+		<tbody>
+		{% for r in rows %}
+			<tr><td>{{ r.chal }}</td><td>{{ r.place }}</td><td>{{ r.who }}</td><td>{{ r.value }}</td></tr>
+		{% else %}
+			<tr><td colspan="4" class="text-muted">None yet.</td></tr>
+		{% endfor %}
+		</tbody>
+	</table>
+</div>
+{% endblock %}

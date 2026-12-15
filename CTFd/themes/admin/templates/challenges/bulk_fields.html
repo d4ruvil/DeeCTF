@@ -1,0 +1,73 @@
+{# Challenge fields shared by Bulk Upload (admin) and the author submission page. #}
+			<h5>Basics</h5>
+			<div class="form-row">
+				<div class="form-group col-md-6"><label>Name *</label><input name="name" class="form-control" required></div>
+				<div class="form-group col-md-3"><label>Author *</label><input name="author" class="form-control" required></div>
+				<div class="form-group col-md-3"><label>Difficulty *</label>
+					<select name="difficulty" class="form-control" required>{% for d in opts.difficulties %}<option>{{ d }}</option>{% endfor %}</select></div>
+			</div>
+			<div class="form-row">
+				<div class="form-group col-md-6"><label>Category *</label>
+					<select name="category" class="form-control" required>
+						{% for c in opts.categories %}<option>{{ c }}</option>{% endfor %}
+					</select></div>
+				<div class="form-group col-md-6"><label>Track *</label>
+					<select name="track" class="form-control" required>
+						{% for t in tracks %}<option>{{ t }}</option>{% endfor %}
+						<option value="All">All tracks</option>
+					</select>
+					
+				</div>
+			</div>
+			<div class="form-group"><label>Description * <small class="text-muted">(Markdown. Say what to do, not how. No URL for container challenges.)</small></label>
+				<textarea name="description" rows="4" class="form-control" required></textarea></div>
+
+			<h5>Kind</h5>
+			<div class="form-group">
+				<div class="custom-control custom-radio custom-control-inline">
+					<input type="radio" id="k-c" name="kind" required value="container" class="custom-control-input">
+					<label class="custom-control-label" for="k-c">Container: every team gets its own instance</label></div>
+				<div class="custom-control custom-radio custom-control-inline">
+					<input type="radio" id="k-d" name="kind" required value="dynamic" class="custom-control-input">
+					<label class="custom-control-label" for="k-d">Dynamic: one flag, points drop as more teams solve</label></div>
+				<div class="custom-control custom-radio custom-control-inline">
+					<input type="radio" id="k-s" name="kind" required value="standard" class="custom-control-input">
+					<label class="custom-control-label" for="k-s">Standard: one flag, fixed points</label></div>
+			</div>
+			<div class="form-row" data-kind="container">
+				<div class="form-group col-md-3"><label>Internal port *</label><input name="port" type="number" min="1" max="65535" class="form-control" placeholder="5000"></div>
+				<div class="form-group col-md-3"><label>Connection *</label>
+					<select name="conn" class="form-control"><option>http</option><option>https</option><option>tcp</option><option>ssh</option></select></div>
+				<div class="form-group col-md-6"><label>Flag pattern * <small class="text-muted">(needs &lt;ran_N&gt;, N ≥ 8)</small></label>
+					<input name="pattern" class="form-control" placeholder="DeeCTF{my_bug_<ran_12>}"></div>
+			</div>
+			<div class="form-row" data-kind="dynamic standard">
+				<div class="form-group col-md-8"><label>Flag *</label><input name="flag" class="form-control" placeholder="DeeCTF{...}"></div>
+				<div class="form-group col-md-4"><label>Flag case</label>
+					<select name="case" class="form-control"><option value="sensitive">Case sensitive</option><option value="insensitive">Case insensitive</option></select></div>
+			</div>
+
+			<h5>Points</h5>
+			<div class="form-row">
+				<div class="form-group col-md-3"><label><span data-kind="container dynamic">Initial</span><span data-kind="standard">Points</span> *</label><input name="initial" type="number" min="{{ opts.points_min }}" max="{{ opts.points_max }}" value="{{ [[200, opts.points_min]|max, opts.points_max]|min }}" class="form-control" required></div>
+				<div class="form-group col-md-3" data-kind="container dynamic"><label>Decay per solve *</label><input name="decay" type="number" min="0" max="500" value="5" class="form-control"></div>
+				<div class="form-group col-md-3" data-kind="container dynamic"><label>Minimum *</label><input name="minimum" type="number" min="0" max="{{ opts.points_max }}" value="50" class="form-control"></div>
+				<div class="form-group col-md-3"><label>Max attempts <small class="text-muted">(0 = ∞)</small></label><input name="attempts" type="number" min="0" value="0" class="form-control"></div>
+			</div>
+
+			<h5>Hints <small class="text-muted">(optional, vague → almost-spoiler)</small></h5>
+			{% for i in (1, 2, 3) %}
+			<div class="form-row">
+				<div class="form-group col-md-10"><input name="hint{{ i }}" class="form-control" placeholder="Hint {{ i }}"></div>
+				<div class="form-group col-md-2"><input name="hint{{ i }}cost" type="number" min="0" value="{{ (0, 25, 50)[i - 1] }}" class="form-control" title="Cost in points"></div>
+			</div>
+			{% endfor %}
+
+			<h5>Labels</h5>
+			<div class="form-row">
+				<div class="form-group col-md-6"><label>Tags <small class="text-muted">(players see these, comma separated)</small></label><input name="tags" class="form-control" placeholder="web, beginner"></div>
+				<div class="form-group col-md-6"><label>Topics <small class="text-muted">(admins only)</small></label><input name="topics" class="form-control" placeholder="IDOR, access control"></div>
+			</div>
+
+			<div class="form-group"><label>Canary flags <small class="text-muted">(optional) fake flags you hide in the challenge (one per line); anyone who submits one is reported</small></label>
+				<textarea name="canaries" rows="2" class="form-control" placeholder="DeeCTF{n0t_th3_r34l_fl4g}"></textarea></div>

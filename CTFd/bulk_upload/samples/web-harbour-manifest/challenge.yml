@@ -1,0 +1,82 @@
+# challenge.yml: everything CTFd needs to create this challenge.
+# Format: DeeCTF Bulk Upload (same as CTFd's ctfcli spec), so organizers import every challenge
+# with one zip instead of filling 30 admin forms.
+# Lines marked AUTHOR are the ones you change.
+
+version: "0.1"
+
+# AUTHOR: name players see on the board. Keep it short and in theme.
+name: "The Harbourmaster's Manifest"
+author: "Your Name"                       # AUTHOR: shown to players
+category: "Web"                           # Web | Crypto | Pwn | Reverse | Forensics | OSINT | Misc
+
+# AUTHOR: what players read. Markdown works. Say WHAT to do, not HOW.
+# For container challenges, do NOT write a URL: each team gets its own link
+# from the "Fetch Instance" button.
+description: |
+  Every crew that docks at the Port of the Seven Winds signs the harbour book
+  and receives a manifest. Rumour says the harbourmaster's own manifest holds
+  sealed orders worth stealing.
+
+  Read the notice pinned on the office door, then click **Fetch Instance**.
+
+  Flag format: `DeeCTF{...}`
+
+# "container" = the CTFd containers plugin starts this image once per team.
+# For file-only challenges use "dynamic" or "standard" (see ../crypto-message-in-a-bottle).
+type: container
+
+# AUTHOR: scoring. Dynamic: starts at `initial`, loses `decay` points per solve, never below `minimum`.
+# Organizers rebalance points across all challenges, so this is your suggestion.
+# Rough guide: easy 100-200, medium 300-400, hard 500.
+extra:
+  scoring_type: dynamic
+  initial: 200
+  decay: 5
+  minimum: 50
+  decay_function: linear
+
+  # Container settings (field names are exactly what the plugin expects):
+  image: "deectf-web-harbour-manifest:latest"   # docker build -t deectf-web-harbour-manifest .
+  internal_ports: "5000"                      # the port your app listens on INSIDE the container (Dockerfile EXPOSE)
+  connection_type: "http"                     # http = clickable link | tcp/nc = "nc host port" | ssh
+  # Per-team flag. <ran_12> = 12 random characters, different for every team.
+  # It MUST contain <ran_N>, or every team gets the same flag and sharing goes undetected.
+  # The plugin passes the generated flag to the container in the FLAG env var.
+  flag_pattern: "DeeCTF{1d0r_m4n1f3st_<ran_12>}"
+
+# Container challenges: leave flags EMPTY. The plugin makes one flag per team
+# from flag_pattern. A flag typed here would be a SHARED flag that every team could use.
+flags: []
+
+# Files players download (paths relative to this folder). Only files from dist/.
+files:
+  - dist/harbour_notice.txt
+
+# Hints. cost = points the team pays to see it (0 = free).
+# Order them from vague to almost-spoiler.
+hints:
+  - content: "Look at the address bar after you sign the book."
+    cost: 0
+  - content: "Whose manifest can you read if you change the number in /manifest/<number>?"
+    cost: 25
+  - content: "The harbourmaster signed the very first page."
+    cost: 50
+
+# Tags are visible to players. Topics are visible to admins only (use them for the skill).
+tags:
+  - easy
+  - web
+topics:
+  - IDOR
+  - access control
+
+# 0 = unlimited flag attempts. For guessable flags set e.g. 10.
+attempts: 0
+
+# Show to players? "hidden" while testing, "visible" when the event starts.
+state: hidden
+
+# AUTHOR: which track sees this challenge: the track name the organizers gave you | All
+# (All = every track). Bulk Upload puts the challenge in that track.
+track: All

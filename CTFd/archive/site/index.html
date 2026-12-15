@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html><head>{% include "_style.html" %}<title>{{ d.name }}: archive</title></head>
+<body>
+<h1>{{ d.name }}</h1>
+<p class="muted">{% if d.start %}Start {{ d.start }}{% endif %}{% if d.end %} · End {{ d.end }}{% endif %} · Archive built {{ d.built }}</p>
+<nav><a href="#scoreboard">Scoreboard</a><a href="#challenges">Challenges</a><a href="#timeline">Solves timeline</a>{% if d.writeups %}<a href="#writeups">Writeups</a>{% endif %}</nav>
+
+<h2 id="scoreboard">Final scoreboard</h2>
+<table><thead><tr><th>#</th><th>Name</th><th>Score</th><th>Members</th></tr></thead><tbody>
+{% for r in d.board %}<tr><td>{{ r.rank }}</td><td>{{ r.name }}{% if r.bracket %} <span class="muted">({{ r.bracket }})</span>{% endif %}</td><td>{{ r.score }}</td><td>{{ r.members | join(', ') }}</td></tr>
+{% else %}<tr><td colspan="4" class="muted">No scores.</td></tr>{% endfor %}
+</tbody></table>
+
+<h2 id="challenges">Challenges</h2>
+{% for c in d.challenges %}
+<div class="chal" id="c{{ c.id }}">
+  <h3>{{ c.name }} <span class="muted">{{ c.category }} · {{ c.value }} pts · {{ c.solves }} solve{{ '' if c.solves == 1 else 's' }}</span></h3>
+  {{ c.html | safe }}
+  {% if c.first %}<p><b>First solvers:</b> {{ c.first | join(', ') }}</p>{% endif %}
+  {% if c.files %}<p><b>Files:</b> {% for loc, base in c.files %}<a href="files/{{ c.id }}/{{ base }}">{{ base }}</a> {% endfor %}</p>{% endif %}
+</div>
+{% endfor %}
+
+<h2 id="timeline">Solves timeline</h2>
+<table><thead><tr><th>Time</th><th>Who</th><th>Challenge</th></tr></thead><tbody>
+{% for s in d.timeline %}<tr><td>{{ s.time }}</td><td>{{ s.who }}</td><td>{{ s.chal }}</td></tr>{% endfor %}
+</tbody></table>
+
+{% if d.writeups %}
+<h2 id="writeups">Writeups</h2>
+<ul>{% for w in d.writeups %}<li><a href="writeups/{{ w.id }}.html">{{ w.chal }}</a> by {{ w.who }}</li>{% endfor %}</ul>
+{% endif %}
+</body></html>

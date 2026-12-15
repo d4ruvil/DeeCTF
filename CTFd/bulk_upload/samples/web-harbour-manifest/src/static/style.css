@@ -1,0 +1,11 @@
+/* AUTHOR: static files (CSS/JS/images) go in src/static/ and are served at /static/...
+   Keep them small: 350 teams each get their own container, so image size adds up. */
+body { font-family: Georgia, serif; background: #f4ecd8; color: #2b1d0e; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+header h1 { margin-bottom: 0; }
+form label { display: block; margin: .6rem 0; }
+input { padding: .3rem; width: 16rem; }
+button { padding: .4rem 1rem; background: #2b1d0e; color: #f4ecd8; border: 0; cursor: pointer; }
+table { border-collapse: collapse; } th, td { border: 1px solid #8a6d3b; padding: .4rem .8rem; text-align: left; }
+.small { font-size: .85rem; color: #6b5537; }
+.error { color: #8b0000; }
+footer { margin-top: 3rem; font-size: .8rem; color: #8a6d3b; }

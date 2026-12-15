@@ -1,0 +1,9 @@
+# Files that must NEVER end up in the image (the Dockerfile copies only src/,
+# but this is the safety net if someone changes it to "COPY . .").
+.env
+solution/
+dist/
+README.md
+challenge.yml
+docker-compose.yml
+**/__pycache__

@@ -1,0 +1,53 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<div class="jumbotron"><div class="container">
+  <h1>Login &amp; 2FA</h1>
+  <p class="text-muted mb-0">Two-factor authentication (TOTP apps such as Google Authenticator or Aegis) and social login.</p>
+</div></div>
+<div class="container pb-5">
+  {% if msg %}<div class="alert alert-success">{{ msg }}</div>{% endif %}
+
+  <h4>Settings</h4>
+  <form method="POST" class="mb-5">
+    <input type="hidden" name="nonce" value="{{ Session.nonce }}">
+    <input type="hidden" name="action" value="settings">
+    <div class="form-check"><input class="form-check-input" type="checkbox" name="allow_players" id="ap" {% if allow_players %}checked{% endif %}>
+      <label class="form-check-label" for="ap">Allow players to use 2FA</label></div>
+    <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="require_admins" id="ra" {% if require_admins %}checked{% endif %}>
+      <label class="form-check-label" for="ra">Require 2FA for admins (an admin without 2FA is sent to the enrolment page after login)</label></div>
+    <button class="btn btn-primary">Save</button>
+  </form>
+
+  <h4>Users with 2FA</h4>
+  <table class="table table-striped bg-white mb-5">
+    <thead><tr><th>User</th><th>Type</th><th>Since</th><th></th></tr></thead>
+    <tbody>
+    {% for t, u in rows %}
+      <tr><td>{{ u.name }}</td><td>{{ u.type }}</td><td>{{ t.created.strftime('%Y-%m-%d') if t.created }}</td>
+        <td><form method="POST" onsubmit="return confirm('Reset 2FA for this user?')">
+          <input type="hidden" name="nonce" value="{{ Session.nonce }}">
+          <input type="hidden" name="action" value="reset"><input type="hidden" name="user_id" value="{{ u.id }}">
+          <button class="btn btn-sm btn-outline-danger">Reset 2FA (lost phone)</button></form></td></tr>
+    {% else %}
+      <tr><td colspan="4" class="text-muted">Nobody uses 2FA yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h4>Social login</h4>
+  <p class="text-muted">A provider is shown on the login page only when both client id and secret are set. Register an OAuth app with the provider and give it the callback URL below. Leave the secret empty to keep the saved one; clear the client id to turn a provider off.</p>
+  {% for p in provs %}
+  <form method="POST" class="card card-body mb-3">
+    <input type="hidden" name="nonce" value="{{ Session.nonce }}">
+    <input type="hidden" name="action" value="provider"><input type="hidden" name="provider" value="{{ p.key }}">
+    <h5>{{ p.name }} {% if p.client_id and p.has_secret %}<span class="badge badge-success bg-success">on</span>{% else %}<span class="badge badge-secondary bg-secondary">off</span>{% endif %}</h5>
+    <p class="mb-2">Callback URL: <code>{{ p.callback }}</code></p>
+    <div class="form-row row">
+      <div class="col"><input name="client_id" class="form-control" placeholder="Client ID" value="{{ p.client_id }}"></div>
+      <div class="col"><input name="client_secret" type="password" class="form-control" placeholder="{{ 'Client secret (saved)' if p.has_secret else 'Client secret' }}" autocomplete="new-password"></div>
+      <div class="col-auto"><button class="btn btn-primary">Save</button></div>
+    </div>
+  </form>
+  {% endfor %}
+</div>
+{% endblock %}

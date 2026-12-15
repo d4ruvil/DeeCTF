@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html><head>{% include "_style.html" %}<title>{{ w.chal }}: writeup by {{ w.who }}</title></head>
+<body>
+<p><a href="../index.html#writeups">← {{ d.name }}</a></p>
+<h1>{{ w.chal }}</h1><p class="muted">by {{ w.who }}</p>
+{{ w.html | safe }}
+</body></html>

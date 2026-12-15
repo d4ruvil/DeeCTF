@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>Submit a challenge · {{ Configs.ctf_name }}</title>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="robots" content="noindex">
+	{{ Assets.css("assets/css/main.scss", theme="admin") }}
+	{{ Assets.css("assets/css/fonts.scss", theme="admin") }}
+	<style>
+		body { background: #f5f7f9; }
+		.bu-form { background: #fff; border: 1px solid #e3e7eb; border-radius: 10px; padding: 24px; }
+		.bu-form h5 { margin-top: 20px; font-size: 1rem; color: #52606d; border-bottom: 1px solid #eef1f4; padding-bottom: 4px; }
+		.bu-hidden { display: none !important; }
+	</style>
+</head>
+<body>
+<div class="container py-4" style="max-width: 900px">
+	<h2>Submit a challenge</h2>
+	<p class="text-muted">For <b>{{ Configs.ctf_name }}</b>. Fill every field marked *, attach your files, and press Submit.
+		The organizers review it before it goes live. Submitting the same challenge name again replaces your earlier version.
+		Max 500 MB per upload (500 MB unzipped).</p>
+
+	<div id="done" class="alert alert-success bu-hidden"><b>Submitted, thank you!</b> The organizers will review it.
+		<a href="" class="alert-link">Submit another challenge</a></div>
+
+	{% include "admin/challenges/bulk_samples.html" %}
+
+	<ul class="nav nav-pills mb-3">
+		<li class="nav-item"><a class="nav-link active" href="#" data-mode="one">One challenge (form)</a></li>
+		<li class="nav-item"><a class="nav-link" href="#" data-mode="many">Upload zip / challenge.yml</a></li>
+	</ul>
+
+	<form id="many" class="bu-form bu-hidden" novalidate>
+		<input type="hidden" name="nonce" value="{{ Session.nonce }}">
+		<p class="mb-2">Either <b>one zip</b> with all your challenge folders (each folder needs a <code>challenge.yml</code>
+			plus its <code>Dockerfile</code> / <code>dist/</code> files; every folder becomes its own submission),
+			or <b>one <code>challenge.yml</code></b> with its player files selected together (they go to <code>dist/</code>; list them in <code>files:</code> as <code>dist/&lt;name&gt;</code>).
+			Not sure about the format? Use the sample and format file above.</p>
+		<div class="form-group"><input name="zip" type="file" accept=".zip,.yml,.yaml,*" multiple class="form-control-file" required></div>
+		<div class="form-group"><label>Your email or phone</label><input name="contact" class="form-control" maxlength="200"></div>
+		<div id="many-prog" class="progress mb-3 bu-hidden"><div class="progress-bar progress-bar-striped progress-bar-animated" style="width:0%"></div></div>
+		<div id="many-out"></div>
+		<button id="many-go" class="btn btn-success btn-lg" type="submit">Upload</button>
+	</form>
+
+	<form id="f" class="bu-form" novalidate>
+		<input type="hidden" name="nonce" value="{{ Session.nonce }}">
+		{% include "admin/challenges/bulk_fields.html" %}
+
+		<h5>Files</h5>
+		<div class="form-group">
+			<label>Source code (.zip) <span data-kind="container">*</span>
+				<small class="text-muted">Container: a zip of your challenge folder with the <code>Dockerfile</code> at its top
+					(files for players go in <code>dist/</code> inside it). Others: not needed.</small></label>
+			<input name="source" type="file" accept=".zip" class="form-control-file">
+		</div>
+		<div class="form-group">
+			<label>Files for players <small class="text-muted">(optional: what players download, e.g. a pcap or binary; select several at once)</small></label>
+			<input name="files" type="file" multiple class="form-control-file">
+		</div>
+		<div class="form-group"><label>Your email or phone <small class="text-muted">(so we can reach you about this challenge)</small></label>
+			<input name="contact" class="form-control" maxlength="200"></div>
+		<div class="form-group"><label>Notes for the organizers <small class="text-muted">(optional, players never see this)</small></label>
+			<textarea name="notes" rows="2" class="form-control"></textarea></div>
+
+		<div id="err" class="alert alert-danger bu-hidden"></div>
+		<div id="prog" class="progress mb-3 bu-hidden"><div class="progress-bar progress-bar-striped progress-bar-animated" style="width:0%"></div></div>
+		<button id="go" class="btn btn-success btn-lg" type="submit">Submit</button>
+	</form>
+</div>
+<script>
+(function () {
+	const f = document.getElementById("f"), err = document.getElementById("err"), prog = document.getElementById("prog");
+	const show = (n, on) => n.classList.toggle("bu-hidden", !on);
+	function setKind(k) {
+		f.querySelectorAll("[data-kind]").forEach((b) => {
+			const on = b.dataset.kind.split(" ").includes(k);
+			show(b, on);
+			b.querySelectorAll("input[name=port],input[name=pattern],input[name=flag],input[name=decay],input[name=minimum]").forEach((i) => (i.required = on));
+		});
+		f.elements.source.required = k === "container";
+	}
+	f.querySelectorAll("input[name=kind]").forEach((r) => r.addEventListener("change", () => setKind(r.value)));
+	f.querySelector("input[name=kind][value=dynamic]").checked = true; setKind("dynamic");
+
+	const many = document.getElementById("many"), out = document.getElementById("many-out");
+	document.querySelectorAll("[data-mode]").forEach((a) => a.addEventListener("click", (e) => {
+		e.preventDefault();
+		document.querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x === a));
+		show(f, a.dataset.mode === "one"); show(many, a.dataset.mode === "many"); show(document.getElementById("done"), false);
+	}));
+	const li = (text, cls) => { const n = document.createElement("li"); n.textContent = text; if (cls) n.className = cls; return n; };
+	many.addEventListener("submit", (e) => {
+		e.preventDefault();
+		if (!many.checkValidity()) { many.reportValidity(); return; }
+		const xhr = new XMLHttpRequest(), mp = document.getElementById("many-prog"), go = document.getElementById("many-go");
+		show(mp, true); go.disabled = true; out.replaceChildren();
+		xhr.upload.onprogress = (ev) => { mp.firstElementChild.style.width = (ev.loaded / ev.total * 100) + "%"; };
+		xhr.onload = () => {
+			show(mp, false); go.disabled = false;
+			let j = {}; try { j = JSON.parse(xhr.responseText); } catch (x) { j = { problems: ["Upload failed (HTTP " + xhr.status + ")"] }; }
+			const ul = document.createElement("ul"); ul.className = "list-unstyled";
+			if (j.results) {
+				const n = j.results.filter((r) => r.ok).length;
+				out.append(Object.assign(document.createElement("p"), { textContent: `${n} of ${j.results.length} submitted.` + (n < j.results.length ? " Fix the red ones and upload them again." : " Thank you!") }));
+				j.results.forEach((r) => {
+					const item = li((r.ok ? "✓ " : "✗ ") + r.folder + (r.ok ? ` (${r.name})` : ""), r.ok ? "text-success" : "text-danger font-weight-bold");
+					if (!r.ok) { const sub = document.createElement("ul"); r.problems.forEach((p) => sub.append(li(p, "font-weight-normal"))); item.append(sub); }
+					ul.append(item);
+				});
+			} else (j.problems || [j.message || "Error"]).forEach((p) => ul.append(li(p, "text-danger")));
+			out.append(ul);
+		};
+		xhr.onerror = () => { show(mp, false); go.disabled = false; out.textContent = "Network error, try again."; };
+		xhr.open("POST", location.pathname.replace(/\/$/, "") + "/bulk"); xhr.send(new FormData(many));
+	});
+
+	f.addEventListener("submit", (e) => {
+		e.preventDefault();
+		show(err, false);
+		if (!f.checkValidity()) { f.reportValidity(); return; }
+		const xhr = new XMLHttpRequest(), bar = prog.firstElementChild;
+		show(prog, true); document.getElementById("go").disabled = true;
+		xhr.upload.onprogress = (ev) => { bar.style.width = (ev.loaded / ev.total * 100) + "%"; };
+		xhr.onload = () => {
+			show(prog, false); document.getElementById("go").disabled = false;
+			let j = {}; try { j = JSON.parse(xhr.responseText); } catch (x) { j = { problems: ["Upload failed (HTTP " + xhr.status + ")"] }; }
+			if (xhr.status === 200) { show(f, false); show(document.getElementById("done"), true); window.scrollTo(0, 0); return; }
+			err.replaceChildren(document.createTextNode("Please fix:"), ...[document.createElement("ul")].map((ul) => {
+				(j.problems || [j.message || "Error"]).forEach((p) => { const li = document.createElement("li"); li.textContent = p; ul.append(li); });
+				return ul;
+			}));
+			show(err, true); err.scrollIntoView({ behavior: "smooth" });
+		};
+		xhr.onerror = () => { show(prog, false); document.getElementById("go").disabled = false; err.textContent = "Network error, try again."; show(err, true); };
+		xhr.open("POST", location.pathname); xhr.send(new FormData(f));
+	});
+})();
+</script>
+</body>
+</html>
