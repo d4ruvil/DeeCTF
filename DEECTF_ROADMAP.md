@@ -36,6 +36,10 @@ Order: Section A first (it protects everything else), then B (P1), then C, D.
       staff see an empty "DeeCTF" dropdown header; no waitlist auto-promote on user delete; blood bonus uses initial value
       (Recalculate needed after changes); login/2FA/invite includes only in the core theme; archive skips writeup files;
       anti-cheat hint-farming / same-wrong-flag thresholds hardcoded; old instance rows have no `user_id`.
+- [ ] **A20. First-start migration race on a brand-new DB** (seen in the 2026-12-16 fresh-clone test): ctfd's first
+      boot logged `OperationalError 1412 Table definition has changed` during migrations, restarted once (restart: always)
+      and then ran fine. Likely a DeeCTF feature `load()` (create_all / ALTER) racing alembic. Make feature table setup run
+      after migrations / retry on 1412.
 - [x] **A18. Run the per-feature selfchecks + pytest automatically** (one `scripts/check_all.sh`) before every deploy. ✅ 2026-12-15: `scripts/check_all.sh [--pytest]`
 
 ---
