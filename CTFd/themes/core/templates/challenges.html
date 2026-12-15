@@ -36,15 +36,16 @@
 
       <div x-show="loaded">
         <template x-for="(category, idx) in getCategories()" :key="idx">
-          <div class="pt-5">
+          <div class="pt-4">
             <div class="category-header mb-3">
               <h3 x-text="category"></h3>
+              <span class="dee-category-count" x-text="getChallenges(category).length" aria-label="Challenge count"></span>
             </div>
 
             <div class="category-challenges d-flex flex-column">
               <div class="challenges-row row">
                 <template x-for="(c, idx) in getChallenges(category)" :key="c.id">
-                  <div class="col-sm-6 col-md-4 col-lg-3 my-3">
+                  <div class="col-sm-6 col-md-4 col-lg-3">
                     <button
                         class="challenge-button btn btn-dark w-100 h-100"
                         :class="[
@@ -56,7 +57,8 @@
 
                       <div class="challenge-inner my-3">
                         <p x-text="c.name"></p>
-                        <span x-text="c.value"></span>
+                        <div class="dee-challenge-meta"><span><span x-text="c.value"></span> points</span><span x-text="c.solves == null ? '' : c.solves + ' solves'"></span></div>
+                        <span class="dee-solved"><i class="fas fa-check" aria-hidden="true"></i> Solved</span>
                       </div>
                     </button>
                   </div>

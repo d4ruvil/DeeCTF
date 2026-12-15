@@ -5,9 +5,9 @@
 <style>
 .card-radio:checked + .card {
 	background-color: transparent !important;
-	border-color: #a3d39c;
-	box-shadow: 0 0 0 0.1rem #a3d39c;
-	transition: background-color 0.3s, border-color 0.3s;
+	border-color: var(--dee-accent);
+	box-shadow: none;
+	transition: border-color 150ms ease-out;
 }
 .card-radio:checked + .card .card-radio-clone{
 	visibility: visible !important;
@@ -24,8 +24,9 @@
 			<h1>{% trans %}Setup{% endtrans %}</h1>
 		</div>
 	</div>
-	<div class="container">
+	<div class="container dee-auth dee-setup">
 		<div class="col-md-8 offset-md-2">
+<div class="dee-auth-mark" aria-label="DeeCTF">DeeCTF</div>
 			{% include "components/errors.html" %}
 
 			{% with form = Forms.setup.SetupForm() %}
@@ -272,7 +273,7 @@
 								<div class="d-inline-block">
 									{{ form.theme_color(id="config-color-input") }}
 									<div class="btn-group">
-										<input type="color" id="config-color-picker" class="pr-1" style="width: 100px; height: 30px;" value="" @input="setThemeColor">
+										<label for="config-color-picker" class="visually-hidden">Theme color</label><input type="color" id="config-color-picker" class="pr-1" style="width: 100px; height: 30px;" value="" @input="setThemeColor">
 									</div>
 									<div class="btn-group">
 										<button type="button" id="config-color-reset" @click="resetThemeColor">Reset</button>
@@ -294,11 +295,11 @@
 							<b>{{ form.start.label }}</b>
 							<div class="row">
 								<div class="col-md-4">
-									<label>{% trans %}Date{% endtrans %}</label>
+									<label for="start-date">{% trans %}Date{% endtrans %}</label>
 									<input class="form-control" id="start-date" type="date" placeholder="yyyy-mm-dd" data-preview="#start" @click="processDateTime('start')"/>
 								</div>
 								<div class="col-md-4">
-									<label>{% trans %}Time{% endtrans %}</label>
+									<label for="start-time">{% trans %}Time{% endtrans %}</label>
 									<input class="form-control" id="start-time" type="time" placeholder="hh:mm" data-preview="#start" @click="processDateTime('start')"/>
 								</div>
 								<div class="col-md-4">
@@ -315,11 +316,11 @@
 							<b>{{ form.end.label }}</b>
 							<div class="row">
 								<div class="col-md-4">
-									<label>{% trans %}Date{% endtrans %}</label>
+									<label for="end-date">{% trans %}Date{% endtrans %}</label>
 									<input class="form-control" id="end-date" type="date" placeholder="yyyy-mm-dd" data-preview="#end" @click="processDateTime('end')"/>
 								</div>
 								<div class="col-md-4">
-									<label>{% trans %}Time{% endtrans %}</label>
+									<label for="end-time">{% trans %}Time{% endtrans %}</label>
 									<input class="form-control" id="end-time" type="time" placeholder="hh:mm" data-preview="#end" @click="processDateTime('end')"/>
 								</div>
 								<div class="col-md-4">
@@ -379,8 +380,8 @@
 										</div>
 									</template>
 									<div class="input-group">
-										<input type="password" class="form-control" placeholder="{% trans %}Personal access token{% endtrans %}"
-										       x-model="git.pat" autocomplete="off">
+										<label class="flex-grow-1">Personal access token<input type="password" class="form-control" placeholder="{% trans %}Personal access token{% endtrans %}"
+										       x-model="git.pat" autocomplete="off"></label>
 										<button type="button" class="btn btn-primary" @click="tokenLogin(git.selecting)" :disabled="git.busy || !git.pat">
 											{% trans %}Connect{% endtrans %}
 										</button>
@@ -431,12 +432,12 @@
 
 									<div x-show="git.mode === 'select'">
 										<div class="input-group">
-											<select class="form-control custom-select" x-model="git.selectedRepo">
+											<label class="flex-grow-1">Repository<select class="form-control custom-select" x-model="git.selectedRepo">
 												<option value="">{% trans %}Choose a repository…{% endtrans %}</option>
 												<template x-for="repo in git.repos" :key="repo.id">
 													<option :value="String(repo.id)" x-text="repo.name"></option>
 												</template>
-											</select>
+											</select></label>
 											<button type="button" class="btn btn-primary" @click="linkRepository()" :disabled="git.busy || !git.selectedRepo">
 												{% trans %}Link{% endtrans %}
 											</button>
@@ -448,7 +449,7 @@
 
 									<div x-show="git.mode === 'create'">
 										<div class="input-group">
-											<input type="text" class="form-control" placeholder="{% trans %}Repository name{% endtrans %}" x-model="git.newRepoName">
+											<label class="flex-grow-1">Repository name<input type="text" class="form-control" placeholder="{% trans %}Repository name{% endtrans %}" x-model="git.newRepoName"></label>
 											<div class="input-group-text">
 												<input class="form-check-input me-1" type="checkbox" id="git-repo-private" x-model="git.newRepoPrivate">
 												<label class="form-check-label" for="git-repo-private">{% trans %}Private{% endtrans %}</label>

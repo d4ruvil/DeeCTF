@@ -18,9 +18,10 @@ function getPreferredTheme() {
  * @param {String} theme - 'dark' or 'light'
  */
 function showActiveTheme(theme) {
-  const activeThemeIcon = document.querySelector(".theme-switch i.fas");
-  activeThemeIcon.classList.toggle("fa-moon", theme === "dark");
-  activeThemeIcon.classList.toggle("fa-sun", theme !== "dark");
+  document.querySelectorAll(".theme-switch i.fas").forEach(icon => {
+    icon.classList.toggle("fa-moon", theme === "dark");
+    icon.classList.toggle("fa-sun", theme !== "dark");
+  });
 }
 
 // Change body theme early to prevent flash

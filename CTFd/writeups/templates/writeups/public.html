@@ -2,8 +2,8 @@
 
 {% block content %}
 <div class="jumbotron"><div class="container"><h1>Writeups</h1></div></div>
-<div class="container pb-5">
-  <table class="table">
+<div class="container dee-feature pb-5">
+  <div class="table-responsive"><table class="table">
     <thead><tr><th>Challenge</th><th>By</th></tr></thead>
     <tbody>
     {% for w in ws %}
@@ -12,6 +12,6 @@
       <tr><td colspan="2" class="text-muted">No accepted writeups yet.</td></tr>
     {% endfor %}
     </tbody>
-  </table>
+  </table></div>
 </div>
 {% endblock %}

@@ -250,6 +250,7 @@
         </h3>
       {% endfor %}
 
+      <div class="dee-profile-stats">
       <h2 id="team-place" class="text-center">
         {# This intentionally hides the team's place when scores are hidden because this can be their internal profile
            and we don't want to leak their place in the CTF. #}
@@ -268,6 +269,7 @@
           <small>{% trans %}points{% endtrans %}</small>
         {% endif %}
       </h2>
+      </div>
 
       <div x-data="CaptainMenu">
         <a class="edit-team text-white" @click="editTeam()">
@@ -323,7 +325,7 @@
     <div class="row min-vh-25">
       <div class="col-md-12">
         <h3>{% trans %}Members{% endtrans %}</h3>
-        <table class="table table-striped align-middle">
+        <div class="table-responsive"><table class="table table-striped align-middle">
           <thead>
           <tr>
             <th>{% trans %}User Name{% endtrans %}</th>
@@ -350,7 +352,7 @@
           {% endfor %}
 
           </tbody>
-        </table>
+        </table></div>
       </div>
     </div>
 
@@ -382,7 +384,7 @@
       <div class="row">
         <div class="col-md-12">
           <h3>{% trans %}Solves{% endtrans %}</h3>
-          <table class="table table-striped align-middle">
+          <div class="table-responsive"><table class="table table-striped align-middle">
             <thead>
             <tr>
               <th>{% trans %}Challenge{% endtrans %}</th>
@@ -409,7 +411,7 @@
             {% endfor %}
 
             </tbody>
-          </table>
+          </table></div>
         </div>
       </div>
 

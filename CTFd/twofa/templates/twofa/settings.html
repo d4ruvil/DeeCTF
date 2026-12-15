@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="jumbotron"><div class="container"><h1>Two-factor authentication</h1></div></div>
-<div class="container pb-5"><div class="row"><div class="col-md-8 offset-md-2">
+<div class="container dee-feature pb-5"><div class="row"><div class="col-md-8 offset-md-2">
   {% if required %}<div class="alert alert-warning">The organizers require admins to use two-factor authentication. Enable it below to continue.</div>{% endif %}
   {% if msg %}<div class="alert alert-success">{{ msg }}</div>{% endif %}
   {% if err %}<div class="alert alert-danger">{{ err }}</div>{% endif %}
@@ -22,7 +22,7 @@
       <input type="hidden" name="action" value="disable">
       <label class="form-label">To turn it off, enter a current code (or a recovery code)</label>
       <div class="input-group">
-        <input name="code" class="form-control" autocomplete="one-time-code" required maxlength="32">
+        <label class="flex-grow-1">Authentication code<input name="code" class="form-control" autocomplete="one-time-code" required maxlength="32"></label>
         <button class="btn btn-outline-danger">Disable 2FA</button>
       </div>
     </form>
@@ -38,7 +38,7 @@
       <input type="hidden" name="nonce" value="{{ Session.nonce }}">
       <input type="hidden" name="action" value="confirm">
       <div class="input-group">
-        <input name="code" class="form-control" autocomplete="one-time-code" inputmode="numeric" required maxlength="8" placeholder="123456" autofocus>
+        <label class="flex-grow-1">Authentication code<input name="code" class="form-control" autocomplete="one-time-code" inputmode="numeric" required maxlength="8" placeholder="123456" autofocus></label>
         <button class="btn btn-primary">Confirm and enable</button>
       </div>
     </form>

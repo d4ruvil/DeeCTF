@@ -2,7 +2,7 @@
 
 {% block content %}
 <div class="jumbotron"><div class="container"><h1>Writeups</h1></div></div>
-<div class="container pb-5">
+<div class="container dee-feature pb-5">
   {% if msg %}<div class="alert alert-success">{{ msg }}</div>{% endif %}
   {% if err %}<div class="alert alert-danger">{{ err }}</div>{% endif %}
   {% if top_n %}
@@ -31,10 +31,10 @@
         <input type="hidden" name="nonce" value="{{ Session.nonce }}">
         {% if chal %}<input type="hidden" name="challenge_id" value="{{ chal.id }}">{% endif %}
         {% if formats != 'file' %}
-        <textarea name="content" class="form-control mb-2" rows="6" placeholder="Markdown">{{ w.content if w else '' }}</textarea>
+        <label class="d-block">Writeup (Markdown)<textarea name="content" class="form-control mb-2" rows="6" placeholder="Markdown">{{ w.content if w else '' }}</textarea></label>
         {% endif %}
         {% if formats != 'text' %}
-        <input type="file" name="file" accept=".pdf,.md,.zip" class="form-control mb-2">
+        <label class="d-block">Writeup file<input type="file" name="file" accept=".pdf,.md,.zip" class="form-control mb-2"></label>
         {% if w and w.file_name %}<p class="small text-muted">Current file: {{ w.file_name }} (upload another to replace it)</p>{% endif %}
         {% endif %}
         <button class="btn btn-primary btn-sm">{{ 'Replace' if w else 'Submit' }}</button>

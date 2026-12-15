@@ -13,7 +13,7 @@
     ]
   },
   "assets/js/setup.js": {
-    "file": "assets/setup.12e150b6.js",
+    "file": "assets/setup.534ddea3.js",
     "src": "assets/js/setup.js",
     "isEntry": true,
     "imports": [
@@ -38,12 +38,12 @@
     ]
   },
   "assets/js/scoreboard.js": {
-    "file": "assets/scoreboard.8dc621b5.js",
+    "file": "assets/scoreboard.46822bcf.js",
     "src": "assets/js/scoreboard.js",
     "isEntry": true,
     "imports": [
       "assets/js/index.js",
-      "_index.1cf73b05.js",
+      "_index.25348085.js",
       "_echarts.128204f2.js"
     ]
   },
@@ -56,25 +56,25 @@
     ]
   },
   "assets/js/teams/public.js": {
-    "file": "assets/teams_public.f0188e3c.js",
+    "file": "assets/teams_public.2f42c2ab.js",
     "src": "assets/js/teams/public.js",
     "isEntry": true,
     "imports": [
       "assets/js/index.js",
-      "_userscore.e279facc.js",
-      "_index.1cf73b05.js",
+      "_userscore.998d014d.js",
+      "_index.25348085.js",
       "_echarts.128204f2.js"
     ]
   },
   "assets/js/teams/private.js": {
-    "file": "assets/teams_private.eedbf9ca.js",
+    "file": "assets/teams_private.aa50124b.js",
     "src": "assets/js/teams/private.js",
     "isEntry": true,
     "imports": [
       "assets/js/index.js",
       "_clipboard.3674ce46.js",
-      "_userscore.e279facc.js",
-      "_index.1cf73b05.js",
+      "_userscore.998d014d.js",
+      "_index.25348085.js",
       "_echarts.128204f2.js"
     ]
   },
@@ -87,24 +87,24 @@
     ]
   },
   "assets/js/users/public.js": {
-    "file": "assets/users_public.3269228d.js",
+    "file": "assets/users_public.d8851e6d.js",
     "src": "assets/js/users/public.js",
     "isEntry": true,
     "imports": [
       "assets/js/index.js",
-      "_userscore.e279facc.js",
-      "_index.1cf73b05.js",
+      "_userscore.998d014d.js",
+      "_index.25348085.js",
       "_echarts.128204f2.js"
     ]
   },
   "assets/js/users/private.js": {
-    "file": "assets/users_private.0ea2414e.js",
+    "file": "assets/users_private.86b0f569.js",
     "src": "assets/js/users/private.js",
     "isEntry": true,
     "imports": [
       "assets/js/index.js",
-      "_userscore.e279facc.js",
-      "_index.1cf73b05.js",
+      "_userscore.998d014d.js",
+      "_index.25348085.js",
       "_echarts.128204f2.js"
     ]
   },
@@ -117,7 +117,7 @@
     ]
   },
   "assets/js/color_mode_switcher.js": {
-    "file": "assets/color_mode_switcher.52334129.js",
+    "file": "assets/color_mode_switcher.0a6f82a4.js",
     "src": "assets/js/color_mode_switcher.js",
     "isEntry": true
   },
@@ -130,21 +130,21 @@
       "assets/js/index.js"
     ]
   },
-  "_index.1cf73b05.js": {
-    "file": "assets/index.1cf73b05.js",
+  "_index.25348085.js": {
+    "file": "assets/index.25348085.js",
     "imports": [
       "_echarts.128204f2.js"
     ]
   },
-  "_userscore.e279facc.js": {
-    "file": "assets/userscore.e279facc.js",
+  "_userscore.998d014d.js": {
+    "file": "assets/userscore.998d014d.js",
     "imports": [
       "assets/js/index.js",
-      "_index.1cf73b05.js"
+      "_index.25348085.js"
     ]
   },
   "assets/scss/main.scss": {
-    "file": "assets/main.c026cfc5.css",
+    "file": "assets/main.48e39f28.css",
     "src": "assets/scss/main.scss",
     "isEntry": true
   }

@@ -59,6 +59,7 @@
         <hr class="w-50 mx-auto">
       {% endif %}
 
+      <div class="dee-profile-stats">
       <h2 id="team-place" class="text-center">
         {# This intentionally hides the team's place when scores are hidden because this can be
           their internal profile and we don't want to leak their place in the CTF. #}
@@ -78,6 +79,7 @@
           <small>points</small>
         {% endif %}
       </h2>
+      </div>
     </div>
   </div>
 
@@ -89,7 +91,7 @@
     <div class="row">
       <div class="col-md-12">
         <h3>{% trans %}Members{% endtrans %}</h3>
-        <table class="table table-striped align-middle">
+        <div class="table-responsive"><table class="table table-striped align-middle">
           <thead>
           <tr>
             <th>{% trans %}User Name{% endtrans %}</th>
@@ -114,7 +116,7 @@
             </tr>
           {% endfor %}
           </tbody>
-        </table>
+        </table></div>
       </div>
     </div>
 
@@ -151,7 +153,7 @@
       <div class="row">
         <div class="col-md-12">
           <h3>{% trans %}Solves{% endtrans %}</h3>
-          <table class="table table-striped align-middle">
+          <div class="table-responsive"><table class="table table-striped align-middle">
             <thead>
             <tr>
               <th class="text-center">{% trans %}Challenge{% endtrans %}</th>
@@ -176,7 +178,7 @@
               </tr>
             {% endfor %}
             </tbody>
-          </table>
+          </table></div>
         </div>
       </div>
 

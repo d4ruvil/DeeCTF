@@ -4,7 +4,7 @@
 <style>
   /* inline confirmation state for the terminate button */
   #terminate-chal.terminate-confirming {
-    outline: 2px solid #fff;
+    outline: 2px solid var(--dee-danger-text);
     outline-offset: -4px;
     opacity: .9;
   }
@@ -24,7 +24,7 @@
       class="btn btn-primary d-none"
       id="create-chal"
     >
-      <small style="color: white"> Fetch Instance </small>
+      <small> Fetch Instance </small>
     </button>
     <button
       type="button"
@@ -32,7 +32,7 @@
       class="extend-chal btn btn-info d-none"
       id="extend-chal"
     >
-      <small style="color: white"> Extend +{{ renew_minutes }}m </small>
+      <small> Extend +{{ renew_minutes }}m </small>
     </button>
     <button
       type="button"
@@ -40,7 +40,7 @@
       class="terminate-chal btn btn-danger d-none"
       id="terminate-chal"
     >
-      <small style="color: white"> Terminate </small>
+      <small> Terminate </small>
     </button>
   </span>
   <div class="mt-3 small d-none" id="team-instances">

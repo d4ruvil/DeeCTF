@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="jumbotron"><div class="container"><h1>Certificate verified</h1></div></div>
-<div class="container text-center">
+<div class="container dee-feature text-center">
 	<p class="lead">This certificate is genuine.</p>
-	<table class="table w-auto mx-auto">
+	<div class="table-responsive"><table class="table w-auto mx-auto">
 		<tr><th>Event</th><td>{{ event }}</td></tr>
 		<tr><th>Name</th><td>{{ cert.name }}</td></tr>
 		<tr><th>Rank</th><td>{% if cert.rank %}{{ cert.rank }} of {{ cert.total }}{% if cert.track %} ({{ cert.track }}){% endif %}{% else %}Participant{% endif %}</td></tr>
-	</table>
+	</table></div>
 </div>
 {% endblock %}

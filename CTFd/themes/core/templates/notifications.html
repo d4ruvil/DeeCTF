@@ -10,12 +10,13 @@
 	</div>
 	<div class="container">
 		{% if not notifications %}
-		<h2 class="text-center">
+		<h2 class="text-center dee-panel">
 			{% trans %}There are no notifications yet{% endtrans %}
 		</h2>
+        <div class="text-center"><a class="btn btn-primary" href="{{ url_for('challenges.listing') }}">Browse challenges</a></div>
 		{% endif %}
 		{% for notification in notifications %}
-		<div class="card bg-body-tertiary mb-4">
+		<div class="card mb-4">
 			<div class="card-body">
 				<h3 class="card-title">{{ notification.title }}</h3>
 				<blockquote class="blockquote mb-0">

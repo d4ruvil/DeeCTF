@@ -1,15 +1,15 @@
-<nav class="navbar navbar-expand-md navbar-dark bg-dark fixed-top">
+<nav class="navbar navbar-expand-xl">
   <div class="container">
     <a href="{{ url_for('views.static_html', route='/') }}" class="navbar-brand">
       {% if Configs.ctf_logo %}
         <img
             class="img-responsive ctf_logo"
             src="{{ url_for('views.files', path=Configs.ctf_logo) }}"
-            alt="{{ Configs.ctf_name }}"
+            alt=""
             height="25"
-        >
+        ><span>{{ Configs.ctf_name }}</span>
       {% else %}
-        <img src="{{ url_for('views.themes_beta', theme='core', path='dee.svg') }}" width="32" height="32" alt=""> Dee<span>CTF</span>
+        <img src="{{ url_for('views.themes_beta', theme='core', path='dee.svg') }}" width="32" height="32" alt=""> <span>{{ Configs.ctf_name }}</span>
       {% endif %}
     </a>
 
@@ -22,13 +22,18 @@
 
     <div class="collapse navbar-collapse" id="base-navbars">
       <ul class="navbar-nav me-auto">
-        {% for page in Plugins.user_menu_pages %}
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('challenges.listing') }}">
+            {% trans %}Challenges{% endtrans %}
+          </a>
+        </li>
+        {% if Configs.account_visibility != 'admins' and Configs.score_visibility != 'admins' %}
           <li class="nav-item">
-            <a class="nav-link" href="{{ page.route }}" {% if page.link_target %}target="{{ page.link_target }}"{% endif %}>
-              {{ page.title }}
+            <a class="nav-link" href="{{ url_for('scoreboard.listing') }}">
+              {% trans %}Scoreboard{% endtrans %}
             </a>
           </li>
-        {% endfor %}
+        {% endif %}
 
         {% if Configs.account_visibility != 'admins' %}
           <li class="nav-item">
@@ -46,30 +51,36 @@
           {% endif %}
         {% endif %}
 
-        {% if Configs.account_visibility != 'admins' and Configs.score_visibility != 'admins' %}
-          <li class="nav-item">
-            <a class="nav-link" href="{{ url_for('scoreboard.listing') }}">
-              {% trans %}Scoreboard{% endtrans %}
-            </a>
-          </li>
-        {% endif %}
-
-        <li class="nav-item">
-          <a class="nav-link" href="{{ url_for('challenges.listing') }}">
-            {% trans %}Challenges{% endtrans %}
-          </a>
-        </li>
         {# DeeCTF features: (endpoint, label, needs_login) appended in their load() #}
         {% for endpoint, label, needs_login in deectf_user_links %}
           {% if label and (not needs_login or authed()) %}
           <li class="nav-item"><a class="nav-link" href="{{ url_for(endpoint) }}">{{ label }}</a></li>
           {% endif %}
         {% endfor %}
+
+        {% for page in Plugins.user_menu_pages %}
+          <li class="nav-item">
+            <a class="nav-link" href="{{ page.route }}" {% if page.link_target %}target="{{ page.link_target }}"{% endif %}>
+              {{ page.title }}
+            </a>
+          </li>
+        {% endfor %}
       </ul>
 
       <hr class="d-sm-flex d-md-flex d-lg-none">
 
       <ul class="navbar-nav ms-md-auto d-block d-sm-flex d-md-flex">
+        <li class="nav-item">
+          <button class="nav-link theme-switch" type="button" aria-label="Toggle theme">
+            <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans %}Toggle theme{% endtrans %}">
+              <i class="fas fa-sun d-none d-md-inline"></i>
+            </span>
+            <span class="d-sm-inline d-md-none">
+              <i class="fas fa-sun pe-1"></i>
+              {% trans %}Toggle theme{% endtrans %}
+            </span>
+          </button>
+        </li>
         {% if authed() %}
 
           {% if is_admin() %}
@@ -99,6 +110,21 @@
             </a>
           </li>
 
+          <li class="nav-item dropdown">
+            <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Account</button>
+            <ul class="dropdown-menu dropdown-menu-end dee-account-menu">
+
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('users.private') }}">
+              <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans %}Profile{% endtrans %}">
+                <i class="fas fa-user-circle d-none d-md-inline d-lg-none"></i>
+              </span>
+              <span class="d-sm-inline d-md-none d-lg-inline">
+                <i class="fas fa-user-circle pe-1"></i>
+                {% trans %}Profile{% endtrans %}
+              </span>
+            </a>
+          </li>
           {% if Configs.user_mode == "teams" %}
             <li class="nav-item">
               <a class="nav-link" href="{{ url_for('teams.private') }}">
@@ -112,18 +138,6 @@
               </a>
             </li>
           {% endif %}
-
-          <li class="nav-item">
-            <a class="nav-link" href="{{ url_for('users.private') }}">
-              <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans %}Profile{% endtrans %}">
-                <i class="fas fa-user-circle d-none d-md-inline d-lg-none"></i>
-              </span>
-              <span class="d-sm-inline d-md-none d-lg-inline">
-                <i class="fas fa-user-circle pe-1"></i>
-                {% trans %}Profile{% endtrans %}
-              </span>
-            </a>
-          </li>
 
           <li class="nav-item">
             <a class="nav-link" href="{{ url_for('views.settings') }}">
@@ -148,6 +162,8 @@
                 </span>
               </span>
             </a>
+          </li>
+            </ul>
           </li>
         {% else %}
 
@@ -179,7 +195,7 @@
         {% endif %}
 
         <li class="nav-item dropdown">
-          <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Change language">
             <i class="fas fa-language d-none d-md-inline"></i>
             <span class="d-sm-inline d-md-none">
               <i class="fas fa-language pe-1"></i>
@@ -191,26 +207,15 @@
               {% set curr_lang = get_locale() %}
               {%- for lang in Languages.names.items() %}
               <li>
-                  <span class="dropdown-item {{ 'bg-primary text-white' if (curr_lang == lang[0]) }}" @click="set" value="{{ lang[0] }}">
+                  <button type="button" class="dropdown-item {{ 'bg-primary text-white' if (curr_lang == lang[0]) }}" @click="set" value="{{ lang[0] }}">
                     {{ lang[1] }}
-                  </span>
+                  </button>
               </li>
               {%- endfor %}
             </ul>
           </form>
         </li>
 
-        <li class="nav-item">
-          <button class="nav-link theme-switch" type="button">
-            <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans %}Toggle theme{% endtrans %}">
-              <i class="fas fa-sun d-none d-md-inline"></i>
-            </span>
-            <span class="d-sm-inline d-md-none">
-              <i class="fas fa-sun pe-1"></i>
-              {% trans %}Toggle theme{% endtrans %}
-            </span>
-          </button>
-        </li>
       </ul>
     </div>
   </div>
