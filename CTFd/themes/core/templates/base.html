@@ -37,7 +37,10 @@
       }
   </script>
 
-  <link rel="stylesheet" href="{{ url_for('views.themes_beta', theme='core', path='dee.css') }}">
+  {# Keep the standalone theme available to script-free pages that replace the main bundle. #}
+  <noscript>
+    <link rel="stylesheet" href="{{ url_for('views.themes_beta', theme='core', path='dee.css') }}">
+  </noscript>
   {{ Configs.theme_header }}
 </head>
 <body class="dee-app">

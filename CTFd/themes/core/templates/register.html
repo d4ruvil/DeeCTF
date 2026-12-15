@@ -16,7 +16,6 @@
   <div class="container dee-auth">
     <div class="row">
       <div class="col-md-6 offset-md-3">
-<div class="dee-auth-mark" aria-label="DeeCTF">DeeCTF</div>
         {% include "components/errors.html" %}
 
         {% if integrations.mlc() %}
@@ -42,7 +41,7 @@
               </b>
               {{ form.name(class="form-control", value=name, autocomplete="username") }}
               <small class="form-text text-muted">
-                {% trans %}Your username on the site{% endtrans %}
+                {% trans %}Other players can see this name.{% endtrans %}
               </small>
             </div>
 
@@ -53,7 +52,7 @@
               </b>
               {{ form.email(class="form-control", value=email, autocomplete="email") }}
               <small class="form-text text-muted">
-                {% trans %}Never shown to the public{% endtrans %}
+                {% trans %}Your email stays private.{% endtrans %}
               </small>
             </div>
 
@@ -64,7 +63,7 @@
               </b>
               {{ form.password(class="form-control", value=password, autocomplete="new-password") }}
               <small class="form-text text-muted">
-                {% trans %}Password used to log into your account{% endtrans %}
+                {% trans %}Use a password unique to this event.{% endtrans %}
               </small>
             </div>
 
@@ -75,7 +74,7 @@
             {% include "registration/invite_field.html" ignore missing %}
 
             <div class="row pt-3">
-              <div class="col-6 col-md-4 offset-6 offset-md-8">
+              <div class="col-12">
                 {{ form.submit(class="btn btn-block btn-primary w-100") }}
               </div>
             </div>

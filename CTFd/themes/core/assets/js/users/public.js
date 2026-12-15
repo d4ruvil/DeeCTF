@@ -16,14 +16,18 @@ Alpine.data("UserGraphs", () => ({
   awardCount: 0,
 
   getSolvePercentage() {
+    if (!this.solveCount && !this.failCount) return "0";
     return ((this.solveCount / (this.solveCount + this.failCount)) * 100).toFixed(2);
   },
 
   getFailPercentage() {
+    if (!this.solveCount && !this.failCount) return "0";
     return ((this.failCount / (this.solveCount + this.failCount)) * 100).toFixed(2);
   },
 
   getCategoryBreakdown() {
+    // Alpine renders the legend before the first graph response arrives.
+    if (!this.solves?.data) return [];
     const categories = [];
     const breakdown = {};
 

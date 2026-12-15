@@ -4,7 +4,7 @@
   <div class="dee-page-header">
     <div class="container">
       <h1>{% trans %}Users{% endtrans %}</h1>
-      <p>Meet the people taking part.</p>
+      <p>Search by username or affiliation.</p>
     </div>
   </div>
   <div class="container">
@@ -20,18 +20,18 @@
         {% endif %}
 
         {% with form = Forms.users.PublicUserSearchForm(field=field, q=q) %}
-          <form method="GET" class="row justify-content-around align-items-center">
-            <div class="mb-3 col-md-2">
+          <form method="GET" class="dee-directory-search">
+            <div class="dee-search-control">
               <label class="form-label" for="field">Search by</label>
               {{ form.field(class="form-select w-100") }}
             </div>
-            <div class="mb-3 col-md-8">
+            <div class="dee-search-query">
               <label class="form-label" for="q">Search</label>
               {{ form.q(class="form-control w-100", placeholder=form.q.description) }}
             </div>
-            <div class="mb-3 col-md-2">
+            <div class="dee-search-control">
               <button aria-label="Search" type="submit" class="btn btn-primary w-100">
-                <i class="fas fa-search" aria-hidden="true"></i>
+                <i class="fas fa-search" aria-hidden="true"></i> Search
               </button>
             </div>
           </form>
@@ -39,11 +39,10 @@
       </div>
     </div>
 
-    <hr>
 
     <div class="row">
       <div class="col-md-12">
-        <div class="table-responsive"><table class="table table-striped align-middle">
+        <div class="table-responsive"><table class="table dee-directory align-middle">
           <thead>
           <tr>
             <th>{% trans %}User{% endtrans %}</th>
@@ -75,7 +74,7 @@
                 {% endif %}
               </td>
 
-              <td class="text-center" style="width: 10px;">
+              <td>
                 {% if user.website and (user.website.startswith('http://') or user.website.startswith('https://')) %}
                   <a href="{{ user.website }}" target="_blank" rel="noopener">
                     <i
@@ -102,7 +101,7 @@
               <td class="d-none d-md-table-cell d-lg-table-cell">
 								<span>
 									{% if user.country %}
-                    <i class="flag-{{ user.country.lower() }}"></i>
+                    <i aria-hidden="true" class="flag-{{ user.country.lower() }}"></i>
                     {{ lookup_country_code(user.country) }}
                   {% endif %}
 								</span>
@@ -117,21 +116,19 @@
     {% if users.pages > 1 %}
       <div class="row">
         <div class="col-md-12">
-          <div class="text-center">
-            {% trans %}Page{% endtrans %} <br>
-
+          <div class="dee-pagination">
             {% if users.page != 1 %}
-              <a href="{{ prev_page }}">&lt;&lt;&lt;</a>
+              <a href="{{ prev_page }}">Previous</a>
             {% endif %}
 
-            <label>Page <select class="page-select">
+            <label>{% trans %}Page{% endtrans %} <select class="page-select">
               {% for page in range(1, users.pages + 1) %}
                 <option {% if users.page == page %}selected{% endif %}>{{ page }}</option>
               {% endfor %}
             </select></label>
 
             {% if users.next_num %}
-              <a href="{{ next_page }}">&gt;&gt;&gt;</a>
+              <a href="{{ next_page }}">Next</a>
             {% endif %}
           </div>
         </div>

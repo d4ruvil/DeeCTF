@@ -1,9 +1,9 @@
 <div :class="getStyles()" role="document" x-data="Challenge" x-init='id = {{ challenge.id }}; max_attempts = {{ max_attempts }}; attempts = {{ attempts }}; solved_by_me = {{ solved_by_me | tojson }}; ratingValue = {{ (rating.get('value') if rating else None) | tojson }}; ratingReview = {{ (rating.get('review', '') if rating else None) | tojson }};'>
   <div class="modal-content">
-    <div class="modal-body py-4 px-4 px-sm-5">
+    <div class="modal-body">
 
       <div>
-        <button type="button" class="btn-close float-end" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 
         <ul class="nav nav-tabs">
           <li class="nav-item">
@@ -48,14 +48,15 @@
         <div class="tab-content">
           <div role="tabpanel" class="tab-pane fade show active" id="challenge">
             <div class="dee-challenge-scroll">
+            <header class="dee-challenge-heading">
             <p class="dee-eyebrow dee-challenge-category">{{ challenge.category }}</p>
-            <h2 class="challenge-name text-center pt-3">
+            <h2 class="challenge-name">
               {{ challenge.name }}
             </h2>
-            <h3 class="challenge-value text-center">
+            <h3 class="challenge-value">
               {{ challenge.value }} <small>points</small>
             </h3>
-
+            </header>
 
             {% if tags %}
               <div class="challenge-tags text-center pt-2 pb-3">
@@ -90,11 +91,11 @@
             <div class="dee-challenge-layout">
               <div class="dee-challenge-main">
             <h3 class="dee-section-label">Description</h3>
-            <span class="challenge-desc">{% block description %}{{ challenge.html }}{% endblock %}</span>
+            <div class="challenge-desc">{% block description %}{{ challenge.html }}{% endblock %}</div>
 
             {% if files %}
               <h3 class="dee-section-label">Files</h3>
-              <div class="row challenge-files text-center pb-3">
+              <div class="row challenge-files">
                 {% for file in files %}
                   <div class="col-md-4 col-sm-4 col-xs-12 file-button-wrapper d-block">
                     {% set segments = file.split('/') %}
@@ -140,7 +141,7 @@
 
             {% if hints %}
               <h3 class="dee-section-label">Hints</h3>
-              <div class="challenge-hints hint-row row">
+              <div class="challenge-hints hint-row">
                 <div class="col-12 mb-3">
                 {% for hint in hints | sort(attribute="cost") %}
                   <div x-data="Hint" x-init="id = {{ hint.id }}">
@@ -223,14 +224,14 @@
                       <p class="mb-2">{% trans %}Rate this challenge:{% endtrans %}</p>
                       <div class="rating-buttons mb-2" x-init="selectedRating = ratingValue || 0;">
                         <button 
-                          class="btn btn-outline-success me-2" 
+                          aria-label="Helpful" class="btn btn-outline-success me-2"
                           :class="{ 'active': selectedRating === 1 }"
                           @click="selectedRating = 1"
                         >
                           <i class="fa-solid fa-thumbs-up"></i>
                         </button>
                         <button 
-                          class="btn btn-outline-danger" 
+                          aria-label="Unhelpful" class="btn btn-outline-danger"
                           :class="{ 'active': selectedRating === -1 }"
                           @click="selectedRating = -1"
                         >
@@ -274,7 +275,7 @@
               </p>
             </template>
 
-            <label class="form-label" for="challenge-input">Flag</label>
+            <label class="form-label" for="challenge-input">Submit a flag</label>
             <div class="row submit-row">
               <div class="col-12 col-sm-8">
                 {% block input %}
@@ -310,7 +311,7 @@
           <div role="tabpanel" class="tab-pane fade" id="submissions">
             <div class="row">
               <div class="col-md-12">
-                <div class="table-responsive"><table class="table table-striped align-middle text-center">
+                <div class="table-responsive"><table class="table align-middle">
                   <thead>
                   <tr>
                     <th>{% trans %}Submission{% endtrans %}</th>
@@ -323,7 +324,7 @@
                     <tr>
                       <td x-data="{ truncate: true }">
                         <code x-text="truncate ? '*'.repeat(submission.provided.length) : submission.provided"></code>
-                        <button class="btn btn-link p-0 pl-1" @click="truncate = !truncate">
+                        <button aria-label="Show or hide submission" class="btn btn-link p-0 pl-1" @click="truncate = !truncate">
                           <i :class="truncate ? 'fas fa-eye' : 'fas fa-eye-slash'"></i>
                         </button>
                       </td>
@@ -340,7 +341,7 @@
           <div role="tabpanel" class="tab-pane fade" id="solves">
             <div class="row">
               <div class="col-md-12">
-                <div class="table-responsive"><table class="table table-striped align-middle text-center">
+                <div class="table-responsive"><table class="table align-middle">
                   <thead>
                   <tr>
                     <th>{% trans %}Name{% endtrans %}</th>

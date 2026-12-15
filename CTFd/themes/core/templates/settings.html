@@ -11,11 +11,11 @@
     </div>
   </div>
 
-  <div class="container">
+  <div class="container dee-settings">
     <div class="row">
 
-      <div class="col-md-3 offset-md-1 mb-3 mb-md-0">
-        <div class="nav flex-column nav-pills" role="tablist">
+      <div class="col-12 mb-4">
+        <div class="nav nav-pills" role="tablist">
           <button
               class="nav-link active" id="settings-profile-tab" data-bs-toggle="pill"
               data-bs-target="#profile" role="tab"
@@ -29,7 +29,7 @@
         </div>
       </div>
 
-      <div class="col-md-8">
+      <div class="col-12">
         <div class="tab-content dee-panel" id="v-pills-tabContent">
           <div class="tab-pane fade show active" id="profile" role="tabpanel">
             {% include "components/errors.html" %}
@@ -39,9 +39,10 @@
                   method="post" accept-charset="utf-8" autocomplete="off" role="form"
                   x-data="SettingsForm"
                   @submit.prevent="updateProfile()"
-                  class="form-horizontal"
+                  class="form-horizontal dee-settings-form"
               >
 
+                <h2>Account</h2>
                 <div class="mb-3">
                   <b>{{ form.name.label(class="form-label") }}</b>
                   {{ form.name(class="form-control", value=name) }}
@@ -57,8 +58,7 @@
                   {{ form.language(class="form-select", value=language) }}
                 </div>
 
-                <hr>
-
+                <h2>Change password</h2>
                 <div class="mb-3">
                   <b>{{ form.confirm.label(class="form-label") }}</b>
                   {{ form.confirm(class="form-control") }}
@@ -68,8 +68,7 @@
                   {{ form.password(class="form-control") }}
                 </div>
 
-                <hr>
-
+                <h2>Public profile</h2>
                 <div class="mb-3">
                   <b>{{ form.affiliation.label(class="form-label") }}</b>
                   {{ form.affiliation(class="form-control", value=affiliation or "") }}
@@ -112,7 +111,7 @@
                   </template>
                 </div>
 
-                <div class="mb-3">
+                <div class="dee-settings-actions">
                   {{ form.submit(class="btn btn-primary float-end px-4") }}
                 </div>
               </form>
@@ -139,12 +138,12 @@
 
                         <div class="input-group mb-3">
                           <input
-                              type="text" class="form-control bg-white" x-ref="token"
+                              type="text" class="form-control" aria-label="API key" x-ref="token"
                               x-model="token" readonly
                           >
                           <button
                               class="btn btn-outline-secondary px-3" type="button"
-                              @click="copyToken()"
+                              aria-label="Copy API key" @click="copyToken()"
                           >
                             <i class="fas fa-clipboard"></i>
                           </button>
@@ -206,13 +205,13 @@
                       </div>
 
                       <div class="modal-footer">
-                        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">
-                          No
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                          Cancel
                         </button>
                         <button
-                            type="button" class="btn btn-primary" data-bs-dismiss="modal"
+                            type="button" class="btn btn-danger" data-bs-dismiss="modal"
                             @click="deleteSelectedToken()"
-                        >Yes
+                        >Delete token
                         </button>
                       </div>
                     </div>
@@ -241,11 +240,11 @@
                         <span>{{ token.description | default('', true) }}</span>
                       </td>
                       <td class="text-center">
-                        <span
-                            class="delete-token" role="button"
+                        <button type="button" aria-label="Delete token"
+                            class="delete-token btn btn-link text-danger" role="button"
                             @click="deleteTokenModal({{ token.id }})">
                             <i class="cursor-pointer fas fa-times"></i>
-                        </span>
+                        </button>
                       </td>
                     </tr>
                   {% endfor %}

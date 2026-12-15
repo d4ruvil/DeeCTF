@@ -4,62 +4,63 @@
   <div class="dee-page-header dee-profile-header">
     <div class="container">
       <span class="dee-avatar dee-profile-avatar" aria-hidden="true">{{ (team.name.split() | map("first") | join)[:2] | upper }}</span>
-      <h1 id="team-id" data-ctfd-team-id="{{ team.id }}">{{ team.name }}</h1>
+      <div class="dee-profile-identity">
+        <h1 id="team-id" data-ctfd-team-id="{{ team.id }}">{{ team.name }}</h1>
 
-      {% if team.oauth_id %}
-        <a href="https://majorleaguecyber.org/t/{{ team.name }}">
-          <h3 class="d-inline-block mx-1"><span class="badge bg-primary rounded-pill">{% trans %}Official{% endtrans %}</span></h3>
-        </a>
-      {% endif %}
-
-      {% if team.affiliation %}
-        <h3 class="d-inline-block mx-1">
-          <span class="badge bg-primary rounded-pill">{{ team.affiliation }}</span>
-        </h3>
-      {% endif %}
-
-      {% if team.country %}
-        <h3 class="d-inline-block mx-1">
-          <span class="badge bg-primary rounded-pill">
-            <i class="flag-{{ team.country.lower() }}"></i>
-            {{ lookup_country_code(team.country) }}
-          </span>
-        </h3>
-      {% endif %}
-
-      {% if team.bracket_id %}
-        <div class="pt-2">
-          <h2>
-            <span class="badge text-bg-light">
-              {{ team.bracket.name }}
-            </span>
-          </h2>
-        </div>
-      {% endif %}
-
-      <div class="pt-2">
-        {% for field in team.fields %}
-          <h3 class="d-block">
-            {{ field.name }}: {{ field.value }}
-          </h3>
-        {% endfor %}
-      </div>
-
-      <div class="pt-2">
-        {% if team.website and (team.website.startswith('http://') or team.website.startswith('https://')) %}
-          <a href="{{ team.website }}" target="_blank" style="color: inherit;" rel="noopener">
-            <i
-                class="fas fa-external-link-alt fa-2x px-2" data-toggle="tooltip" data-placement="top"
-                title="{{ team.website }}"
-            ></i>
+        {% if team.oauth_id %}
+          <a href="https://majorleaguecyber.org/t/{{ team.name }}">
+            <span class="d-inline-block"><span class="badge bg-primary rounded-pill">{% trans %}Official{% endtrans %}</span></span>
           </a>
         {% endif %}
+
+        {% if team.affiliation %}
+          <span class="d-inline-block">
+            <span class="badge bg-primary rounded-pill">{{ team.affiliation }}</span>
+          </span>
+        {% endif %}
+
+        {% if team.country %}
+          <span class="d-inline-block">
+            <span class="badge bg-primary rounded-pill">
+              <i aria-hidden="true" class="flag-{{ team.country.lower() }}"></i>
+              {{ lookup_country_code(team.country) }}
+            </span>
+          </span>
+        {% endif %}
+
+        {% if team.bracket_id %}
+          <div class="dee-profile-meta">
+            <span>
+              <span class="badge text-bg-light">
+                {{ team.bracket.name }}
+              </span>
+            </span>
+          </div>
+        {% endif %}
+
+        <div class="dee-profile-meta">
+          {% for field in team.fields %}
+            <span class="d-block">
+              {{ field.name }}: {{ field.value }}
+            </span>
+          {% endfor %}
+        </div>
+
+        <div class="dee-profile-meta">
+          {% if team.website and (team.website.startswith('http://') or team.website.startswith('https://')) %}
+            <a href="{{ team.website }}" target="_blank" style="color: inherit;" rel="noopener">
+              <i
+                  class="fas fa-external-link-alt fa-2x px-2" data-toggle="tooltip" data-placement="top"
+                  title="{{ team.website }}"
+              ></i>
+            </a>
+          {% endif %}
+        </div>
+
+        {% if team.fields or team.website %}
+          <hr class="visually-hidden">
+        {% endif %}
       </div>
-
-      {% if team.fields or team.website %}
-        <hr class="w-50 mx-auto">
-      {% endif %}
-
       <div class="dee-profile-stats">
       <h2 id="team-place" class="text-center">
         {# This intentionally hides the team's place when scores are hidden because this can be
@@ -88,12 +89,11 @@
     {% include "components/errors.html" %}
     <nav class="dee-profile-tabs" aria-label="Profile sections"></nav>
 
-    <br>
 
     <div class="row" data-dee-profile-section="Members">
       <div class="col-md-12">
         <h3>{% trans %}Members{% endtrans %}</h3>
-        <div class="table-responsive"><table class="table table-striped align-middle">
+        <div class="table-responsive"><table class="table align-middle">
           <thead>
           <tr>
             <th>{% trans %}User Name{% endtrans %}</th>
@@ -149,17 +149,16 @@
           {% endfor %}
         </div>
 
-        <br>
       {% endif %}
 
       <div class="row" data-dee-profile-section="Solves">
         <div class="col-md-12">
           <h3>{% trans %}Solves{% endtrans %}</h3>
-          <div class="table-responsive"><table class="table table-striped align-middle">
+          <div class="table-responsive"><table class="table align-middle">
             <thead>
             <tr>
               <th class="text-center">{% trans %}Challenge{% endtrans %}</th>
-              <th class="d-none d-md-block d-lg-block">{% trans %}Category{% endtrans %}</th>
+              <th class="d-none d-md-table-cell">{% trans %}Category{% endtrans %}</th>
               <th>{% trans %}Value{% endtrans %}</th>
               <th>{% trans %}Time{% endtrans %}</th>
             </tr>
@@ -172,7 +171,7 @@
                     {{ solve.challenge.name }}
                   </a>
                 </td>
-                <td class="d-none d-md-block d-lg-block">{{ solve.challenge.category }}</td>
+                <td class="d-none d-md-table-cell">{{ solve.challenge.category }}</td>
                 <td>{{ solve.challenge.value }}</td>
                 <td class="solve-time">
                   <span data-time="{{ solve.date | isoformat }}"></span>
@@ -187,7 +186,8 @@
       <div class="clearfix"></div>
 
       <div class="row" data-dee-profile-section="Fails &amp; activity" x-data="TeamGraphs">
-        <div class="col-md-6 d-none d-md-block d-lg-block py-4">
+        <div class="col-md-6 py-4">
+          <h3>Submissions</h3>
           <div class="progress">
             <div
               class="progress-bar"
@@ -215,30 +215,33 @@
             <small x-text="`Fails (${getFailPercentage()}%)`"></small>
           </div>
         </div>
-        <div class="col-md-6 d-none d-md-block d-lg-block py-4">
-          <div class="progress">
-            <template x-for="category in getCategoryBreakdown()" :key="category.name">
-              <div
-                class="progress-bar"
-                role="progressbar"
-                :style="{ width: `${category.percent}%`, 'background-color': category.color }"
-              >
-              </div>
-            </template>
-          </div>
-          <template x-for="category in getCategoryBreakdown()" :key="category.name">
-            <div class="ps-2 float-start">
-              <svg height="16" width="16">
-                <circle cx="8" cy="8" r="5" :fill="category.color" />
-              </svg>
-              <small x-text="`${category.name} (${category.percent}%)`"></small>
+        <div class="col-md-6 py-4">
+          <h3>Solves by category</h3>
+          <div class="dee-breakdown">
+            <div class="dee-breakdown-bars" aria-hidden="true">
+              <template x-for="category in getCategoryBreakdown()" :key="category.name">
+                <div
+                  class="progress-bar"
+                  role="progressbar"
+                  :style="{ width: `${category.percent}%`, 'background-color': category.color }"
+                >
+                </div>
+              </template>
             </div>
-          </template>
+            <div class="dee-breakdown-labels">
+              <template x-for="category in getCategoryBreakdown()" :key="category.name">
+                <div class="ps-2 float-start">
+                  <svg height="16" width="16">
+                    <circle cx="8" cy="8" r="5" :fill="category.color" />
+                  </svg>
+                  <small x-text="`${category.name} (${category.percent}%)`"></small>
+                </div>
+              </template>
+            </div>
+          </div>
         </div>
 
-        <br class="clearfix">
-
-        <div class="col-md-12 d-none d-md-block d-lg-block">
+        <div class="col-md-12">
           <div id="score-graph" x-ref="scoregraph" class="w-100 d-flex align-items-center">
             <div class="text-center w-100">
               <i class="fas fa-circle-notch fa-spin fa-3x fa-fw spinner"></i>

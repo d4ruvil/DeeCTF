@@ -9,14 +9,13 @@
       <h1>
         {% trans %}Login{% endtrans %}
       </h1>
-      <p>Sign in to continue to the event.</p>
+      <p>Use your event account to sign in.</p>
     </div>
   </div>
 
   <div class="container dee-auth">
     <div class="row">
       <div class="col-md-8 col offset-md-2 col-lg-6 offset-lg-3">
-<div class="dee-auth-mark" aria-label="DeeCTF">DeeCTF</div>
         {% include "components/errors.html" %}
 
         {% if integrations.mlc() %}
@@ -47,15 +46,14 @@
               {{ form.password(class="form-control", value=password, autocomplete="current-password") }}
             </div>
 
-            <div class="row pt-3">
-              <div class="col-6 col-md-8">
+            <div class="dee-login-actions">
+              <div class="dee-login-submit">
+                {{ form.submit(class="btn btn-block btn-primary w-100") }}
+              </div>
+              <div class="dee-recovery">
                 <a class="align-middle" href="{{ url_for('auth.reset_password') }}">
                   {% trans %}Forgot your password?{% endtrans %}
                 </a>
-              </div>
-
-              <div class="col-6 col-md-4">
-                {{ form.submit(class="btn btn-block btn-primary w-100") }}
               </div>
             </div>
 

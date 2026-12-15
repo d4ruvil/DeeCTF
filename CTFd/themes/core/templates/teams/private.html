@@ -162,7 +162,7 @@
                 <div class="input-group mb-3">
                   {{ form.link(id="team-invite-link", class="form-control", **{"x-ref": "link", "x-bind:value": "$store.inviteToken"}) }}
 
-                  <button class="btn btn-outline-secondary px-3" type="button" @click="copy()">
+                  <button class="btn btn-outline-secondary px-3" type="button" aria-label="Copy invite link" @click="copy()">
                     <i class="fas fa-clipboard"></i>
                   </button>
                 </div>
@@ -213,44 +213,45 @@
   <div class="dee-page-header dee-profile-header">
     <div class="container">
       <span class="dee-avatar dee-profile-avatar" aria-hidden="true">{{ (team.name.split() | map("first") | join)[:2] | upper }}</span>
-      <h1 id="team-id" team-id="{{ team.id }}">{{ team.name }}</h1>
-      {% if team.oauth_id %}
-        <a href="https://majorleaguecyber.org/t/{{ team.name }}">
-          <h3><span class="badge bg-primary">{% trans %}Official{% endtrans %}</span></h3>
-        </a>
-      {% endif %}
+      <div class="dee-profile-identity">
+        <h1 id="team-id" team-id="{{ team.id }}">{{ team.name }}</h1>
+        {% if team.oauth_id %}
+          <a href="https://majorleaguecyber.org/t/{{ team.name }}">
+            <span><span class="badge bg-primary">{% trans %}Official{% endtrans %}</span></span>
+          </a>
+        {% endif %}
 
-      {% if team.affiliation %}
-        <h3 class="d-inline-block">
-          <span class="badge bg-primary">{{ team.affiliation }}</span>
-        </h3>
-      {% endif %}
-
-      {% if team.country %}
-        <h3 class="d-inline-block">
-          <span class="badge bg-primary">
-            <i class="flag-{{ team.country.lower() }}"></i>
-            {{ lookup_country_code(team.country) }}
+        {% if team.affiliation %}
+          <span class="d-inline-block">
+            <span class="badge bg-primary">{{ team.affiliation }}</span>
           </span>
-        </h3>
-      {% endif %}
+        {% endif %}
 
-      {% if team.bracket_id %}
-        <div class="pt-2">
-          <h2>
-            <span class="badge text-bg-light">
-              {{ team.bracket.name }}
+        {% if team.country %}
+          <span class="d-inline-block">
+            <span class="badge bg-primary">
+              <i aria-hidden="true" class="flag-{{ team.country.lower() }}"></i>
+              {{ lookup_country_code(team.country) }}
             </span>
-          </h2>
-        </div>
-      {% endif %}
+          </span>
+        {% endif %}
 
-      {% for field in team.fields %}
-        <h3 class="d-block">
-          {{ field.name }}: {{ field.value }}
-        </h3>
-      {% endfor %}
+        {% if team.bracket_id %}
+          <div class="dee-profile-meta">
+            <span>
+              <span class="badge text-bg-light">
+                {{ team.bracket.name }}
+              </span>
+            </span>
+          </div>
+        {% endif %}
 
+        {% for field in team.fields %}
+          <span class="d-block">
+            {{ field.name }}: {{ field.value }}
+          </span>
+        {% endfor %}
+      </div>
       <div class="dee-profile-stats">
       <h2 id="team-place" class="text-center">
         {# This intentionally hides the team's place when scores are hidden because this can be their internal profile
@@ -272,39 +273,39 @@
       </h2>
       </div>
 
-      <div x-data="CaptainMenu">
-        <a class="edit-team text-white" @click="editTeam()">
+      <div class="dee-team-actions" x-data="CaptainMenu">
+        <button type="button" class="edit-team btn btn-sm btn-outline-secondary" @click="editTeam()">
           <i
-              class="cursor-pointer fas fa-cogs fa-2x px-2 pt-3"
+              class="fas fa-cogs" aria-hidden="true"
               data-bs-toggle="tooltip" data-bs-placement="top"
               title="Edit Team"
-          ></i>
-        </a>
-        <a class="edit-captain text-white" @click="chooseCaptain()">
+          ></i> Edit team
+        </button>
+        <button type="button" class="edit-captain btn btn-sm btn-outline-secondary" @click="chooseCaptain()">
           <i
-              class="cursor-pointer fas fa-user-tag fa-2x px-2 pt-3"
+              class="fas fa-user-tag" aria-hidden="true"
               data-bs-toggle="tooltip" data-bs-placement="top"
               title="Choose Captain"
-          ></i>
-        </a>
+          ></i> Choose captain
+        </button>
 
-        <a class="invite-members text-white" @click="inviteMembers()">
+        <button type="button" class="invite-members btn btn-sm btn-outline-secondary" @click="inviteMembers()">
           <i
-              class="cursor-pointer fas fa-ticket-alt fa-2x px-2 pt-3"
+              class="fas fa-ticket-alt" aria-hidden="true"
               data-bs-toggle="tooltip" data-bs-placement="top"
               title="Invite Users"
-          ></i>
-        </a>
-        <a class="disband-team text-white" @click="disbandTeam()">
+          ></i> Invite users
+        </button>
+        <button type="button" class="disband-team btn btn-sm btn-danger" @click="disbandTeam()">
           <i
-              class="cursor-pointer fas fa-trash-alt fa-2x px-2 pt-3"
+              class="fas fa-trash-alt" aria-hidden="true"
               data-bs-toggle="tooltip" data-bs-placement="top"
               title="Disband Team"
-          ></i>
-        </a>
+          ></i> Disband team
+        </button>
       </div>
 
-      <div class="pt-3">{% if team.website and (team.website.startswith('http://') or team.website.startswith('https://')) %}
+      <div class="dee-profile-website">{% if team.website and (team.website.startswith('http://') or team.website.startswith('https://')) %}
           <a href="{{ team.website }}" target="_blank" style="color: inherit;" rel="noopener">
             <i
                 class="fas fa-external-link-alt fa-2x px-2 pt-2"
@@ -322,12 +323,11 @@
     {% include "components/errors.html" %}
     <nav class="dee-profile-tabs" aria-label="Profile sections"></nav>
 
-    <br>
 
-    <div class="row min-vh-25" data-dee-profile-section="Members">
+    <div class="row" data-dee-profile-section="Members">
       <div class="col-md-12">
         <h3>{% trans %}Members{% endtrans %}</h3>
-        <div class="table-responsive"><table class="table table-striped align-middle">
+        <div class="table-responsive"><table class="table align-middle">
           <thead>
           <tr>
             <th>{% trans %}User Name{% endtrans %}</th>
@@ -380,17 +380,16 @@
 
         </div>
 
-        <br>
       {% endif %}
 
       <div class="row" data-dee-profile-section="Solves">
         <div class="col-md-12">
           <h3>{% trans %}Solves{% endtrans %}</h3>
-          <div class="table-responsive"><table class="table table-striped align-middle">
+          <div class="table-responsive"><table class="table align-middle">
             <thead>
             <tr>
               <th>{% trans %}Challenge{% endtrans %}</th>
-              <th class="d-none d-md-block d-lg-block">{% trans %}Category{% endtrans %}</th>
+              <th class="d-none d-md-table-cell">{% trans %}Category{% endtrans %}</th>
               <th>{% trans %}Value{% endtrans %}</th>
               <th>{% trans %}Time{% endtrans %}</th>
             </tr>
@@ -404,7 +403,7 @@
                     {{ solve.challenge.name }}
                   </a>
                 </td>
-                <td class="d-none d-md-block d-lg-block">{{ solve.challenge.category }}</td>
+                <td class="d-none d-md-table-cell">{{ solve.challenge.category }}</td>
                 <td>{{ solve.challenge.value }}</td>
                 <td class="solve-time">
                   <span data-time="{{ solve.date | isoformat }}">{{ solve.date }}</span>
@@ -420,7 +419,8 @@
       <div class="clearfix"></div>
 
       <div class="row" data-dee-profile-section="Fails &amp; activity" x-data="TeamGraphs">
-        <div class="col-md-6 d-none d-md-block d-lg-block py-4">
+        <div class="col-md-6 py-4">
+          <h3>Submissions</h3>
           <div class="progress">
             <div 
               class="progress-bar" 
@@ -448,30 +448,33 @@
             <small x-text="`Fails (${getFailPercentage()}%)`"></small>
           </div>
         </div>
-        <div class="col-md-6 d-none d-md-block d-lg-block py-4">
-          <div class="progress">
-            <template x-for="category in getCategoryBreakdown()" :key="category.name">
-              <div 
-                class="progress-bar" 
-                role="progressbar" 
-                :style="{ width: `${category.percent}%`, 'background-color': category.color }"
-              >
-              </div>
-            </template>
-          </div>
-          <template x-for="category in getCategoryBreakdown()" :key="category.name">
-            <div class="ps-2 float-start">
-              <svg height="16" width="16">
-                <circle cx="8" cy="8" r="5" :fill="category.color" />
-              </svg>
-              <small x-text="`${category.name} (${category.percent}%)`"></small>
+        <div class="col-md-6 py-4">
+          <h3>Solves by category</h3>
+          <div class="dee-breakdown">
+            <div class="dee-breakdown-bars" aria-hidden="true">
+              <template x-for="category in getCategoryBreakdown()" :key="category.name">
+                <div
+                  class="progress-bar"
+                  role="progressbar"
+                  :style="{ width: `${category.percent}%`, 'background-color': category.color }"
+                >
+                </div>
+              </template>
             </div>
-          </template>
+            <div class="dee-breakdown-labels">
+              <template x-for="category in getCategoryBreakdown()" :key="category.name">
+                <div class="ps-2 float-start">
+                  <svg height="16" width="16">
+                    <circle cx="8" cy="8" r="5" :fill="category.color" />
+                  </svg>
+                  <small x-text="`${category.name} (${category.percent}%)`"></small>
+                </div>
+              </template>
+            </div>
+          </div>
         </div>
 
-        <br class="clearfix">
-
-        <div class="col-md-12 d-none d-md-block d-lg-block">
+        <div class="col-md-12">
           <div id="score-graph" x-ref="scoregraph" class="w-100 d-flex align-items-center">
             <div class="text-center w-100">
               <i class="fas fa-circle-notch fa-spin fa-3x fa-fw spinner"></i>

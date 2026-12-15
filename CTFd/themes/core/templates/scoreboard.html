@@ -6,7 +6,7 @@
       <h1>
         {% trans %}Scoreboard{% endtrans %}
       </h1>
-      <p>Follow the standings as the competition unfolds.</p>
+      <p>Compare scores over time. Select a name in the chart legend to hide or show its line.</p>
     </div>
   </div>
   <div class="container">
@@ -31,7 +31,8 @@
       </template>
 
       <div class="col-md-12" x-show="standings.length">
-        <div class="dee-leaderboard"><div class="dee-leaderboard-heading">
+        <div class="dee-leaderboard">
+          <div class="dee-leaderboard-heading">
           <div class="dee-leaderboard-labels">
             <span>{% trans %}Place{% endtrans %}</span>
             <span>{{ get_mode_as_word(capitalize=True) }}</span>
