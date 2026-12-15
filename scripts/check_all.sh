@@ -16,10 +16,12 @@ for s in ctfd db cache nginx docker-guard; do
   if grep -qx "$s" <<<"$running"; then pass "service $s up"; else fail "service $s up" "not running"; fi
 done
 
-# 2. https 200, http 301
-code=$(curl -sk -o /dev/null -w '%{http_code}' --max-time 10 https://127.0.0.1/ || true)
+# 2. https 200, http 301 (ports from .env, as scripts/install.sh writes them; only these two keys are read)
+HTTPS_PORT=$(grep -s '^HTTPS_PORT=' .env | cut -d= -f2 || true); HTTPS_PORT=${HTTPS_PORT:-443}
+HTTP_PORT=$(grep -s '^HTTP_PORT=' .env | cut -d= -f2 || true); HTTP_PORT=${HTTP_PORT:-80}
+code=$(curl -sk -o /dev/null -w '%{http_code}' --max-time 10 "https://127.0.0.1:$HTTPS_PORT/" || true)
 [[ "$code" == 200 ]] && pass "https / -> 200" || fail "https / -> 200" "got $code"
-code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 http://127.0.0.1/ || true)
+code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "http://127.0.0.1:$HTTP_PORT/" || true)
 [[ "$code" == 301 ]] && pass "http / -> 301" || fail "http / -> 301" "got $code"
 
 # 3. every package selfcheck (auto-discovered)

@@ -95,8 +95,8 @@ Residual risk: someone who takes over the web app can still start unprivileged l
 and pull or build images (resource abuse). There is no global cap on containers yet. Use a strong
 admin password and keep 2FA on for admins.
 
-**Docker group id.** Under `docker-guard:` → `group_add:`, put the number printed by
-`getent group docker` (the file ships with `"128"`). If it is wrong, every Docker call fails with
+**Docker group id.** Set `DOCKER_GID` in `.env` to the number printed by `getent group docker`
+(`scripts/install.sh` does this; without it the compose file uses `128`). If it is wrong, every Docker call fails with
 "permission denied" in `docker compose logs docker-guard`.
 
 ### Docker network overlap with the LAN (172.17.x.x)
@@ -577,22 +577,22 @@ Instance flag reuse also appears in **Instances → Cheat Logs**. The command-li
 
 ## 5. Troubleshooting
 
-| Symptom                                                                     | Where to look / fix                                                                           |
-| --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Instances never start, "permission denied"                                  | `docker compose logs docker-guard`: fix `group_add` (docker gid), then `docker compose up -d` |
-| `docker-guard: ...` error in a player message or log                        | `docker compose logs docker-guard` shows the `DENY` reason                                    |
-| Status says **Unreachable**                                                 | docker-guard down, or `DOCKER_GUARD_TOKEN` differs between services. Run `docker compose ps`  |
-| Builds fail on `pip install` / DNS                                          | LAN overlaps 172.17.0.0/16: see "Docker network overlap"                                      |
-| Build overwrote refused: "tag ... belongs to an image DeeCTF did not build" | Pick another `image:` name (use `deectf-<folder>:latest`)                                     |
-| 502 from nginx after first boot, "Duplicate column name" in ctfd logs       | MariaDB first-boot race: see "First start"                                                    |
-| Everyone logged out after a restart                                         | `SECRET_KEY` changed or missing in `.env`                                                     |
-| Players can't log in over HTTP                                              | `SESSION_COOKIE_SECURE=true`: use HTTPS                                                       |
-| A team sees the wrong challenges                                            | Admin → Tracks → "Without a track" shows why; `docker compose logs ctfd \| grep tracks`       |
-| Upload refused before reaching DeeCTF                                       | nginx `client_max_body_size` (4G) or a Bulk Upload limit                                      |
-| Author link returns 404                                                     | Link revoked, or token mistyped                                                               |
-| Approval / waitlist emails not sent                                         | Config → Email Notifications not set up                                                       |
-| Solve check stuck "waiting for a free slot"                                 | Raise "Solve checks at once" in Limits, or wait                                               |
-| Leftover solve-check containers                                             | `docker rm -f $(docker ps -aq -f label=deectf.solvecheck)`                                    |
+| Symptom                                                                     | Where to look / fix                                                                          |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Instances never start, "permission denied"                                  | `docker compose logs docker-guard`: fix `DOCKER_GID` in `.env`, then `docker compose up -d`  |
+| `docker-guard: ...` error in a player message or log                        | `docker compose logs docker-guard` shows the `DENY` reason                                   |
+| Status says **Unreachable**                                                 | docker-guard down, or `DOCKER_GUARD_TOKEN` differs between services. Run `docker compose ps` |
+| Builds fail on `pip install` / DNS                                          | LAN overlaps 172.17.0.0/16: see "Docker network overlap"                                     |
+| Build overwrote refused: "tag ... belongs to an image DeeCTF did not build" | Pick another `image:` name (use `deectf-<folder>:latest`)                                    |
+| 502 from nginx after first boot, "Duplicate column name" in ctfd logs       | MariaDB first-boot race: see "First start"                                                   |
+| Everyone logged out after a restart                                         | `SECRET_KEY` changed or missing in `.env`                                                    |
+| Players can't log in over HTTP                                              | `SESSION_COOKIE_SECURE=true`: use HTTPS                                                      |
+| A team sees the wrong challenges                                            | Admin → Tracks → "Without a track" shows why; `docker compose logs ctfd \| grep tracks`      |
+| Upload refused before reaching DeeCTF                                       | nginx `client_max_body_size` (4G) or a Bulk Upload limit                                     |
+| Author link returns 404                                                     | Link revoked, or token mistyped                                                              |
+| Approval / waitlist emails not sent                                         | Config → Email Notifications not set up                                                      |
+| Solve check stuck "waiting for a free slot"                                 | Raise "Solve checks at once" in Limits, or wait                                              |
+| Leftover solve-check containers                                             | `docker rm -f $(docker ps -aq -f label=deectf.solvecheck)`                                   |
 
 Logs:
 

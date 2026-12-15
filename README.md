@@ -37,6 +37,18 @@ DeeCTF started as a fork of CTFd 3.8.9. It is now maintained on its own.
   See the RAM math in the admin guide.
 - Ports 80 and 443 for the site, plus the challenge port range (default 30000-31000).
 
+### Fastest way
+
+```
+git clone https://github.com/d4ruvil/DeeCTF.git && cd DeeCTF
+scripts/install.sh --host <server IP or hostname>
+```
+
+The script checks Docker, creates `.env` with random secrets and the host's docker group id,
+generates a self-signed certificate, builds the images, starts the database first and then the
+rest, and prints the `/setup` URL. Set `HTTP_PORT` / `HTTPS_PORT` to use other ports. Running it
+again keeps existing secrets and certificates. The manual steps below do the same by hand.
+
 ### 1. Secrets
 
 Create `.env` in the repository root and set its permissions to `chmod 600`. `docker-compose.yml`
@@ -64,8 +76,8 @@ Let's Encrypt certificate at the same paths (`cert.pem`, `key.pem`).
 ### 3. Docker group id for docker-guard
 
 docker-guard runs as an unprivileged user and needs the host's `docker` group to reach the socket.
-Run `getent group docker` and put the number it prints into `docker-compose.yml` under
-`docker-guard:` -> `group_add:` (the file ships with `"128"`). If this number is wrong, instances
+Run `getent group docker` and put the number it prints into `.env` as `DOCKER_GID=<number>`
+(`docker-compose.yml` falls back to `128`). If this number is wrong, instances
 fail to start and you see "permission denied" in `docker compose logs docker-guard`.
 
 ### 4. Start

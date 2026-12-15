@@ -1,6 +1,8 @@
 services:
   ctfd:
-    build: .
+    build:
+      context: .
+      network: host  # build steps use the host's DNS (works even when docker0 overlaps the LAN)
     restart: always
     # No published port: nginx reaches ctfd:8000 over the compose network.
     expose:
@@ -42,12 +44,14 @@ services:
 
   # Deny-by-default Docker API proxy (guard/guard.py): the only service with the socket.
   docker-guard:
-    build: ./guard
+    build:
+      context: ./guard
+      network: host
     restart: always
     read_only: true
     user: "65534"
     group_add:
-      - "128"  # host 'docker' group gid (getent group docker)
+      - "${DOCKER_GID:-128}"  # host 'docker' group gid (getent group docker); scripts/install.sh sets it in .env
     cap_drop: [ALL]
     security_opt: [no-new-privileges]
     environment:
@@ -73,8 +77,8 @@ services:
       - ./conf/nginx/http.conf:/etc/nginx/nginx.conf:ro
       - ./conf/nginx/certs:/etc/nginx/certs:ro  # scripts/gen_cert.sh
     ports:
-      - 80:80
-      - 443:443
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
     depends_on:
       - ctfd
 
