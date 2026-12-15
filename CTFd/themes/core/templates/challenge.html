@@ -47,11 +47,13 @@
       <div>
         <div class="tab-content">
           <div role="tabpanel" class="tab-pane fade show active" id="challenge">
+            <div class="dee-challenge-scroll">
+            <p class="dee-eyebrow dee-challenge-category">{{ challenge.category }}</p>
             <h2 class="challenge-name text-center pt-3">
               {{ challenge.name }}
             </h2>
             <h3 class="challenge-value text-center">
-              {{ challenge.value }}
+              {{ challenge.value }} <small>points</small>
             </h3>
 
 
@@ -87,9 +89,11 @@
 
             <div class="dee-challenge-layout">
               <div class="dee-challenge-main">
+            <h3 class="dee-section-label">Description</h3>
             <span class="challenge-desc">{% block description %}{{ challenge.html }}{% endblock %}</span>
 
             {% if files %}
+              <h3 class="dee-section-label">Files</h3>
               <div class="row challenge-files text-center pb-3">
                 {% for file in files %}
                   <div class="col-md-4 col-sm-4 col-xs-12 file-button-wrapper d-block">
@@ -119,6 +123,7 @@
               <div class="dee-challenge-side">
             {% if challenge.connection_info %}
               <div class="mb-2">
+                <h3 class="dee-section-label">Connection</h3>
                 <span class="challenge-connection-info">
                   {% block connection_info %}
                     {% set conn = challenge.connection_info %}
@@ -133,43 +138,8 @@
               </div>
             {% endif %}
 
-            <template x-if="max_attempts > 0">
-              <p class="text-center">
-                <span x-text="attempts"></span>/<span x-text="max_attempts"></span> {% trans c=max_attempts %}attempt{% pluralize %}attempts{% endtrans %}
-              </p>
-            </template>
-
-            <label class="form-label" for="challenge-input">Flag</label>
-            <div class="row submit-row">
-              <div class="col-12 col-sm-8">
-                {% block input %}
-                  <input
-                      id="challenge-id" class="challenge-id" type="hidden"
-                      value="{{ challenge.id }}"
-                  >
-                  <input
-                      id="challenge-input" class="challenge-input form-control"
-                      type="text" name="submission"
-                      @keyup.enter="submitChallenge()"
-                      placeholder="{% trans %}Flag{% endtrans %}" x-model="submission"
-                  >
-                {% endblock %}
-              </div>
-
-              <div class="col-12 col-sm-4 mt-3 mt-sm-0 key-submit">
-                {% block submit %}
-                  <button
-                      id="challenge-submit"
-                      class="challenge-submit btn btn-primary w-100 h-100" type="submit"
-                      @click.debounce.500ms="submitChallenge()"
-                  >
-                    {% trans %}Submit{% endtrans %}
-                  </button>
-                {% endblock %}
-              </div>
-            </div>
-
             {% if hints %}
+              <h3 class="dee-section-label">Hints</h3>
               <div class="challenge-hints hint-row row">
                 <div class="col-12 mb-3">
                 {% for hint in hints | sort(attribute="cost") %}
@@ -296,6 +266,45 @@
               </div>
             </div>
             {% endif %}
+            </div>
+            <div class="dee-flag-footer">
+            <template x-if="max_attempts > 0">
+              <p class="text-center">
+                <span x-text="attempts"></span>/<span x-text="max_attempts"></span> {% trans c=max_attempts %}attempt{% pluralize %}attempts{% endtrans %}
+              </p>
+            </template>
+
+            <label class="form-label" for="challenge-input">Flag</label>
+            <div class="row submit-row">
+              <div class="col-12 col-sm-8">
+                {% block input %}
+                  <input
+                      id="challenge-id" class="challenge-id" type="hidden"
+                      value="{{ challenge.id }}"
+                  >
+                  <input
+                      id="challenge-input" class="challenge-input form-control"
+                      type="text" name="submission"
+                      @keyup.enter="submitChallenge()"
+                      placeholder="{% trans %}Flag{% endtrans %}" x-model="submission"
+                  >
+                {% endblock %}
+              </div>
+
+              <div class="col-12 col-sm-4 mt-3 mt-sm-0 key-submit">
+                {% block submit %}
+                  <button
+                      id="challenge-submit"
+                      class="challenge-submit btn btn-primary w-100 h-100" type="submit"
+                      @click.debounce.500ms="submitChallenge()"
+                  >
+                    {% trans %}Submit{% endtrans %}
+                  </button>
+                {% endblock %}
+              </div>
+            </div>
+
+            </div>
           </div>
 
           <div role="tabpanel" class="tab-pane fade" id="submissions">

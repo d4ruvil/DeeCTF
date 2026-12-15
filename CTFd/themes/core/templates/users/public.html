@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 
 {% block content %}
-  <div class="jumbotron">
+  <div class="dee-page-header dee-profile-header">
     <div class="container">
+      <span class="dee-avatar dee-profile-avatar" aria-hidden="true">{{ (user.name.split() | map("first") | join)[:2] | upper }}</span>
       <h1>{{ user.name }}</h1>
 
       {% if user.team_id %}
@@ -87,13 +88,14 @@
   </div>
   <div class="container">
     {% include "components/errors.html" %}
+    <nav class="dee-profile-tabs" aria-label="Profile sections"></nav>
 
     {% set solves = user.solves %}
     {% set awards = user.awards %}
     {% if solves or awards %}
 
       {% if awards %}
-        <div class="row">
+        <div class="row" data-dee-profile-section="Awards">
           <div class="col-md-12">
             <h3>{% trans %}Awards{% endtrans %}</h3>
           </div>
@@ -114,7 +116,7 @@
 
       <br>
 
-      <div class="row">
+      <div class="row" data-dee-profile-section="Solves">
         <div class="col-md-12">
           <h3>Solves</h3>
           <div class="table-responsive"><table class="table table-striped align-middle">
@@ -148,7 +150,7 @@
 
       <div class="clearfix"></div>
 
-      <div class="row" x-data="UserGraphs">
+      <div class="row" data-dee-profile-section="Fails &amp; activity" x-data="UserGraphs">
         <div class="col-md-6 d-none d-md-block d-lg-block py-4">
           <div class="progress">
             <div 

@@ -5,11 +5,9 @@
 <div class="container">
 	<div class="row">
 		<div class="col-md-12">
-			<div class="py-4 my-4 text-center dee-panel">
-				<h1>502</h1>
-				<hr class="w-50 m-auto">
-				<br/>
-				<h2>{% trans %}502 Bad Gateway{% endtrans %}</h2>
+			<div class="dee-error">
+				<h1 class="dee-error-code">502</h1>
+                <p>The server is temporarily unavailable.</p>
                 <a class="btn btn-primary mt-3" href="{{ url_for('views.static_html', route='/') }}">Return home</a>
 			</div>
 		</div>

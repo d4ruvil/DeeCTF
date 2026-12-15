@@ -1,5 +1,5 @@
-<nav class="navbar navbar-expand-xl">
-  <div class="container">
+<nav class="navbar dee-sidebar">
+  <div class="container dee-sidebar-inner">
     <a href="{{ url_for('views.static_html', route='/') }}" class="navbar-brand">
       {% if Configs.ctf_logo %}
         <img
@@ -21,15 +21,17 @@
     </button>
 
     <div class="collapse navbar-collapse" id="base-navbars">
-      <ul class="navbar-nav me-auto">
+      <ul class="navbar-nav me-auto dee-nav-primary">
         <li class="nav-item">
           <a class="nav-link" href="{{ url_for('challenges.listing') }}">
+            <i class="fas fa-flag" aria-hidden="true"></i>
             {% trans %}Challenges{% endtrans %}
           </a>
         </li>
         {% if Configs.account_visibility != 'admins' and Configs.score_visibility != 'admins' %}
           <li class="nav-item">
             <a class="nav-link" href="{{ url_for('scoreboard.listing') }}">
+            <i class="fas fa-ranking-star" aria-hidden="true"></i>
               {% trans %}Scoreboard{% endtrans %}
             </a>
           </li>
@@ -38,6 +40,7 @@
         {% if Configs.account_visibility != 'admins' %}
           <li class="nav-item">
             <a class="nav-link" href="{{ url_for('users.listing') }}">
+            <i class="fas fa-user" aria-hidden="true"></i>
               {% trans %}Users{% endtrans %}
             </a>
           </li>
@@ -45,6 +48,7 @@
           {% if Configs.user_mode == 'teams' %}
             <li class="nav-item">
               <a class="nav-link" href="{{ url_for('teams.listing') }}">
+            <i class="fas fa-users" aria-hidden="true"></i>
                 {% trans %}Teams{% endtrans %}
               </a>
             </li>
@@ -54,22 +58,22 @@
         {# DeeCTF features: (endpoint, label, needs_login) appended in their load() #}
         {% for endpoint, label, needs_login in deectf_user_links %}
           {% if label and (not needs_login or authed()) %}
-          <li class="nav-item"><a class="nav-link" href="{{ url_for(endpoint) }}">{{ label }}</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for(endpoint) }}"><i class="fas fa-arrow-right" aria-hidden="true"></i>{{ label }}</a></li>
           {% endif %}
         {% endfor %}
 
         {% for page in Plugins.user_menu_pages %}
           <li class="nav-item">
             <a class="nav-link" href="{{ page.route }}" {% if page.link_target %}target="{{ page.link_target }}"{% endif %}>
-              {{ page.title }}
+              <i class="far fa-file" aria-hidden="true"></i>{{ page.title }}
             </a>
           </li>
         {% endfor %}
       </ul>
 
-      <hr class="d-sm-flex d-md-flex d-lg-none">
+      <hr class="dee-nav-divider">
 
-      <ul class="navbar-nav ms-md-auto d-block d-sm-flex d-md-flex">
+      <ul class="navbar-nav ms-md-auto d-block d-sm-flex d-md-flex dee-nav-utility">
         <li class="nav-item">
           <button class="nav-link theme-switch" type="button" aria-label="Toggle theme">
             <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans %}Toggle theme{% endtrans %}">
@@ -111,7 +115,7 @@
           </li>
 
           <li class="nav-item dropdown">
-            <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Account</button>
+            <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu"><span class="dee-avatar" data-dee-user-initials aria-hidden="true"></span><span class="dee-account-copy"><strong data-dee-user-name>Account</strong><small data-dee-team-name></small></span></button>
             <ul class="dropdown-menu dropdown-menu-end dee-account-menu">
 
           <li class="nav-item">
@@ -220,3 +224,4 @@
     </div>
   </div>
 </nav>
+<button class="dee-drawer-scrim" type="button" tabindex="-1" aria-label="Close navigation" data-bs-toggle="collapse" data-bs-target="#base-navbars"></button>

@@ -40,10 +40,11 @@
   <link rel="stylesheet" href="{{ url_for('views.themes_beta', theme='core', path='dee.css') }}">
   {{ Configs.theme_header }}
 </head>
-<body>
+<body class="dee-app">
+<a class="dee-skip" href="#dee-main">Skip to content</a>
 {% include "components/navbar.html" %}
 
-<main role="main">
+<main role="main" id="dee-main" tabindex="-1">
   {% block content %}
   {% endblock %}
 </main>

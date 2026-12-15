@@ -1,0 +1,126 @@
+import { Collapse } from "bootstrap";
+
+// Presentation only: navigation focus, initials and tabs over existing content.
+function initShell() {
+  const initials = name =>
+    name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map(word => word[0])
+      .join("")
+      .toUpperCase();
+  const userName = window.init?.userName || "Account";
+  document.querySelectorAll("[data-dee-user-initials]").forEach(el => {
+    el.textContent = initials(userName);
+  });
+  document.querySelectorAll("[data-dee-user-name]").forEach(el => {
+    el.textContent = userName;
+  });
+  document.querySelectorAll("[data-dee-team-name]").forEach(el => {
+    el.textContent = window.init?.teamName || "Your account";
+  });
+  document.querySelectorAll(".dee-sidebar a.nav-link").forEach(link => {
+    if (new URL(link.href).pathname === window.location.pathname) {
+      link.setAttribute("aria-current", "page");
+    }
+  });
+
+  const drawer = document.getElementById("base-navbars");
+  const toggle = document.querySelector(".navbar-toggler");
+  const mobile = window.matchMedia("(max-width: 991px)");
+  if (drawer && toggle) {
+    drawer.addEventListener("shown.bs.collapse", () => {
+      if (!mobile.matches) return;
+      document.body.classList.add("dee-drawer-open");
+      drawer.querySelector("a, button")?.focus();
+    });
+    drawer.addEventListener("hidden.bs.collapse", () => {
+      document.body.classList.remove("dee-drawer-open");
+      if (mobile.matches) toggle.focus();
+    });
+    mobile.addEventListener("change", () => {
+      document.body.classList.remove("dee-drawer-open");
+      Collapse.getOrCreateInstance(drawer, { toggle: false }).hide();
+    });
+    document.addEventListener("keydown", event => {
+      if (!mobile.matches || !drawer.classList.contains("show")) return;
+      if (event.key === "Escape") {
+        Collapse.getOrCreateInstance(drawer, { toggle: false }).hide();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const focusable = [
+        toggle,
+        ...drawer.querySelectorAll("a[href], button, select"),
+      ].filter(el => el.getClientRects().length && !el.disabled);
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+  }
+
+  const tabs = document.querySelector(".dee-profile-tabs");
+  if (!tabs) return;
+  const sections = [...document.querySelectorAll("[data-dee-profile-section]")];
+  if (!sections.length) {
+    tabs.remove();
+    return;
+  }
+  tabs.setAttribute("role", "tablist");
+  const buttons = sections.map((section, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.id = `dee-profile-tab-${index}`;
+    button.textContent = section.dataset.deeProfileSection;
+    button.setAttribute("role", "tab");
+    section.id = section.id || `dee-profile-section-${index}`;
+    section.setAttribute("role", "tabpanel");
+    section.setAttribute("aria-labelledby", button.id);
+    section.tabIndex = 0;
+    button.setAttribute("aria-controls", section.id);
+    tabs.append(button);
+    return button;
+  });
+  function select(index) {
+    sections.forEach((section, i) => {
+      section.hidden = i !== index;
+      buttons[i].setAttribute("aria-selected", String(i === index));
+      buttons[i].tabIndex = i === index ? 0 : -1;
+    });
+    // Charts measure their container again when the activity tab becomes visible.
+    window.dispatchEvent(new Event("resize"));
+  }
+  buttons.forEach((button, index) => {
+    button.addEventListener("click", () => select(index));
+    button.addEventListener("keydown", event => {
+      let next;
+      if (event.key === "ArrowRight") next = (index + 1) % buttons.length;
+      if (event.key === "ArrowLeft")
+        next = (index + buttons.length - 1) % buttons.length;
+      if (event.key === "Home") next = 0;
+      if (event.key === "End") next = buttons.length - 1;
+      if (next !== undefined) {
+        event.preventDefault();
+        select(next);
+        buttons[next].focus();
+      }
+    });
+  });
+  const solves = sections.findIndex(
+    section => section.dataset.deeProfileSection === "Solves",
+  );
+  select(solves < 0 ? 0 : solves);
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initShell, { once: true });
+} else {
+  initShell();
+}

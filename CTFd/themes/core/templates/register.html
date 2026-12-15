@@ -1,11 +1,15 @@
 {% extends "base.html" %}
 
 {% block content %}
-  <div class="jumbotron">
+<div class="dee-auth-screen">
+{% include "components/auth_brand.html" %}
+<section class="dee-auth-form">
+  <div class="dee-page-header">
     <div class="container">
       <h1>
         {% trans %}Register{% endtrans %}
       </h1>
+      <p>Create your account to join the event.</p>
     </div>
   </div>
 
@@ -94,4 +98,7 @@
       </div>
     </div>
   </div>
+
+</section>
+</div>
 {% endblock %}

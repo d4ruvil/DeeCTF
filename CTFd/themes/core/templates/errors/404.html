@@ -5,11 +5,9 @@
 <div class="container">
 	<div class="row">
 		<div class="col-md-12">
-			<div class="py-4 my-4 text-center dee-panel">
-				<h1>{% trans %}File not found{% endtrans %}</h1>
-				<hr class="w-50 m-auto">
-				<br/>
-				<h2>{% trans %}404 Not Found{% endtrans %}</h2>
+			<div class="dee-error">
+				<h1 class="dee-error-code">404</h1>
+                <p>This page could not be found.</p>
                 <a class="btn btn-primary mt-3" href="{{ url_for('views.static_html', route='/') }}">Return home</a>
 			</div>
 		</div>

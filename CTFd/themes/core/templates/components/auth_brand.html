@@ -1,0 +1,8 @@
+<aside class="dee-auth-brand">
+  <a class="dee-auth-brand-name" href="{{ url_for('views.static_html', route='/') }}">
+    {% if Configs.ctf_logo %}<img src="{{ url_for('views.files', path=Configs.ctf_logo) }}" alt="" width="56" height="56">
+    {% else %}<img src="{{ url_for('views.themes_beta', theme='core', path='dee.svg') }}" alt="" width="56" height="56">{% endif %}
+    <span>{{ Configs.ctf_name }}</span>
+  </a>
+  <div><h2>A place to put your skills to work.</h2></div>
+</aside>
