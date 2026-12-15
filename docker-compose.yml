@@ -1,8 +1,6 @@
 services:
   ctfd:
-    build:
-      context: .
-      network: host  # build steps use the host's DNS (works even when docker0 overlaps the LAN)
+    build: .
     restart: always
     # No published port: nginx reaches ctfd:8000 over the compose network.
     expose:
@@ -44,9 +42,7 @@ services:
 
   # Deny-by-default Docker API proxy (guard/guard.py): the only service with the socket.
   docker-guard:
-    build:
-      context: ./guard
-      network: host
+    build: ./guard
     restart: always
     read_only: true
     user: "65534"

@@ -31,18 +31,18 @@ say "Secrets (.env)"
 rand() { python3 -c 'import secrets;print(secrets.token_urlsafe(32))' 2>/dev/null || openssl rand -hex 32; }
 touch .env && chmod 600 .env
 set_env() {  # set_env KEY VALUE [force]: add KEY if missing (or replace it when forced)
-    if grep -q "^$1=" .env; then
-        [ "${3:-}" = force ] && sed -i "s|^$1=.*|$1=$2|" .env
-    else
+    if ! grep -q "^$1=" .env; then
         echo "$1=$2" >> .env
+    elif [ "${3:-}" = force ]; then
+        sed -i "s|^$1=.*|$1=$2|" .env
     fi
 }
 for key in SECRET_KEY MARIADB_ROOT_PASSWORD MARIADB_PASSWORD DOCKER_GUARD_TOKEN; do
     set_env "$key" "$(rand)"
 done
 set_env DOCKER_GID "$GID" force
-[ -n "${HTTP_PORT:-}" ] && set_env HTTP_PORT "$HTTP_PORT" force
-[ -n "${HTTPS_PORT:-}" ] && set_env HTTPS_PORT "$HTTPS_PORT" force
+if [ -n "${HTTP_PORT:-}" ]; then set_env HTTP_PORT "$HTTP_PORT" force; fi
+if [ -n "${HTTPS_PORT:-}" ]; then set_env HTTPS_PORT "$HTTPS_PORT" force; fi
 echo ".env ready (chmod 600, values not shown); docker gid $GID"
 
 say "TLS certificate"
@@ -55,7 +55,15 @@ else
 fi
 
 say "Building images (first time takes a few minutes)"
-docker compose build
+if ! docker compose build; then
+    # Typical cause: no DNS inside build containers (docker0 overlapping the LAN). Retry on the host network
+    # with the classic builder, tagging the images the way compose names them.
+    echo "compose build failed; retrying with the host network"
+    PROJECT=$(docker compose config | sed -n 's/^name: //p')
+    DOCKER_BUILDKIT=0 docker build --network host -t "$PROJECT-ctfd" . \
+        && DOCKER_BUILDKIT=0 docker build --network host -t "$PROJECT-docker-guard" ./guard \
+        || die "image build failed (see the output above)"
+fi
 
 say "Starting database and cache"
 docker compose up -d db cache
