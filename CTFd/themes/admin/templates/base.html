@@ -9,11 +9,17 @@
 		(function () {
 			var root = document.documentElement;
 			var theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+			{% with settings = Configs.theme_settings %}
+			var palette = {{ ('olive' if settings is mapping and 'error' not in settings and settings.get('palette') == 'olive' else 'teal') | tojson }};
+			{% endwith %}
 			try {
+				var savedPalette = localStorage.getItem('dee-admin-palette');
+				if (savedPalette === 'olive' || savedPalette === 'teal') palette = savedPalette;
 				var saved = localStorage.getItem('dee-admin-theme');
 				if (saved === 'light' || saved === 'dark') theme = saved;
 				root.classList.toggle('dee-sidebar-collapsed', localStorage.getItem('dee-admin-sidebar') === 'collapsed');
 			} catch (e) { /* Storage can be unavailable in private browsing. */ }
+			root.dataset.deePalette = palette;
 			root.setAttribute('data-dee-theme', theme);
 			root.style.colorScheme = theme;
 		}());
@@ -297,6 +303,13 @@
 					<i class="fas fa-moon" aria-hidden="true"></i>
 					<span class="dee-nav-label" data-dee-theme-label>Dark theme</span>
 				</button>
+				<div class="dee-palette" role="group" aria-label="Colour palette">
+					<button type="button" value="teal" title="Switch to Teal palette">Teal</button>
+					<button type="button" value="olive" title="Switch to Olive palette">Olive</button>
+					<button type="button" class="nav-link dee-palette-toggle" aria-label="Switch colour palette">
+						<i class="fas fa-palette" aria-hidden="true"></i>
+					</button>
+				</div>
 				<button class="nav-link dee-sidebar-toggle" type="button" data-dee-sidebar-toggle aria-controls="base-navbars" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar">
 					<i class="fas fa-angles-left" aria-hidden="true"></i>
 					<span class="dee-nav-label">Collapse sidebar</span>

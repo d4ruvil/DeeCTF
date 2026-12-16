@@ -5,11 +5,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script>
-    try {
-      if (localStorage.getItem("dee-sidebar") === "collapsed") {
-        document.documentElement.classList.add("dee-sidebar-collapsed");
-      }
-    } catch {}
+    (() => {
+      const root = document.documentElement;
+      {% with settings = Configs.theme_settings %}
+      let palette = {{ ('olive' if settings is mapping and 'error' not in settings and settings.get('palette') == 'olive' else 'teal') | tojson }};
+      {% endwith %}
+      try {
+        const saved = localStorage.getItem("dee-palette");
+        if (saved === "olive" || saved === "teal") palette = saved;
+        if (localStorage.getItem("dee-sidebar") === "collapsed") {
+          root.classList.add("dee-sidebar-collapsed");
+        }
+      } catch {}
+      root.dataset.deePalette = palette;
+    })();
   </script>
   <link rel="shortcut icon" href="{{ Configs.ctf_small_icon }}">
 

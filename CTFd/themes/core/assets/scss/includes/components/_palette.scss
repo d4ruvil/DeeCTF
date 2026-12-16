@@ -1,0 +1,117 @@
+// The admin bundle uses the same colours and controls with its own mode attribute.
+$dee-mode-attribute: "data-bs-theme" !default;
+
+html[data-dee-palette="olive"] {
+  --dee-night: #14170f;
+  --dee-mint: #b5c27a;
+  --dee-bg: #f6f6f0;
+  --dee-surface: #ffffff;
+  --dee-border: #e2e3d6;
+  --dee-text: #1f2414;
+  --dee-muted: #5f6450;
+  --dee-accent: #556b2f;
+  --dee-on-accent: #ffffff;
+  --dee-field: #83886e;
+
+  &[#{$dee-mode-attribute}="dark"] {
+    --dee-bg: var(--dee-night);
+    --dee-surface: #1c2016;
+    --dee-border: #2c3222;
+    --dee-text: #eceee2;
+    --dee-muted: #a3a892;
+    --dee-accent: var(--dee-mint);
+    --dee-on-accent: var(--dee-night);
+    --dee-field: #747d61;
+  }
+}
+
+.dee-palette {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--dee-border);
+  border-radius: 6px;
+  background: var(--dee-bg);
+
+  button[value] {
+    flex: 1;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 4px 8px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--dee-muted);
+    font: 500 14px/1.4 var(--dee-font);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--dee-accent);
+      background: var(--dee-surface);
+    }
+  }
+
+  .nav-link.dee-palette-toggle {
+    display: none;
+  }
+
+  button:focus-visible {
+    outline: 2px solid var(--dee-accent);
+    outline-offset: 1px;
+  }
+}
+
+// Use the pre-paint selection even before the shell initializes aria-pressed.
+html:not([data-dee-palette="olive"]) .dee-palette button[value="teal"],
+html[data-dee-palette="olive"] .dee-palette button[value="olive"] {
+  color: var(--dee-on-accent);
+  background: var(--dee-accent);
+}
+
+@mixin compact-palette {
+  .dee-palette {
+    padding: 0;
+    border: 0;
+    background: transparent;
+
+    button[value] {
+      display: none;
+    }
+
+    .nav-link.dee-palette-toggle {
+      display: flex;
+      justify-content: center;
+      outline-offset: -2px;
+    }
+  }
+}
+
+@media (min-width: 992px) {
+  .dee-sidebar-collapsed {
+    @include compact-palette;
+  }
+}
+
+@if $dee-mode-attribute == "data-bs-theme" {
+  body:has(.dee-auth-screen) {
+    @include compact-palette;
+  }
+
+  html[data-dee-palette="olive"] {
+    @media (min-width: 768px) {
+      .dee-auth-brand,
+      .dee-auth-brand-message p {
+        color: #eceee2;
+      }
+
+      .dee-auth-kicker {
+        color: #a3a892;
+        border-color: #2c3222;
+      }
+    }
+
+    body:has(#base-navbars) > .dee-drawer-scrim {
+      background: color-mix(in srgb, var(--dee-night) 40%, transparent);
+    }
+  }
+}

@@ -189,6 +189,14 @@ docker compose restart ctfd
    - **Custom Fields**: extra questions on the signup form.
 3. Turn on **Require 2FA for admins** in **Admin → DeeCTF → Login & 2FA**, then enrol at `/twofa`.
 
+### Colour palette
+
+In **Admin → Config → Theme → Theme settings**, enter `{"palette": "olive"}` and select
+**Update** to make Olive the default for players and admins. If you already have settings,
+add the `"palette": "olive"` entry to the existing JSON object. Remove that entry or set it
+to `"teal"` to restore Teal. Each sidebar remembers its own choice in this browser, overriding
+the site default without changing light or dark mode.
+
 ### Tracks
 
 Tracks are optional. Without tracks, every team sees every challenge. Manage them at

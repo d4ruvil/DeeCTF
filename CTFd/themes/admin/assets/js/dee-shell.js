@@ -9,6 +9,8 @@ const mobileToggle = sidebar.querySelector(".navbar-toggler");
 const backdrop = document.querySelector(".dee-drawer-backdrop");
 const mobile = window.matchMedia("(width < 992px)");
 const themeToggle = sidebar.querySelector("[data-dee-theme-toggle]");
+const paletteGroup = sidebar.querySelector(".dee-palette");
+const paletteToggle = paletteGroup.querySelector(".dee-palette-toggle");
 const railToggle = sidebar.querySelector("[data-dee-sidebar-toggle]");
 const pageRegions = document.querySelectorAll(
   ".dee-skip-link, main, body > footer",
@@ -31,6 +33,14 @@ function syncControls() {
     ? "Light theme"
     : "Dark theme";
   themeToggle.querySelector("i").className = `fas fa-${dark ? "sun" : "moon"}`;
+  paletteGroup.querySelectorAll("button[value]").forEach((choice) => {
+    const active = choice.value === root.dataset.deePalette;
+    choice.setAttribute("aria-pressed", String(active));
+    if (!active) {
+      paletteToggle.title = choice.title;
+      paletteToggle.setAttribute("aria-label", choice.title);
+    }
+  });
   const collapsed = root.classList.contains("dee-sidebar-collapsed");
   const railLabel = `${collapsed ? "Expand" : "Collapse"} sidebar`;
   railToggle.title = railLabel;
@@ -45,6 +55,15 @@ themeToggle.addEventListener("click", () => {
   root.setAttribute("data-dee-theme", theme);
   root.style.colorScheme = theme;
   remember("dee-admin-theme", theme);
+  syncControls();
+});
+paletteGroup.addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  const palette =
+    button.value || (root.dataset.deePalette === "olive" ? "teal" : "olive");
+  root.dataset.deePalette = palette;
+  remember("dee-admin-palette", palette);
   syncControls();
 });
 railToggle.addEventListener("click", () => {

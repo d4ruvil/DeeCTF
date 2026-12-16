@@ -1,0 +1,7 @@
+@use "../../../core/assets/scss/includes/components/palette" with (
+  $dee-mode-attribute: "data-dee-theme"
+);
+
+html[data-dee-palette="olive"] .dee-drawer-backdrop {
+  background: color-mix(in srgb, var(--dee-night) 65%, transparent);
+}

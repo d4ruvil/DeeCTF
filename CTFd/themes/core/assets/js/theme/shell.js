@@ -1,5 +1,42 @@
 import { Collapse } from "bootstrap";
 
+function initPalette() {
+  const group = document.querySelector(".dee-sidebar .dee-palette");
+  if (!group) return;
+
+  const root = document.documentElement;
+  const choices = group.querySelectorAll("button[value]");
+  const toggle = group.querySelector(".dee-palette-toggle");
+  function syncPalette() {
+    choices.forEach(choice => {
+      const active = choice.value === root.dataset.deePalette;
+      choice.setAttribute("aria-pressed", String(active));
+      if (!active) {
+        toggle.title = choice.title;
+        toggle.setAttribute("aria-label", choice.title);
+      }
+    });
+  }
+
+  group.addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    const palette =
+      button.value || (root.dataset.deePalette === "olive" ? "teal" : "olive");
+    root.dataset.deePalette = palette;
+    syncPalette();
+    // Canvas charts observe only data-bs-theme. Notify them without changing mode.
+    const mode = root.getAttribute("data-bs-theme");
+    if (mode) root.setAttribute("data-bs-theme", mode);
+    try {
+      localStorage.setItem("dee-palette", palette);
+    } catch {
+      // The palette still applies to the current page.
+    }
+  });
+  syncPalette();
+}
+
 function initSidebar(mobile) {
   const toggle = document.querySelector(".dee-sidebar-toggle");
   if (!toggle) return;
@@ -65,6 +102,7 @@ function initShell() {
   const toggle = document.querySelector(".navbar-toggler");
   const mobile = window.matchMedia("(max-width: 991px)");
   initSidebar(mobile);
+  initPalette();
   if (drawer && toggle) {
     const background = [...document.querySelectorAll("body > main, body > footer")];
     const previousInert = new Map();
