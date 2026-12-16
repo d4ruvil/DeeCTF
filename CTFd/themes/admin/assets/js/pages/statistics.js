@@ -2,7 +2,7 @@ import "./main";
 import CTFd from "../compat/CTFd";
 import $ from "jquery";
 import echarts from "echarts/dist/echarts.common";
-import { colorHash } from "../compat/styles";
+import { renderChart } from "../compat/chart";
 import Vue from "vue";
 import ScoreboardMatrix from "../components/statistics/ScoreboardMatrix.vue";
 
@@ -77,7 +77,6 @@ const graph_configs = {
             width: 20,
           },
           {
-            fillerColor: "rgba(233, 236, 241, 0.4)",
             show: true,
             yAxisIndex: 0,
             width: 20,
@@ -85,7 +84,6 @@ const graph_configs = {
         ],
         series: [
           {
-            itemStyle: { normal: { color: "#1f76b4" } },
             data: counts,
             type: "bar",
           },
@@ -126,6 +124,7 @@ const graph_configs = {
         },
         series: [
           {
+            id: "submissions",
             name: "Submission Percentages",
             type: "pie",
             radius: ["30%", "50%"],
@@ -171,12 +170,10 @@ const graph_configs = {
               {
                 value: fails,
                 name: "Fails",
-                itemStyle: { color: "rgb(207, 38, 0)" },
               },
               {
                 value: solves,
                 name: "Solves",
-                itemStyle: { color: "rgb(0, 209, 64)" },
               },
             ],
           },
@@ -277,7 +274,6 @@ const graph_configs = {
         option.series[0].data.push({
           value: count[index],
           name: category,
-          itemStyle: { color: colorHash(category) },
         });
       });
 
@@ -389,7 +385,6 @@ const graph_configs = {
         option.series[0].data.push({
           value: count[index],
           name: category,
-          itemStyle: { color: colorHash(category) },
         });
       });
 
@@ -494,7 +489,6 @@ const graph_configs = {
             end: 100,
           },
           {
-            fillerColor: "rgba(233, 236, 241, 0.4)",
             show: true,
             right: 60,
             yAxisIndex: 0,
@@ -502,7 +496,6 @@ const graph_configs = {
           },
           {
             type: "slider",
-            fillerColor: "rgba(233, 236, 241, 0.4)",
             top: 35,
             height: 20,
             show: true,
@@ -512,7 +505,6 @@ const graph_configs = {
         ],
         series: [
           {
-            itemStyle: { normal: { color: "#1f76b4" } },
             data: percents,
             type: "bar",
           },
@@ -610,7 +602,6 @@ const graph_configs = {
             end: 100,
           },
           {
-            fillerColor: "rgba(233, 236, 241, 0.4)",
             show: true,
             right: 60,
             yAxisIndex: 0,
@@ -618,7 +609,6 @@ const graph_configs = {
           },
           {
             type: "slider",
-            fillerColor: "rgba(233, 236, 241, 0.4)",
             top: 35,
             height: 20,
             show: true,
@@ -628,7 +618,6 @@ const graph_configs = {
         ],
         series: [
           {
-            itemStyle: { normal: { color: "#1f76b4" } },
             data: sizes,
             type: "bar",
           },
@@ -647,13 +636,11 @@ const createGraphs = () => {
     const $elem = $(key);
     $elem.empty();
 
-    let chart = echarts.init(document.querySelector(key));
-
     cfg
       .data()
       .then(cfg.format)
       .then((option) => {
-        chart.setOption(option);
+        const chart = renderChart($elem[0], option);
         $(window).on("resize", function () {
           if (chart != null && chart != undefined) {
             chart.resize();
@@ -666,12 +653,11 @@ const createGraphs = () => {
 function updateGraphs() {
   for (let key in graph_configs) {
     const cfg = graph_configs[key];
-    let chart = echarts.init(document.querySelector(key));
     cfg
       .data()
       .then(cfg.format)
       .then((option) => {
-        chart.setOption(option);
+        renderChart(document.querySelector(key), option);
       });
   }
 }

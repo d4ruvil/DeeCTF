@@ -99,6 +99,7 @@ CTFd/tracks/approved.csv
 # DeeCTF secrets and TLS material
 .env
 conf/nginx/certs/
+.deectf-deployed-ref
 
 # Internal setup notes (not published)
 SERVER_SETUP_PROMPT.md

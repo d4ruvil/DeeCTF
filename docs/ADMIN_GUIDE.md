@@ -72,6 +72,132 @@ players' cookies. Serve CTFd on a domain and the challenges on the bare IP, or u
 the challenge hostname in **Instances → Settings → Connection Hostname (for users)**. For the
 two-IP setup, also set **Bind Challenge Ports To**.
 
+### HTTPS without warnings
+
+For a local event, use a local certificate authority (CA) and trust its **public CA
+certificate** on each client. Run this in the live installation, with nginx already running:
+
+```bash
+scripts/trust_cert.sh ctf.lan 192.168.1.20
+```
+
+Replace those arguments with the DNS names and LAN IPs participants will actually use.
+Multiple names, IPv4 addresses and IPv6 addresses are accepted; `localhost`, `127.0.0.1`
+and the server's hostname are always included. DNS names must resolve to this server separately.
+
+The helper uses OpenSSL to create `conf/nginx/certs/deectf-local-ca.key` (mode 600) and
+`deectf-local-ca.crt` once, then reuses that CA. It issues a 397-day server certificate at
+nginx's existing `cert.pem` / `key.pem` paths, backs up the previous pair as `.bak`, runs
+`docker compose exec -T nginx nginx -t`, and reloads nginx. If testing or reloading fails,
+it restores the previous pair. Each successful replacement overwrites the previous `.bak`
+pair. Run the helper again before expiry or when the names/IPs change, supplying all extra
+names you still need. An incomplete CA pair must be restored before retrying; an expired
+CA must be replaced and trusted again on every client.
+
+The script prints commands with the full CA path but never changes system or browser trust
+stores. On another device, first copy **only** `deectf-local-ca.crt` there and adjust the path:
+
+```bash
+# Ubuntu system trust (run on each client)
+sudo cp conf/nginx/certs/deectf-local-ca.crt /usr/local/share/ca-certificates/deectf-local-ca.crt
+sudo update-ca-certificates
+
+# Chrome / Brave / Chromium NSS trust, as the browser's user
+# certutil comes from libnss3-tools: sudo apt install libnss3-tools
+# Only if the NSS database does not exist:
+mkdir -p "$HOME/.pki/nssdb"
+certutil -N --empty-password -d "sql:$HOME/.pki/nssdb"
+certutil -d "sql:$HOME/.pki/nssdb" -A -t C,, -n DeeCTF-local-CA -i conf/nginx/certs/deectf-local-ca.crt
+```
+
+- **Firefox:** Settings → Privacy & Security → Certificates → View Certificates →
+  Authorities → Import; select the CA `.crt` and allow it to identify websites.
+- **Android:** copy the CA `.crt` to the device, then use Settings → Security → Encryption &
+  credentials → Install a certificate → CA certificate (labels vary by device).
+- **iOS:** open the copied CA `.crt`, install its profile under Settings → General →
+  VPN & Device Management, then enable full trust under General → About → Certificate Trust Settings.
+
+Restart the browser and use a hostname/IP listed in the certificate. For the CLI tools,
+set `CTFD_VERIFY=conf/nginx/certs/deectf-local-ca.crt`. Keep the CA private key on the server;
+anyone with that key can issue certificates trusted by these clients. Public deployments
+should use the real-domain certificate procedure above. `scripts/install.sh` keeps its
+existing behavior and preserves existing certificates.
+
+### Deploying updates
+
+`scripts/deploy.sh` copies **committed** changes from a clean Git checkout into an existing
+live installation. Run it from the source checkout. The default source is the helper's
+repository (`/home/ubuntu/DeeCTF-push` here), the live directory is `/home/ubuntu/ctfd`, and
+the target ref is `main`. Build and commit any required generated theme assets before deploying.
+The helper does not build frontend assets or commit code. It refuses staged, unstaged or
+untracked source changes, even when deploying a different ref.
+
+For the first deployment, identify the commit that matches the live code and supply it as
+`--from`. Replace `PREVIOUS_REF` below with that commit or tag; do not guess the baseline:
+
+```bash
+PREVIOUS_REF=previous-live-tag
+scripts/deploy.sh --from "$PREVIOUS_REF" --dry-run
+scripts/deploy.sh --from "$PREVIOUS_REF"
+```
+
+After success, the helper records the target commit in the live `.deectf-deployed-ref`.
+Subsequent deployments read that marker automatically:
+
+```bash
+scripts/deploy.sh --dry-run
+scripts/deploy.sh
+
+# Explicit source, live folder, ref and HTTPS endpoint
+scripts/deploy.sh --source /home/ubuntu/DeeCTF-push --live /home/ubuntu/ctfd \
+  --ref main --url https://127.0.0.1:8443/login --dry-run
+```
+
+`DEECTF_SOURCE`, `DEECTF_LIVE`, `DEECTF_REF` and `DEECTF_LOGIN_URL` provide the same defaults;
+flags override them. Without `--url`, the helper discovers nginx's published HTTPS port
+through Compose. It probes `/login` with certificate verification disabled so existing
+self-signed installations can still deploy; this is a local availability check.
+
+Before writing, it compares every affected live file against the old commit, including
+content and executable mode. An added path that already exists is also a conflict. It lists
+conflicts and stops. Inspect those edits first; `--force` explicitly allows overwriting them.
+Changed symlinks, hard links, submodules and file/directory transitions are refused, even
+with `--force`. Source and live directories must be separate and non-nested.
+
+Each ordinary deployment first saves a code snapshot at
+`~/deectf-code-snapshot-before-deploy-<UTC-date-time>-<pid>.tar.gz`. It excludes `.data`,
+`node_modules`, `.env`, TLS material, the approval CSV, internal setup notes and `.git`.
+This is a **code** snapshot; keep using `scripts/backup.sh` for database/uploads backups.
+The helper never synchronizes `.env`, `.data/`, `conf/nginx/certs/`,
+`CTFd/tracks/approved.csv` or `SERVER_SETUP_PROMPT.md`, even if Git tracks them.
+
+Changes under `CTFd/`, `requirements*`, `Dockerfile` or `docker-compose.yml` trigger an app
+restart. Changes under `conf/nginx/` trigger nginx configuration validation and reload.
+Dockerfile or requirements changes pause **after copying**, with exit status 2, and print a
+manual rebuild command. Complete that rebuild, then resume using the same source/ref/from
+options as the first invocation:
+
+```bash
+(cd /home/ubuntu/ctfd && docker compose up -d --build ctfd)
+scripts/deploy.sh --resume
+# If the original command supplied --from, repeat it on resume:
+# scripts/deploy.sh --from "$PREVIOUS_REF" --resume
+```
+
+`--resume` checks that every affected live path already matches the target commit; it skips
+copying and snapshotting. It is also useful after a failed health check once the underlying
+service issue is fixed. It cannot prove that an image was rebuilt: complete the printed
+command before resuming. Compose service-definition changes may also require the owner to
+run `docker compose up -d` to recreate affected services; a restart alone does not apply new
+container settings.
+
+Finally, the helper clears only the memoized `get_asset_json` cache entry (never sessions),
+waits for HTTPS `/login` to return 200, and runs the live `scripts/check_all.sh`. That check
+includes services, self-checks, logs, free disk space and backup freshness. Only a complete
+pass advances the deployment marker. A failure leaves copied files in place and keeps the
+old marker; the snapshot path is printed for recovery. `--dry-run` prints file and service
+decisions without making snapshots, copying files, calling services or writing the marker.
+
 ### docker-guard
 
 The ctfd container has no Docker socket. It talks to `tcp://docker-guard:2375` (set as

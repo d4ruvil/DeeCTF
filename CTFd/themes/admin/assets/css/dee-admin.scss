@@ -1424,22 +1424,30 @@ $tones: (
   color: var(--dee-muted) !important;
   background-color: var(--dee-surface) !important;
 }
-// Vue supplies inline status colours; preserve the meaning with accessible tints.
-@each $rgb,
-  $token
-    in (
-      "40, 167, 69": success-text,
-      "255, 193, 7": warning-text,
-      "23, 162, 184": accent
-    )
-{
-  #matrix-scoreboard .challenge-cell[style*="#{$rgb}"] {
-    color: var(--dee-#{$token}) !important;
+// Use the same status colours for cells and their legend swatches.
+#scoreboard-matrix {
+  .matrix-solved {
+    --dee-matrix-status: var(--dee-accent);
+  }
+  .matrix-attempted {
+    --dee-matrix-status: var(--dee-warning-text);
+  }
+  .matrix-opened {
+    --dee-matrix-status: var(--dee-muted);
+  }
+  .matrix-solved,
+  .matrix-attempted,
+  .matrix-opened {
+    color: var(--dee-matrix-status) !important;
     background-color: color-mix(
       in srgb,
-      var(--dee-#{$token}) 15%,
+      var(--dee-matrix-status) 18%,
       var(--dee-surface)
     ) !important;
+    &.border {
+      border-color: var(--dee-matrix-status) !important;
+      border-radius: 3px;
+    }
   }
 }
 
@@ -2346,19 +2354,6 @@ li.CodeMirror-hint-active {
 #matrix-scoreboard .challenge-cell {
   font-size: 14px;
   font-weight: 600;
-}
-@each $hex,
-  $token in ("28a745": success-text, "ffc107": warning-text, "17a2b8": accent)
-{
-  #scoreboard-matrix .border[style*="\##{$hex}"] {
-    background-color: color-mix(
-      in srgb,
-      var(--dee-#{$token}) 15%,
-      var(--dee-surface)
-    ) !important;
-    border: 1px solid var(--dee-#{$token}) !important;
-    border-radius: 3px;
-  }
 }
 
 @media (max-width: 1199px) {

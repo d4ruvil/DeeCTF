@@ -120,7 +120,7 @@
 import CTFd from "../../compat/CTFd";
 import { default as helpers } from "../../compat/helpers";
 import dayjs from "dayjs";
-import hljs from "highlight.js";
+import { highlightCode } from "../../highlight";
 export default {
   props: {
     // These props are passed to the api via query string.
@@ -204,9 +204,7 @@ export default {
     this.loadComments();
   },
   updated() {
-    this.$el.querySelectorAll("pre code").forEach((block) => {
-      hljs.highlightBlock(block);
-    });
+    highlightCode(this.$el);
   },
 };
 </script>

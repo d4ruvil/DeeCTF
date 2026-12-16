@@ -73,6 +73,10 @@ scripts/gen_cert.sh <server hostname or IP>
 This writes a self-signed certificate to `conf/nginx/certs/`. For a real domain, put a
 Let's Encrypt certificate at the same paths (`cert.pem`, `key.pem`).
 
+For local HTTPS without browser warnings, use `scripts/trust_cert.sh` and follow the
+[client trust instructions](docs/ADMIN_GUIDE.md#https-without-warnings). To deploy committed
+updates safely, see [`scripts/deploy.sh`](docs/ADMIN_GUIDE.md#deploying-updates).
+
 ### 3. Docker group id for docker-guard
 
 docker-guard runs as an unprivileged user and needs the host's `docker` group to reach the socket.

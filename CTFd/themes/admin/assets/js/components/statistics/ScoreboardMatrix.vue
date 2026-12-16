@@ -8,7 +8,7 @@
     </div>
     <div v-else class="mt-3">
       <div class="accordion" id="matrix-filters-accordion">
-        <div class="card" style="border-bottom: 1px solid rgba(0, 0, 0, 0.125)">
+        <div class="card" style="border-bottom: 1px solid var(--dee-border)">
           <div class="card-header p-0" id="headingFilters">
             <h2 class="mb-0">
               <button
@@ -259,22 +259,22 @@
     <div class="d-flex justify-content-end mb-2">
       <div class="d-flex align-items-center mr-3">
         <div
-          style="width: 15px; height: 15px; background-color: #28a745"
-          class="mr-1 border"
+          style="width: 15px; height: 15px"
+          class="mr-1 border matrix-solved"
         ></div>
         <small>Solved</small>
       </div>
       <div class="d-flex align-items-center mr-3">
         <div
-          style="width: 15px; height: 15px; background-color: #ffc107"
-          class="mr-1 border"
+          style="width: 15px; height: 15px"
+          class="mr-1 border matrix-attempted"
         ></div>
         <small>Attempted</small>
       </div>
       <div class="d-flex align-items-center">
         <div
-          style="width: 15px; height: 15px; background-color: #17a2b8"
-          class="mr-1 border"
+          style="width: 15px; height: 15px"
+          class="mr-1 border matrix-opened"
         ></div>
         <small>Opened</small>
       </div>
@@ -333,7 +333,7 @@
               v-for="challenge in displayChallenges"
               :key="challenge.id"
               class="text-center challenge-cell"
-              :style="getCellStyle(user, challenge)"
+              :class="getCellClass(user, challenge)"
             >
               {{ getCellSymbol(user, challenge) }}
             </td>
@@ -590,20 +590,15 @@ export default {
     deselectAllBrackets() {
       this.selectedBracketIds = [];
     },
-    getCellStyle(user, challenge) {
+    getCellClass(user, challenge) {
       const isSolved = user.solves.includes(challenge.id);
       const isAttempted = user.attempts.includes(challenge.id);
       const isOpened = user.opens.includes(challenge.id);
 
-      if (isSolved) {
-        return { backgroundColor: "#28a745", color: "white" };
-      } else if (isAttempted) {
-        return { backgroundColor: "#ffc107", color: "#212529" };
-      } else if (isOpened) {
-        return { backgroundColor: "#17a2b8", color: "white" };
-      } else {
-        return { backgroundColor: "#f8f9fa", color: "#6c757d" };
-      }
+      if (isSolved) return "matrix-solved";
+      if (isAttempted) return "matrix-attempted";
+      if (isOpened) return "matrix-opened";
+      return "";
     },
     getCellSymbol(user, challenge) {
       const isSolved = user.solves.includes(challenge.id);

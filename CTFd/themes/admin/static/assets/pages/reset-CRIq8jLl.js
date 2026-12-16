@@ -1,1 +1,0 @@
-import{u as r}from"./main-DVRjiYax.js";import{$ as e}from"../bootstrap.bundle-DFjXCXAt.js";function o(t){t.preventDefault(),r({title:"Reset CTF?",body:"Are you sure you want to reset your DeeCTF instance?",success:function(){e("#reset-ctf-form").off("submit").submit()}})}e(()=>{e("#reset-ctf-form").submit(o)});

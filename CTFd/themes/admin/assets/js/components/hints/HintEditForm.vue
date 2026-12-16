@@ -112,7 +112,7 @@
 
 <script>
 import CTFd from "../../compat/CTFd";
-import { bindMarkdownEditor } from "../../styles";
+import { bindMarkdownEditor } from "../../markdown-editor";
 
 export default {
   name: "HintEditForm",

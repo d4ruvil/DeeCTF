@@ -352,6 +352,9 @@
 		{{ Assets.js("assets/js/pages/main.js", theme="admin") }}
 	{% endblock %}
 
+	{% if get_registered_admin_scripts() %}
+		{{ Assets.js("assets/js/compat/vue.js", theme="admin") }}
+	{% endif %}
 	{% block scripts %} {% endblock %}
 
 	{% for script in get_registered_admin_scripts() %}

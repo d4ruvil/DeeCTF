@@ -7,8 +7,8 @@ import CTFd from "../compat/CTFd";
 import { htmlEntities } from "@ctfdio/ctfd-js/utils/html";
 import { ezQuery, ezAlert, ezToast } from "../compat/ezq";
 import { default as helpers } from "../compat/helpers";
-import { bindMarkdownEditors } from "../styles";
-import Vue from "vue";
+import { bindMarkdownEditors } from "../markdown-editor";
+import Vue from "../compat/vue";
 import CommentBox from "../components/comments/CommentBox.vue";
 import FlagList from "../components/flags/FlagList.vue";
 import Requirements from "../components/requirements/Requirements.vue";
@@ -512,6 +512,9 @@ $(() => {
       propsData: { challengeId: window.CHALLENGE_ID },
     }).$mount(vueContainer);
   }
+
+  // Bind the initial form and mounted hint editors before loading plugin scripts.
+  bindMarkdownEditors();
 
   $.get(CTFd.config.urlRoot + "/api/v1/challenges/types", function (response) {
     const data = response.data;

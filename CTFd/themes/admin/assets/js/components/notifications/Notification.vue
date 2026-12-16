@@ -26,7 +26,7 @@
 <script>
 import CTFd from "../../compat/CTFd";
 import dayjs from "dayjs";
-import hljs from "highlight.js";
+import { highlightCode } from "../../highlight";
 export default {
   props: {
     id: Number,
@@ -55,9 +55,7 @@ export default {
     },
   },
   mounted() {
-    this.$el.querySelectorAll("pre code").forEach((block) => {
-      hljs.highlightBlock(block);
-    });
+    highlightCode(this.$el);
   },
 };
 </script>

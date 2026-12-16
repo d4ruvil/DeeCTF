@@ -1,49 +1,83 @@
 {
-  "_CommentBox-!~{00t}~.js": {
-    "file": "assets/CommentBox-CZ8OEr5k.css",
-    "src": "_CommentBox-!~{00t}~.js"
+  "_CommentBox-!~{00A}~.js": {
+    "file": "assets/CommentBox-B7tbYa6E.css",
+    "src": "_CommentBox-!~{00A}~.js"
   },
-  "_CommentBox-BdWs7xm8.js": {
-    "file": "assets/CommentBox-BdWs7xm8.js",
+  "_CommentBox-ko9sn-Wi.js": {
+    "file": "assets/CommentBox-ko9sn-Wi.js",
     "imports": [
-      "assets/js/pages/main.js"
+      "assets/js/pages/main.js",
+      "_vue-GDiiNYQY.js",
+      "__plugin-vue_export-helper-DlAUqK2U.js"
     ],
     "css": [
-      "assets/CommentBox-CZ8OEr5k.css"
+      "assets/CommentBox-B7tbYa6E.css"
     ]
   },
-  "_bootstrap.bundle-DFjXCXAt.js": {
-    "file": "assets/bootstrap.bundle-DFjXCXAt.js"
+  "__plugin-vue_export-helper-DlAUqK2U.js": {
+    "file": "assets/_plugin-vue_export-helper-DlAUqK2U.js"
   },
-  "_echarts-l0sNRNKZ.js": {
-    "file": "assets/echarts-l0sNRNKZ.js"
-  },
-  "_echarts.common-nOvRilHF.js": {
-    "file": "assets/echarts.common-nOvRilHF.js",
+  "_bootstrap.bundle-CmaS5xWB.js": {
+    "file": "assets/bootstrap.bundle-CmaS5xWB.js",
     "imports": [
-      "_bootstrap.bundle-DFjXCXAt.js"
+      "_commonjs-BosuxZz1.js"
     ]
   },
-  "_graphs-Dk4UfzWv.js": {
-    "file": "assets/graphs-Dk4UfzWv.js",
+  "_chart-1VRqRlhy.js": {
+    "file": "assets/chart-1VRqRlhy.js",
     "imports": [
-      "_bootstrap.bundle-DFjXCXAt.js",
-      "_echarts.common-nOvRilHF.js",
+      "_echarts-BE_PL-IW.js",
       "assets/js/pages/main.js"
     ]
   },
-  "_htmlmixed-TtE9l-th.js": {
-    "file": "assets/htmlmixed-TtE9l-th.js",
+  "_codemirror-BNRHYNYu.js": {
+    "file": "assets/codemirror-BNRHYNYu.js",
     "imports": [
-      "_bootstrap.bundle-DFjXCXAt.js"
+      "_commonjs-BosuxZz1.js"
     ]
   },
-  "_tab-B_hS3DVP.js": {
-    "file": "assets/tab-B_hS3DVP.js",
+  "_commonjs-BosuxZz1.js": {
+    "file": "assets/commonjs-BosuxZz1.js"
+  },
+  "_easymde-B0vjRn_m.js": {
+    "file": "assets/easymde-B0vjRn_m.js",
     "imports": [
-      "_bootstrap.bundle-DFjXCXAt.js",
+      "_commonjs-BosuxZz1.js"
+    ]
+  },
+  "_echarts-BE_PL-IW.js": {
+    "file": "assets/echarts-BE_PL-IW.js",
+    "imports": [
+      "_commonjs-BosuxZz1.js"
+    ]
+  },
+  "_graphs-7bSDNueE.js": {
+    "file": "assets/graphs-7bSDNueE.js",
+    "imports": [
+      "_bootstrap.bundle-CmaS5xWB.js",
+      "_chart-1VRqRlhy.js",
       "assets/js/pages/main.js"
     ]
+  },
+  "_media-library-BnREVK1A.js": {
+    "file": "assets/media-library-BnREVK1A.js",
+    "imports": [
+      "_bootstrap.bundle-CmaS5xWB.js",
+      "_vue-GDiiNYQY.js",
+      "assets/js/pages/main.js",
+      "__plugin-vue_export-helper-DlAUqK2U.js"
+    ]
+  },
+  "_tab-DKNbO9v0.js": {
+    "file": "assets/tab-DKNbO9v0.js",
+    "imports": [
+      "_commonjs-BosuxZz1.js",
+      "_bootstrap.bundle-CmaS5xWB.js",
+      "assets/js/pages/main.js"
+    ]
+  },
+  "_vue-GDiiNYQY.js": {
+    "file": "assets/vue-GDiiNYQY.js"
   },
   "assets/css/admin.scss": {
     "file": "assets/admin-css-Byz8fAWo.css",
@@ -61,7 +95,7 @@
     "isEntry": true
   },
   "assets/css/dee-admin.scss": {
-    "file": "assets/dee-admin-css-aAOc6-kM.css",
+    "file": "assets/dee-admin-css-CoTpxkTA.css",
     "src": "assets/css/dee-admin.scss",
     "isEntry": true
   },
@@ -75,12 +109,21 @@
     "src": "assets/css/main.scss",
     "isEntry": true
   },
+  "assets/js/compat/vue.js": {
+    "file": "assets/plugin-vue-a5V1bE_u.js",
+    "src": "assets/js/compat/vue.js",
+    "isEntry": true,
+    "imports": [
+      "_vue-GDiiNYQY.js"
+    ]
+  },
   "assets/js/dee-shell.js": {
-    "file": "assets/dee-shell-BkmcTN8H.js",
+    "file": "assets/dee-shell-CuAcsbul.js",
     "src": "assets/js/dee-shell.js",
     "isEntry": true,
     "imports": [
-      "_bootstrap.bundle-DFjXCXAt.js"
+      "_bootstrap.bundle-CmaS5xWB.js",
+      "_commonjs-BosuxZz1.js"
     ]
   },
   "assets/js/dee-tour.js": {
@@ -88,172 +131,237 @@
     "src": "assets/js/dee-tour.js",
     "isEntry": true
   },
+  "assets/js/markdown-editor.js": {
+    "file": "assets/markdown-editor-DLWNUSFz.js",
+    "src": "assets/js/markdown-editor.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_bootstrap.bundle-CmaS5xWB.js",
+      "_easymde-B0vjRn_m.js",
+      "_media-library-BnREVK1A.js",
+      "assets/js/pages/main.js",
+      "_commonjs-BosuxZz1.js",
+      "_vue-GDiiNYQY.js",
+      "__plugin-vue_export-helper-DlAUqK2U.js"
+    ]
+  },
   "assets/js/pages/audience.js": {
-    "file": "assets/pages/audience-CfIwYjV8.js",
+    "file": "assets/pages/audience-DKRA1CiW.js",
     "src": "assets/js/pages/audience.js",
     "isEntry": true,
     "imports": [
       "assets/js/pages/main.js",
-      "_bootstrap.bundle-DFjXCXAt.js"
+      "_bootstrap.bundle-CmaS5xWB.js",
+      "_commonjs-BosuxZz1.js"
     ]
   },
   "assets/js/pages/challenge.js": {
-    "file": "assets/pages/challenge-B3yXzjOt.js",
+    "file": "assets/pages/challenge-BGH7LukM.js",
     "src": "assets/js/pages/challenge.js",
     "isEntry": true,
     "imports": [
       "assets/js/pages/main.js",
-      "_bootstrap.bundle-DFjXCXAt.js",
-      "_tab-B_hS3DVP.js",
-      "_CommentBox-BdWs7xm8.js"
+      "_bootstrap.bundle-CmaS5xWB.js",
+      "_tab-DKNbO9v0.js",
+      "assets/js/markdown-editor.js",
+      "assets/js/compat/vue.js",
+      "_CommentBox-ko9sn-Wi.js",
+      "_vue-GDiiNYQY.js",
+      "__plugin-vue_export-helper-DlAUqK2U.js",
+      "_commonjs-BosuxZz1.js",
+      "_easymde-B0vjRn_m.js",
+      "_media-library-BnREVK1A.js"
     ],
     "css": [
       "assets/challenge-Drt7zm1v.css"
     ]
   },
   "assets/js/pages/challenges.js": {
-    "file": "assets/pages/challenges-D0iuNeLy.js",
+    "file": "assets/pages/challenges-BiTJ-uaD.js",
     "src": "assets/js/pages/challenges.js",
     "isEntry": true,
     "imports": [
       "assets/js/pages/main.js",
-      "_bootstrap.bundle-DFjXCXAt.js"
+      "_bootstrap.bundle-CmaS5xWB.js",
+      "_commonjs-BosuxZz1.js"
     ]
   },
   "assets/js/pages/configs.js": {
-    "file": "assets/pages/configs-DDac-FBD.js",
+    "file": "assets/pages/configs-BdA6lj0h.js",
     "src": "assets/js/pages/configs.js",
     "isEntry": true,
     "imports": [
       "assets/js/pages/main.js",
-      "_tab-B_hS3DVP.js",
-      "_bootstrap.bundle-DFjXCXAt.js",
-      "_htmlmixed-TtE9l-th.js"
+      "_tab-DKNbO9v0.js",
+      "_commonjs-BosuxZz1.js",
+      "_bootstrap.bundle-CmaS5xWB.js",
+      "_codemirror-BNRHYNYu.js",
+      "_vue-GDiiNYQY.js",
+      "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "assets/js/pages/editor.js": {
-    "file": "assets/pages/editor-BDmTzy7V.js",
+    "file": "assets/pages/editor-CaC6P48-.js",
     "src": "assets/js/pages/editor.js",
     "isEntry": true,
     "imports": [
       "assets/js/pages/main.js",
-      "_bootstrap.bundle-DFjXCXAt.js",
-      "_htmlmixed-TtE9l-th.js",
-      "_CommentBox-BdWs7xm8.js"
+      "_media-library-BnREVK1A.js",
+      "_bootstrap.bundle-CmaS5xWB.js",
+      "_codemirror-BNRHYNYu.js",
+      "_vue-GDiiNYQY.js",
+      "_CommentBox-ko9sn-Wi.js",
+      "_commonjs-BosuxZz1.js",
+      "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "assets/js/pages/main.js": {
-    "file": "assets/pages/main-DVRjiYax.js",
+    "file": "assets/pages/main-CfRiPO2c.js",
     "src": "assets/js/pages/main.js",
     "isEntry": true,
     "imports": [
-      "_bootstrap.bundle-DFjXCXAt.js"
+      "_bootstrap.bundle-CmaS5xWB.js",
+      "_commonjs-BosuxZz1.js"
+    ],
+    "dynamicImports": [
+      "node_modules/highlight.js/es/index.js",
+      "assets/js/markdown-editor.js"
     ]
   },
   "assets/js/pages/module.js": {
-    "file": "assets/pages/module-C7YEbJmu.js",
+    "file": "assets/pages/module-D5ijxmuv.js",
     "src": "assets/js/pages/module.js",
     "isEntry": true,
     "imports": [
       "assets/js/pages/main.js",
-      "_bootstrap.bundle-DFjXCXAt.js"
+      "_bootstrap.bundle-CmaS5xWB.js",
+      "_commonjs-BosuxZz1.js"
     ]
   },
   "assets/js/pages/notifications.js": {
-    "file": "assets/pages/notifications-CdgJIQCt.js",
+    "file": "assets/pages/notifications-vAXVk5hk.js",
     "src": "assets/js/pages/notifications.js",
     "isEntry": true,
     "imports": [
       "assets/js/pages/main.js",
-      "_bootstrap.bundle-DFjXCXAt.js"
+      "_bootstrap.bundle-CmaS5xWB.js",
+      "_vue-GDiiNYQY.js",
+      "__plugin-vue_export-helper-DlAUqK2U.js",
+      "_commonjs-BosuxZz1.js"
     ]
   },
   "assets/js/pages/pages.js": {
-    "file": "assets/pages/pages-M3uSnRxE.js",
+    "file": "assets/pages/pages-DV4URVr2.js",
     "src": "assets/js/pages/pages.js",
     "isEntry": true,
     "imports": [
       "assets/js/pages/main.js",
-      "_bootstrap.bundle-DFjXCXAt.js"
+      "_bootstrap.bundle-CmaS5xWB.js",
+      "_commonjs-BosuxZz1.js"
     ]
   },
   "assets/js/pages/reset.js": {
-    "file": "assets/pages/reset-CRIq8jLl.js",
+    "file": "assets/pages/reset-BRNN5qW7.js",
     "src": "assets/js/pages/reset.js",
     "isEntry": true,
     "imports": [
       "assets/js/pages/main.js",
-      "_bootstrap.bundle-DFjXCXAt.js"
+      "_bootstrap.bundle-CmaS5xWB.js",
+      "_commonjs-BosuxZz1.js"
     ]
   },
   "assets/js/pages/scoreboard.js": {
-    "file": "assets/pages/scoreboard-CDiI9J6n.js",
+    "file": "assets/pages/scoreboard-BtXRy-az.js",
     "src": "assets/js/pages/scoreboard.js",
     "isEntry": true,
     "imports": [
       "assets/js/pages/main.js",
-      "_bootstrap.bundle-DFjXCXAt.js"
+      "_bootstrap.bundle-CmaS5xWB.js",
+      "_commonjs-BosuxZz1.js"
     ]
   },
   "assets/js/pages/statistics.js": {
-    "file": "assets/pages/statistics-BefEqBrz.js",
+    "file": "assets/pages/statistics-B9a9mMfl.js",
     "src": "assets/js/pages/statistics.js",
     "isEntry": true,
     "imports": [
       "assets/js/pages/main.js",
-      "_bootstrap.bundle-DFjXCXAt.js",
-      "_echarts.common-nOvRilHF.js"
+      "_bootstrap.bundle-CmaS5xWB.js",
+      "_echarts-BE_PL-IW.js",
+      "_chart-1VRqRlhy.js",
+      "_vue-GDiiNYQY.js",
+      "__plugin-vue_export-helper-DlAUqK2U.js",
+      "_commonjs-BosuxZz1.js"
     ]
   },
   "assets/js/pages/submissions.js": {
-    "file": "assets/pages/submissions-C-go84SZ.js",
+    "file": "assets/pages/submissions-CJcWONeg.js",
     "src": "assets/js/pages/submissions.js",
     "isEntry": true,
     "imports": [
       "assets/js/pages/main.js",
-      "_bootstrap.bundle-DFjXCXAt.js"
+      "_bootstrap.bundle-CmaS5xWB.js",
+      "_commonjs-BosuxZz1.js"
     ]
   },
   "assets/js/pages/team.js": {
-    "file": "assets/pages/team-B9o8iVzU.js",
+    "file": "assets/pages/team-9dpNb8kV.js",
     "src": "assets/js/pages/team.js",
     "isEntry": true,
     "imports": [
       "assets/js/pages/main.js",
-      "_bootstrap.bundle-DFjXCXAt.js",
-      "_graphs-Dk4UfzWv.js",
-      "_CommentBox-BdWs7xm8.js",
-      "_echarts.common-nOvRilHF.js"
+      "_bootstrap.bundle-CmaS5xWB.js",
+      "_graphs-7bSDNueE.js",
+      "_vue-GDiiNYQY.js",
+      "_CommentBox-ko9sn-Wi.js",
+      "__plugin-vue_export-helper-DlAUqK2U.js",
+      "_commonjs-BosuxZz1.js",
+      "_chart-1VRqRlhy.js",
+      "_echarts-BE_PL-IW.js"
     ]
   },
   "assets/js/pages/teams.js": {
-    "file": "assets/pages/teams-B-cpzeAv.js",
+    "file": "assets/pages/teams-dR9veVYf.js",
     "src": "assets/js/pages/teams.js",
     "isEntry": true,
     "imports": [
       "assets/js/pages/main.js",
-      "_bootstrap.bundle-DFjXCXAt.js"
+      "_bootstrap.bundle-CmaS5xWB.js",
+      "_commonjs-BosuxZz1.js"
     ]
   },
   "assets/js/pages/user.js": {
-    "file": "assets/pages/user-9LK_Row-.js",
+    "file": "assets/pages/user-CHmO_yZx.js",
     "src": "assets/js/pages/user.js",
     "isEntry": true,
     "imports": [
       "assets/js/pages/main.js",
-      "_bootstrap.bundle-DFjXCXAt.js",
-      "_graphs-Dk4UfzWv.js",
-      "_CommentBox-BdWs7xm8.js",
-      "_echarts.common-nOvRilHF.js"
+      "_bootstrap.bundle-CmaS5xWB.js",
+      "_graphs-7bSDNueE.js",
+      "_vue-GDiiNYQY.js",
+      "_CommentBox-ko9sn-Wi.js",
+      "_commonjs-BosuxZz1.js",
+      "_chart-1VRqRlhy.js",
+      "_echarts-BE_PL-IW.js",
+      "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "assets/js/pages/users.js": {
-    "file": "assets/pages/users-_5GHdx8F.js",
+    "file": "assets/pages/users-Cs5ehU7y.js",
     "src": "assets/js/pages/users.js",
     "isEntry": true,
     "imports": [
       "assets/js/pages/main.js",
-      "_bootstrap.bundle-DFjXCXAt.js"
+      "_bootstrap.bundle-CmaS5xWB.js",
+      "_commonjs-BosuxZz1.js"
+    ]
+  },
+  "node_modules/highlight.js/es/index.js": {
+    "file": "assets/highlight-XN2zefmw.js",
+    "src": "node_modules/highlight.js/es/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_commonjs-BosuxZz1.js"
     ]
   }
 }

@@ -5,6 +5,8 @@ import copy from "rollup-plugin-copy";
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  // Lazy chunks live beside the entry assets, including under a script root.
+  base: "./",
   plugins: [vue()],
   resolve: {
     alias: {
@@ -50,11 +52,19 @@ export default defineConfig({
         }),
       ],
       output: {
-        manualChunks: {
-          echarts: ["echarts", "zrender"],
+        manualChunks(id) {
+          // Keep Rollup's shared interop helpers out of page-specific chunks.
+          if (id.includes("commonjsHelpers.js")) return "commonjs";
+          if (id.includes("/node_modules/@vue/")) return "vue";
+          if (id.includes("/node_modules/echarts/")) return "echarts";
+          if (id.includes("/node_modules/highlight.js/")) return "highlight";
+          // EasyMDE ships its own version of CodeMirror.
+          if (id.includes("/node_modules/easymde/")) return "easymde";
+          if (id.includes("/node_modules/codemirror/")) return "codemirror";
         },
       },
       input: {
+        "plugin-vue": resolve(__dirname, "assets/js/compat/vue.js"),
         "pages/main": resolve(__dirname, "assets/js/pages/main.js"),
         "pages/challenge": resolve(__dirname, "assets/js/pages/challenge.js"),
         "pages/challenges": resolve(__dirname, "assets/js/pages/challenges.js"),

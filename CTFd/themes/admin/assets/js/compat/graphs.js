@@ -1,7 +1,6 @@
 import $ from "jquery";
-import echarts from "echarts/dist/echarts.common";
+import { renderChart, disposeChart } from "./chart";
 import dayjs from "dayjs";
-import { colorHash } from "./styles";
 import { cumulativeSum } from "./math";
 
 const graph_configs = {
@@ -53,7 +52,6 @@ const graph_configs = {
             filterMode: "filter",
             height: 20,
             top: 35,
-            fillerColor: "rgba(233, 236, 241, 0.4)",
           },
         ],
         series: [],
@@ -92,16 +90,7 @@ const graph_configs = {
             position: "top",
           },
         },
-        areaStyle: {
-          normal: {
-            color: colorHash(name + id),
-          },
-        },
-        itemStyle: {
-          normal: {
-            color: colorHash(name + id),
-          },
-        },
+        areaStyle: {},
         data: cumulativeSum(scores),
       });
       return option;
@@ -205,7 +194,6 @@ const graph_configs = {
         option.series[0].data.push({
           value: counts[index],
           name: category,
-          itemStyle: { color: colorHash(category) },
         });
       });
 
@@ -239,6 +227,7 @@ const graph_configs = {
         },
         series: [
           {
+            id: "submissions",
             name: "Solve Percentages",
             type: "pie",
             radius: ["30%", "50%"],
@@ -284,12 +273,10 @@ const graph_configs = {
               {
                 value: fails_count,
                 name: "Fails",
-                itemStyle: { color: "rgb(207, 38, 0)" },
               },
               {
                 value: solves_count,
                 name: "Solves",
-                itemStyle: { color: "rgb(0, 209, 64)" },
               },
             ],
           },
@@ -311,8 +298,10 @@ export function createGraph(
   account_id,
 ) {
   const cfg = graph_configs[graph_type];
-  let chart = echarts.init(document.querySelector(target));
-  chart.setOption(cfg.format(type, id, name, account_id, data));
+  const chart = renderChart(
+    document.querySelector(target),
+    cfg.format(type, id, name, account_id, data),
+  );
   $(window).on("resize", function () {
     if (chart != null && chart != undefined) {
       chart.resize();
@@ -330,10 +319,12 @@ export function updateGraph(
   account_id,
 ) {
   const cfg = graph_configs[graph_type];
-  let chart = echarts.init(document.querySelector(target));
-  chart.setOption(cfg.format(type, id, name, account_id, data));
+  renderChart(
+    document.querySelector(target),
+    cfg.format(type, id, name, account_id, data),
+  );
 }
 
 export function disposeGraph(target) {
-  echarts.dispose(document.querySelector(target));
+  disposeChart(document.querySelector(target));
 }

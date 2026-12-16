@@ -1,0 +1,1 @@
+import{e as r}from"./main-CfRiPO2c.js";import{$ as e}from"../bootstrap.bundle-CmaS5xWB.js";import"../commonjs-BosuxZz1.js";function o(t){t.preventDefault(),r({title:"Reset CTF?",body:"Are you sure you want to reset your DeeCTF instance?",success:function(){e("#reset-ctf-form").off("submit").submit()}})}e(()=>{e("#reset-ctf-form").submit(o)});

@@ -1,5 +1,5 @@
 import "./main";
-import { showMediaLibrary } from "../styles";
+import { showMediaLibrary } from "../media-library";
 import $ from "jquery";
 import CTFd from "../compat/CTFd";
 import "../compat/json";
