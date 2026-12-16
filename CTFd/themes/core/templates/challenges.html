@@ -28,7 +28,8 @@
 
       <div x-show="loaded" x-cloak
            x-data="{ show: (() => { try { return localStorage.getItem('dee-challenge-filter') || 'all' } catch (e) { return 'all' } })(),
-                     visible(c) { return this.show === 'all' || (this.show === 'solved') === !!c.solved_by_me },
+                     cat: null,
+                     visible(c) { return (this.cat === null || c.category === this.cat) && (this.show === 'all' || (this.show === 'solved') === !!c.solved_by_me) },
                      setShow(v) { this.show = v; try { localStorage.setItem('dee-challenge-filter', v) } catch (e) {} } }">
         <div class="dee-page-header dee-board-heading">
           <div>
@@ -49,8 +50,12 @@
         <div class="dee-board-layout">
           <aside class="dee-category-nav" aria-label="Challenge categories">
             <h2 class="dee-eyebrow">Categories</h2>
+            <button type="button" class="dee-category-link" :class="cat === null && 'active'" :aria-pressed="cat === null" @click="cat = null">
+              <span class="dee-category-label"><span>All categories</span></span>
+              <small><span x-text="challenges.filter(c => c.solved_by_me).length"></span> / <span x-text="challenges.length"></span> <span class="visually-hidden">solved</span></small>
+            </button>
             <template x-for="(category, idx) in getCategories()" :key="category">
-              <button type="button" class="dee-category-link" @click="document.getElementById('dee-category-' + idx).scrollIntoView({block: 'start'})">
+              <button type="button" class="dee-category-link" :class="cat === category && 'active'" :aria-pressed="cat === category" @click="cat = (cat === category ? null : category)">
                 <span class="dee-category-label">
                   <span x-text="category"></span>
                   <span class="visually-hidden" aria-hidden="true" x-text="getChallenges(category).length"></span>
@@ -61,7 +66,7 @@
             </template>
           </aside>
           <div class="dee-board-sections">
-            <p class="dee-empty" x-show="!challenges.some(c => visible(c))" x-text="show === 'solved' ? 'No solved challenges yet.' : 'Everything is solved. Nice work.'"></p>
+            <p class="dee-empty" x-show="!challenges.some(c => visible(c))" x-text="show === 'solved' ? 'No solved challenges here yet.' : (show === 'unsolved' ? 'Everything here is solved. Nice work.' : 'No challenges here.')"></p>
             <template x-for="(category, idx) in getCategories()" :key="idx">
               <section class="dee-category-section" :id="'dee-category-' + idx" x-show="getChallenges(category).some(c => visible(c))">
                 <div class="category-header">
