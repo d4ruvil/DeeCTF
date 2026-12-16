@@ -4,7 +4,7 @@
 ctfd talks HTTP to this service; only this service mounts /var/run/docker.sock.
 Allowed requests are relayed byte-for-byte (bodies and streamed responses are never
 buffered, except the small JSON bodies the policy has to read). Everything else gets
-403 + a JSON message, and is logged.
+403 + a JSON message, and is logged. Requests over a resource cap get 429.
 
 Docker decodes JSON keys case-insensitively (last one wins), so every JSON body the
 policy reads is checked against exact-key allowlists: any other key must be null.
@@ -17,6 +17,8 @@ import os
 import re
 import socket
 import sys
+import threading
+from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
@@ -24,6 +26,14 @@ SOCK = os.environ.get("DOCKER_SOCK", "/var/run/docker.sock")
 TOKEN = os.environ.get("DOCKER_GUARD_TOKEN", "")
 TOKEN_HEADER = "X-Docker-Guard-Token"
 MAX_JSON = 1024 * 1024
+MAX_CONTAINERS = int(os.environ.get("GUARD_MAX_CONTAINERS", "200"))
+MAX_BUILDS = int(os.environ.get("GUARD_MAX_BUILDS", "2"))
+MAX_PULLS = int(os.environ.get("GUARD_MAX_PULLS", "2"))
+if MAX_CONTAINERS < 0:
+    raise ValueError("GUARD_MAX_CONTAINERS must be non-negative")
+CONTAINER_LOCK = threading.Lock()
+BUILD_SLOTS = threading.BoundedSemaphore(MAX_BUILDS)
+PULL_SLOTS = threading.BoundedSemaphore(MAX_PULLS)
 HOP = {
     "connection",
     "keep-alive",
@@ -107,6 +117,10 @@ class Deny(Exception):
     pass
 
 
+class AtCapacity(Exception):
+    pass
+
+
 class UnixConn(http.client.HTTPConnection):
     def __init__(self):
         super().__init__("docker", timeout=30)
@@ -134,6 +148,38 @@ def deectf(labels):
     return (
         labels.get("ctfd.managed") == "true" or labels.get("deectf.solvecheck") == "1"
     )
+
+
+@contextmanager
+def capacity(method, path):
+    """Hold admission through the daemon response, including streamed builds/pulls."""
+    if method == "POST" and (
+        path == "/containers/create"
+        or re.fullmatch("/containers/" + NAME + "/(start|restart)", path)
+    ):
+        # Docker lists only running containers by default. Serialize the check
+        # and start so the next request sees the previous start in Docker.
+        with CONTAINER_LOCK:
+            running = inspect("/containers/json")
+            if not isinstance(running, list):
+                raise RuntimeError("cannot list running containers")
+            count = sum(deectf(c["Labels"]) for c in running)
+            if count >= MAX_CONTAINERS:
+                raise AtCapacity(f"running container limit reached ({MAX_CONTAINERS})")
+            yield
+    elif method == "POST" and path in ("/build", "/images/create"):
+        if path == "/build":
+            slots, limit, operation = BUILD_SLOTS, MAX_BUILDS, "build"
+        else:
+            slots, limit, operation = PULL_SLOTS, MAX_PULLS, "pull"
+        if not slots.acquire(blocking=False):
+            raise AtCapacity(f"concurrent {operation} limit reached ({limit})")
+        try:
+            yield
+        finally:
+            slots.release()
+    else:
+        yield
 
 
 def container_ok(cid):
@@ -379,11 +425,14 @@ class Handler(BaseHTTPRequestHandler):
                 except ValueError:
                     raise Deny("body is not valid JSON")
             policy(self.command, path, q, body)
+            with capacity(self.command, path):
+                self.forward(te, cl, raw if body is not None else None)
+        except AtCapacity as e:
+            return self.deny(429, str(e))
         except Deny as e:
             return self.deny(403, str(e))
         except Exception as e:  # noqa: BLE001  daemon unreachable during an inspect, ...
             return self.deny(502, f"policy check failed: {e}")
-        self.forward(te, cl, raw if body is not None else None)
 
     def read_all(self, te, cl):
         if te:

@@ -217,9 +217,20 @@ When docker-guard refuses a request, it logs it as `DENY ...`. See them with
 `docker compose logs docker-guard`. In compose, keep the Docker connection at Local
 (`tcp://docker-guard:2375`).
 
-Residual risk: someone who takes over the web app can still start unprivileged labelled containers
-and pull or build images (resource abuse). There is no global cap on containers yet. Use a strong
-admin password and keep 2FA on for admins.
+The guard shares these limits across all web workers and teams. Set overrides in `.env` and
+run `docker compose up -d --build docker-guard` to apply them.
+
+| Variable | Default | What counts |
+| --- | ---: | --- |
+| `GUARD_MAX_CONTAINERS` | 200 | Running containers with either DeeCTF label, including solve checks |
+| `GUARD_MAX_BUILDS` | 2 | Concurrent image builds |
+| `GUARD_MAX_PULLS` | 2 | Concurrent image pulls |
+
+Use non-negative integers. Zero blocks that operation. At the container limit, the guard
+refuses create, start and restart requests. You can still stop and remove instances.
+Each build or pull holds a slot until its response stream ends. When a limit is reached, the
+guard returns HTTP 429 with a JSON message and logs the reason. Check the logs before raising a limit.
+These limits leave disk usage and the total number of images uncapped. Keep 2FA on for admins.
 
 **Docker group id.** Set `DOCKER_GID` in `.env` to the number printed by `getent group docker`
 (`scripts/install.sh` does this; without it the compose file uses `128`). If it is wrong, every Docker call fails with
@@ -727,6 +738,23 @@ Instance flag reuse also appears in **Instances → Cheat Logs**. The command-li
 6. **Library**: **Admin → DeeCTF → Library** → **Save selected** / **Save all**, then
    **Download whole library (.zip)**. Library zips **contain the flags**: keep them private.
 7. Stop leftover instances (**Emergency stop**) and take a final backup.
+
+### Clean up old challenge images
+
+Run `scripts/prune_images.sh` on the Docker host to preview cleanup. The default is
+`--dry-run --keep 1`. For example, to keep the newest two tags per repository and remove
+only images older than 30 days, review the first command's output before running the second.
+
+```sh
+scripts/prune_images.sh --keep 2 --older-than 30
+scripts/prune_images.sh --keep 2 --older-than 30 --yes
+```
+
+The script ranks tags in each `deectf-*` repository by image creation time. It skips images
+used by running or stopped containers, even through another tag. Check the preview for tags
+you still need for future challenges and avoid rebuilding or retagging during cleanup.
+Only `--yes` removes tags and finishes with a dangling-image prune scoped to the
+`deectf.build=1` label from Bulk Upload. The optional age cutoff applies to both steps.
 
 ---
 

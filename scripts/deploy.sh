@@ -74,7 +74,7 @@ protected() {
     esac
 }
 declare -a PATHS=() ACTIONS=() MODES=() CONFLICTS=()
-RESTART=0 RELOAD=0 REBUILD=0
+RESTART=0 RELOAD=0 REBUILD=0 GUARD=0
 add_path() {
     local action=$1 path=$2
     if protected "$path"; then printf 'SKIP protected: %q\n' "$path"; return; fi
@@ -82,6 +82,7 @@ add_path() {
     PATHS+=("$path"); ACTIONS+=("$action")
     case "$path" in CTFd/*|requirements*|Dockerfile|docker-compose.yml) RESTART=1 ;; esac
     case "$path" in Dockerfile|requirements*) REBUILD=1 ;; esac
+    case "$path" in guard/*|docker-compose.yml) GUARD=1 ;; esac
     case "$path" in conf/nginx/*) RELOAD=1 ;; esac
 }
 say "Planning $OLD -> $TARGET"
@@ -196,6 +197,7 @@ if (( ! RESUME )); then
         exit 2
     fi
 fi
+if (( GUARD )); then say "Rebuilding docker-guard"; docker compose up -d --build docker-guard; fi
 if (( RESTART )); then say 'Restarting ctfd'; docker compose restart ctfd; fi
 if (( RELOAD )); then
     say 'Testing and reloading nginx'

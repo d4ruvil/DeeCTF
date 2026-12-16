@@ -4,6 +4,7 @@ import sys
 import time
 import types
 import weakref
+from contextlib import ExitStack
 from distutils.version import StrictVersion
 
 import jinja2
@@ -30,6 +31,7 @@ from CTFd.utils.initialization import (
     init_template_globals,
 )
 from CTFd.utils.migrations import create_database, migrations, stamp_latest_revision
+from CTFd.utils.migrations.setup import database_setup_lock, retry_schema_setup
 from CTFd.utils.sessions import CachingSessionInterface
 from CTFd.utils.updates import update_check
 from CTFd.utils.user import get_locale
@@ -188,7 +190,9 @@ def confirm_upgrade():
 
 
 def run_upgrade():
-    upgrade()
+    from CTFd.models import db
+
+    retry_schema_setup(db, upgrade)
     utils.set_config("ctf_version", __version__)
 
 
@@ -208,7 +212,7 @@ DEECTF_FEATURES = (
 
 def create_app(config="CTFd.config.Config"):
     app = CTFdFlask(__name__)
-    with app.app_context():
+    with app.app_context(), ExitStack() as startup:
         app.config.from_object(config)
 
         from CTFd.cache import cache
@@ -281,6 +285,10 @@ def create_app(config="CTFd.config.Config"):
         # Register database
         db.init_app(app)
 
+        # All workers use the same lock for both Alembic and feature DDL.
+        # Keep it until feature/plugin loading finishes, including on failure.
+        startup.enter_context(database_setup_lock(db.engine))
+
         # Register Flask-Migrate
         migrations.init_app(app, db)
 
@@ -303,12 +311,12 @@ def create_app(config="CTFd.config.Config"):
                 cursor.execute("PRAGMA foreign_keys=ON")
                 cursor.close()
 
-            db.create_all()
+            retry_schema_setup(db, db.create_all)
             stamp_latest_revision()
         else:
             # This creates tables instead of db.create_all()
             # Allows migrations to happen properly
-            upgrade()
+            retry_schema_setup(db, upgrade)
 
         from CTFd.models import ma
 
