@@ -10,6 +10,45 @@
         </div>
     </div>
     <div class="container-fluid">
+        {% if owner %}
+        {% set settings = Configs.theme_settings %}
+        {% set auto_tour = not (settings is mapping and 'error' not in settings and settings.get('tour') is sameas false) %}
+        {% set details = (get_config('ctf_name', '') or '')|trim and (get_config('ctf_description') or '')|trim %}
+        {% set schedule = get_config('start') and get_config('end') %}
+        <section class="dee-card mb-4 dee-getting-started" aria-labelledby="dee-start-title" data-tour-auto="{{ auto_tour|tojson }}">
+            <div class="dee-card-header">
+                <h2 id="dee-start-title">Getting started</h2>
+                <button class="btn btn-sm btn-link" type="button" data-dismiss-started aria-label="Dismiss getting started" hidden>Dismiss</button>
+            </div>
+            <div class="dee-card-body">
+                <ul>
+                    {% for done, label, href in [
+                        (details, 'Set the event name and description', url_for('admin.config', _anchor='general')),
+                        (schedule, 'Set start and end times', url_for('admin.config', _anchor='ctftime')),
+                        (challenge_count > 0, 'Add a challenge', url_for('admin.challenges_listing'))
+                    ] %}
+                    <li>
+                        {% if done %}
+                        <i class="fas fa-check" aria-hidden="true"></i>
+                        <span class="sr-only">Complete</span>
+                        {% endif %}
+                        <a href="{{ href }}">{{ label }}</a>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% set reviews = {'registration.admin': 'Review registration settings', 'roles.page': 'Assign staff roles', 'certificates.admin': 'Set up certificates'} %}
+                {% set available = reviews|select('in', dict(deectf_links))|list %}
+                {% if available %}
+                <ul>
+                    {% for endpoint in available %}
+                    <li><a href="{{ url_for(endpoint) }}">{{ reviews[endpoint] }}</a></li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+        </section>
+        {% endif %}
+
         <div class="dee-stats mb-4">
             <div class="dee-stat">
                 <div class="dee-stat-label">Users</div>

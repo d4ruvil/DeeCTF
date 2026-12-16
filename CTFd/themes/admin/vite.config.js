@@ -83,6 +83,7 @@ export default defineConfig({
         "admin-css": resolve(__dirname, "assets/css/admin.scss"),
         "dee-admin-css": resolve(__dirname, "assets/css/dee-admin.scss"),
         "dee-shell": resolve(__dirname, "assets/js/dee-shell.js"),
+        "dee-tour": resolve(__dirname, "assets/js/dee-tour.js"),
         "codemirror-css": resolve(__dirname, "assets/css/codemirror.scss"),
         "challenge-board-css": resolve(
           __dirname,

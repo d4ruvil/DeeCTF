@@ -9,7 +9,7 @@
     </div>
 
     <div 
-      x-data="ChallengeBoard" 
+      x-data="ChallengeBoard" data-tour="board"
       @load-challenges.window="loadChallenges()" 
       @load-challenge.window="loadChallenge($event.detail)"
     >
@@ -52,13 +52,13 @@
           <aside class="dee-board-toolbar" aria-label="Filter challenges">
             <div class="dee-toolbar-status">
               <h2 class="dee-eyebrow dee-filter-label">Status</h2>
-              <div class="dee-filter" role="group" aria-label="Show challenges">
+              <div class="dee-filter" role="group" aria-label="Show challenges" data-tour="status">
                 <template x-for="opt in [['all', 'All'], ['unsolved', 'Unsolved'], ['solved', 'Solved']]" :key="opt[0]">
                   <button type="button" class="dee-filter-btn" :class="show === opt[0] && 'active'" :aria-pressed="show === opt[0]" @click="setShow(opt[0])" x-text="opt[1]"></button>
                 </template>
               </div>
             </div>
-            <div class="dee-category-nav" role="group" aria-label="Challenge categories">
+            <div class="dee-category-nav" role="group" aria-label="Challenge categories" data-tour="categories">
               <h2 class="dee-eyebrow dee-filter-label">Category</h2>
               <button type="button" class="dee-category-link" :class="cat === null && 'active'" :aria-pressed="cat === null" @click="cat = null">
                 <span class="dee-category-label"><span>All categories</span></span>
@@ -91,6 +91,7 @@
                       <div class="dee-tile-wrap" x-show="visible(c)">
                         <button
                             class="challenge-button btn w-100 h-100"
+                            data-tour="tile" :data-tour-instance="c.type === 'container' ? 'true' : null"
                             :class="[
                           c.solved_by_me ? 'challenge-solved' : '',
                           ...c.tags.map((tag) => `tag-${tag.value.replace(/ /g, '-')}`),

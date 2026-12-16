@@ -29,7 +29,7 @@
     </button>
 
     <div class="collapse navbar-collapse" id="base-navbars">
-      <ul class="navbar-nav me-auto dee-nav-primary">
+      <ul class="navbar-nav me-auto dee-nav-primary" data-tour="navigation">
         <li class="nav-item">
           <a class="nav-link" href="{{ url_for('challenges.listing') }}">
             <svg class="dee-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 21V3h11l4 5-4 5H5"/></svg>
@@ -38,7 +38,7 @@
         </li>
         {% if Configs.account_visibility != 'admins' and Configs.score_visibility != 'admins' %}
           <li class="nav-item">
-            <a class="nav-link" href="{{ url_for('scoreboard.listing') }}">
+            <a class="nav-link" href="{{ url_for('scoreboard.listing') }}" data-tour="scoreboard">
             <svg class="dee-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 20h18M5 16v-5m7 5V4m7 12V8"/></svg>
               <span class="dee-nav-label">{% trans %}Scoreboard{% endtrans %}</span>
             </a>
@@ -83,7 +83,7 @@
 
       <ul class="navbar-nav ms-md-auto d-block d-sm-flex d-md-flex dee-nav-utility">
         <li class="nav-item dee-auth-control">
-          <button class="nav-link theme-switch" type="button" aria-label="Toggle theme">
+          <button class="nav-link theme-switch" type="button" aria-label="Toggle theme" data-tour="appearance">
             <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans %}Toggle theme{% endtrans %}">
               <i class="fas fa-sun" aria-hidden="true"></i>
             </span>
@@ -93,7 +93,7 @@
           </button>
         </li>
         <li class="nav-item dee-auth-control">
-          <div class="dee-palette" role="group" aria-label="{% trans %}Colour palette{% endtrans %}">
+          <div class="dee-palette" role="group" aria-label="{% trans %}Colour palette{% endtrans %}" data-tour="appearance">
             <button type="button" value="teal" title="{% trans %}Switch to Teal palette{% endtrans %}">{% trans %}Teal{% endtrans %}</button>
             <button type="button" value="olive" title="{% trans %}Switch to Olive palette{% endtrans %}">{% trans %}Olive{% endtrans %}</button>
             <button type="button" class="nav-link dee-palette-toggle" aria-label="{% trans %}Switch colour palette{% endtrans %}">
@@ -150,7 +150,7 @@
             </a>
           </li>
 
-          <li class="nav-item dropdown dee-account-nav">
+          <li class="nav-item dropdown dee-account-nav" data-tour="account">
             <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu"><span class="dee-avatar" data-dee-user-initials aria-hidden="true"></span><span class="dee-account-copy"><strong class="dee-nav-label" data-dee-user-name>Account</strong><small data-dee-team-name></small></span></button>
             <ul class="dropdown-menu dropdown-menu-end dee-account-menu">
 
@@ -189,6 +189,10 @@
                 {% trans %}Settings{% endtrans %}
               </span>
             </a>
+          </li>
+
+          <li class="nav-item">
+            <button class="nav-link dropdown-item" type="button" data-tour-replay>{% trans %}Take the tour{% endtrans %}</button>
           </li>
 
           <li class="nav-item dee-auth-link">

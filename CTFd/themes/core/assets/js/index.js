@@ -6,6 +6,7 @@ import advancedFormat from "dayjs/plugin/advancedFormat";
 import times from "./theme/times";
 import styles from "./theme/styles";
 import "./theme/shell";
+import "./theme/tour";
 import highlight from "./theme/highlight";
 
 import alerts from "./utils/alerts";

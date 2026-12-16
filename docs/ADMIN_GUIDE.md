@@ -189,6 +189,27 @@ docker compose restart ctfd
    - **Custom Fields**: extra questions on the signup form.
 3. Turn on **Require 2FA for admins** in **Admin → DeeCTF → Login & 2FA**, then enrol at `/twofa`.
 
+### Product tour
+
+The admin tour starts on the first visit to **Admin → Statistics**. To replay it from
+any admin page, choose **Take the tour** beside **View site** in the sidebar. Players
+get a separate tour on their first visit to **Challenges** while signed in. They can
+replay it from their account menu. Each tour skips unavailable features.
+
+Use **Back** and **Next** or the left and right arrow keys. Choose **Skip** or press
+**Esc** to leave. The browser remembers each tour separately.
+
+To turn off automatic tours for everyone, add `"tour": false` to the JSON object in
+**Admin → Config → Theme → Theme settings** and select **Update**. For example,
+`{"palette": "olive", "tour": false}` keeps Olive as the default. **Take the tour**
+stays available. Remove the entry or set it to `true` to enable automatic tours for
+people who haven't seen them yet.
+
+The **Getting started** card on **Statistics** checks for an event name and description,
+both event times and at least one challenge. Follow the other links to review registration,
+staff roles and certificates yourself. **Dismiss** hides the card in this browser
+independently of the tour.
+
 ### Colour palette
 
 In **Admin → Config → Theme → Theme settings**, enter `{"palette": "olive"}` and select

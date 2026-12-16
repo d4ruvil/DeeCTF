@@ -1,0 +1,161 @@
+.dee-getting-started {
+  .dee-card-header {
+    padding-block: 10px;
+  }
+
+  .dee-card-body {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    padding-block: 12px;
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  ul + ul {
+    padding-left: 24px;
+    border-left: 1px solid var(--dee-border);
+  }
+
+  li {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  i {
+    color: var(--dee-accent);
+    font-size: 12px;
+  }
+
+  a {
+    display: inline-block;
+    padding-block: 7px;
+  }
+
+  i ~ a {
+    color: var(--dee-text);
+  }
+
+  @media (max-width: 767px) {
+    .dee-card-body {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    ul + ul {
+      padding: 8px 0 0;
+      border-left: 0;
+      border-top: 1px solid var(--dee-border);
+    }
+  }
+}
+
+// Keep the links reachable even on short landscape screens.
+@media (max-height: 420px) {
+  .dee-admin-sidebar .navbar-collapse {
+    overflow-y: auto;
+  }
+
+  .dee-admin-sidebar .dee-nav-scroll {
+    min-height: 96px;
+  }
+}
+
+.dee-admin-tour {
+  --tour-dim: color-mix(in srgb, var(--dee-night) 58%, transparent);
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: var(--dee-text);
+
+  &::backdrop {
+    background: transparent;
+  }
+
+  &:has(.dee-tour-ring[hidden]) {
+    background: var(--tour-dim);
+  }
+
+  .dee-tour-ring {
+    position: absolute;
+    border: 2px solid var(--dee-accent);
+    border-radius: 10px;
+    box-shadow: 0 0 0 100vmax var(--tour-dim);
+    pointer-events: none;
+  }
+
+  .dee-card {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: min(360px, calc(100% - 24px));
+    max-height: calc(100% - 24px);
+    overflow: auto;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 14%);
+  }
+
+  @media (min-width: 992px) {
+    .dee-tour-ring:not([hidden]) + .dee-card {
+      left: calc(var(--dee-sidebar-width) + 16px);
+      transform: translateY(-50%);
+    }
+  }
+
+  small {
+    font: 600 12px/1.5 var(--dee-mono);
+    color: var(--dee-accent);
+  }
+
+  h2 {
+    margin: 8px 0;
+    font-size: 18px;
+  }
+
+  p {
+    margin: 0 0 20px;
+    color: var(--dee-muted);
+  }
+
+  .dee-tour-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+
+  .btn-link {
+    margin-right: auto;
+    padding-inline: 4px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &[open] {
+      animation: dee-tour-enter 150ms ease-out;
+    }
+  }
+}
+
+@keyframes dee-tour-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+// The title receives programmatic focus for screen readers; no visible box.
+[role="dialog"] [tabindex="-1"]:focus {
+  outline: none;
+}

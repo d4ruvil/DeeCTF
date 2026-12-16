@@ -1,7 +1,7 @@
 {
-  "_CommentBox-!~{00s}~.js": {
+  "_CommentBox-!~{00t}~.js": {
     "file": "assets/CommentBox-CZ8OEr5k.css",
-    "src": "_CommentBox-!~{00s}~.js"
+    "src": "_CommentBox-!~{00t}~.js"
   },
   "_CommentBox-BdWs7xm8.js": {
     "file": "assets/CommentBox-BdWs7xm8.js",
@@ -61,7 +61,7 @@
     "isEntry": true
   },
   "assets/css/dee-admin.scss": {
-    "file": "assets/dee-admin-css-Bv5oBYtC.css",
+    "file": "assets/dee-admin-css-aAOc6-kM.css",
     "src": "assets/css/dee-admin.scss",
     "isEntry": true
   },
@@ -82,6 +82,11 @@
     "imports": [
       "_bootstrap.bundle-DFjXCXAt.js"
     ]
+  },
+  "assets/js/dee-tour.js": {
+    "file": "assets/dee-tour-CnA3YfFZ.js",
+    "src": "assets/js/dee-tour.js",
+    "isEntry": true
   },
   "assets/js/pages/audience.js": {
     "file": "assets/pages/audience-CfIwYjV8.js",
