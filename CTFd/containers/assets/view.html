@@ -9,7 +9,7 @@
     opacity: .9;
   }
 </style>
-<div class="mb-3 text-center deployment-actions" data-challenge-id="{{ challenge.id }}"
+<div class="mb-3 deployment-actions" data-challenge-id="{{ challenge.id }}"
      data-renew-minutes="{{ renew_minutes }}">
   <div class="small fw-bold mb-1 d-none" id="own-instance-title">Your instance</div>
   <div class="alert alert-primary" id="deployment-info">
@@ -17,7 +17,7 @@
       <span class="visually-hidden">Loading...</span>
     </div>
   </div>
-  <span>
+  <span class="dee-instance-controls">
     <button
       type="button"
       onclick="container_request({{ challenge.id }})"

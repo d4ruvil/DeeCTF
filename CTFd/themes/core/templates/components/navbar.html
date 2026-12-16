@@ -7,11 +7,19 @@
             src="{{ url_for('views.files', path=Configs.ctf_logo) }}"
             alt=""
             height="25"
-        ><span>{{ Configs.ctf_name }}</span>
+        ><span class="dee-nav-label">{{ Configs.ctf_name }}</span>
       {% else %}
-        <img src="{{ url_for('views.themes_beta', theme='core', path='dee.svg') }}" width="32" height="32" alt=""> <span>{{ Configs.ctf_name }}</span>
+        <img src="{{ url_for('views.themes_beta', theme='core', path='dee.svg') }}" width="32" height="32" alt=""> <span class="dee-nav-label">{{ Configs.ctf_name }}</span>
       {% endif %}
     </a>
+
+    <button
+        class="nav-link dee-sidebar-toggle" type="button" aria-controls="base-navbars"
+        aria-expanded="true" aria-label="{% trans %}Collapse sidebar{% endtrans %}"
+        data-expand-label="{% trans %}Expand sidebar{% endtrans %}"
+    >
+      <svg class="dee-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>
+    </button>
 
     <button
         class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#base-navbars"
@@ -25,14 +33,14 @@
         <li class="nav-item">
           <a class="nav-link" href="{{ url_for('challenges.listing') }}">
             <svg class="dee-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 21V3h11l4 5-4 5H5"/></svg>
-            {% trans %}Challenges{% endtrans %}
+            <span class="dee-nav-label">{% trans %}Challenges{% endtrans %}</span>
           </a>
         </li>
         {% if Configs.account_visibility != 'admins' and Configs.score_visibility != 'admins' %}
           <li class="nav-item">
             <a class="nav-link" href="{{ url_for('scoreboard.listing') }}">
             <svg class="dee-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 20h18M5 16v-5m7 5V4m7 12V8"/></svg>
-              {% trans %}Scoreboard{% endtrans %}
+              <span class="dee-nav-label">{% trans %}Scoreboard{% endtrans %}</span>
             </a>
           </li>
         {% endif %}
@@ -41,7 +49,7 @@
           <li class="nav-item">
             <a class="nav-link" href="{{ url_for('users.listing') }}">
             <svg class="dee-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></svg>
-              {% trans %}Users{% endtrans %}
+              <span class="dee-nav-label">{% trans %}Users{% endtrans %}</span>
             </a>
           </li>
 
@@ -49,7 +57,7 @@
             <li class="nav-item">
               <a class="nav-link" href="{{ url_for('teams.listing') }}">
             <svg class="dee-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M13 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1m1-16a4 4 0 0 1 0 8m1 2a5 5 0 0 1 4 5v1"/></svg>
-                {% trans %}Teams{% endtrans %}
+                <span class="dee-nav-label">{% trans %}Teams{% endtrans %}</span>
               </a>
             </li>
           {% endif %}
@@ -58,14 +66,14 @@
         {# DeeCTF features: (endpoint, label, needs_login) appended in their load() #}
         {% for endpoint, label, needs_login in deectf_user_links %}
           {% if label and (not needs_login or authed()) %}
-          <li class="nav-item"><a class="nav-link" href="{{ url_for(endpoint) }}"><svg class="dee-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>{{ label }}</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for(endpoint) }}"><svg class="dee-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg><span class="dee-nav-label">{{ label }}</span></a></li>
           {% endif %}
         {% endfor %}
 
         {% for page in Plugins.user_menu_pages %}
           <li class="nav-item">
             <a class="nav-link" href="{{ page.route }}" {% if page.link_target %}target="{{ page.link_target }}"{% endif %}>
-              <i class="fas fa-file-lines" aria-hidden="true"></i>{{ page.title }}
+              <i class="fas fa-file-lines" aria-hidden="true"></i><span class="dee-nav-label">{{ page.title }}</span>
             </a>
           </li>
         {% endfor %}
@@ -79,7 +87,7 @@
             <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans %}Toggle theme{% endtrans %}">
               <i class="fas fa-sun" aria-hidden="true"></i>
             </span>
-            <span class="d-sm-inline d-md-none">
+            <span class="d-sm-inline d-md-none dee-nav-label">
               {% trans %}Toggle theme{% endtrans %}
             </span>
           </button>
@@ -87,7 +95,7 @@
         <li class="nav-item dropdown">
           <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Change language">
             <svg class="dee-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3 12h18M12 3c-5 5-5 13 0 18 5-5 5-13 0-18Z"/></svg>
-            <span class="d-sm-inline d-md-none">
+            <span class="d-sm-inline d-md-none dee-nav-label">
               {% trans %}Change language{% endtrans %}
             </span>
           </button>
@@ -114,7 +122,7 @@
                 </span>
                 <span class="d-sm-inline d-md-none d-lg-inline">
                   <i class="fas fa-wrench pe-1"></i>
-                  {% trans %}Admin Panel{% endtrans %}
+                  <span class="dee-nav-label">{% trans %}Admin Panel{% endtrans %}</span>
                 </span>
               </a>
             </li>
@@ -127,14 +135,14 @@
               </span>
               <span class="d-sm-inline d-md-none d-lg-inline">
                   <svg class="dee-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 10a6 6 0 1 1 12 0v3l2 4H4l2-4zm4 10a3 3 0 0 0 4 0M12 2v2"/></svg>
-                  {% trans %}Notifications{% endtrans %}
+                  <span class="dee-nav-label">{% trans %}Notifications{% endtrans %}</span>
                   <span x-data x-show="$store.unread_count > 0" x-text="$store.unread_count" class="badge badge-notification"></span>
               </span>
             </a>
           </li>
 
           <li class="nav-item dropdown">
-            <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu"><span class="dee-avatar" data-dee-user-initials aria-hidden="true"></span><span class="dee-account-copy"><strong data-dee-user-name>Account</strong><small data-dee-team-name></small></span></button>
+            <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu"><span class="dee-avatar" data-dee-user-initials aria-hidden="true"></span><span class="dee-account-copy"><strong class="dee-nav-label" data-dee-user-name>Account</strong><small data-dee-team-name></small></span></button>
             <ul class="dropdown-menu dropdown-menu-end dee-account-menu">
 
           <li class="nav-item">
@@ -198,7 +206,7 @@
                 </span>
                 <span class="d-sm-inline d-md-none d-lg-inline">
                   <i class="fas fa-user-plus pe-1"></i>
-                  {% trans %}Register{% endtrans %}
+                  <span class="dee-nav-label">{% trans %}Register{% endtrans %}</span>
                 </span>
               </a>
             </li>
@@ -211,7 +219,7 @@
               </span>
               <span class="d-sm-inline d-md-none d-lg-inline">
                 <i class="fas fa-sign-in-alt pe-1"></i>
-                {% trans %}Login{% endtrans %}
+                <span class="dee-nav-label">{% trans %}Login{% endtrans %}</span>
               </span>
             </a>
           </li>

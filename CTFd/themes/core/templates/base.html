@@ -4,6 +4,13 @@
   <title>{% if title and title not in ('CTFd', 'DeeCTF') %}{{ title }} · {% endif %}DeeCTF</title>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    try {
+      if (localStorage.getItem("dee-sidebar") === "collapsed") {
+        document.documentElement.classList.add("dee-sidebar-collapsed");
+      }
+    } catch {}
+  </script>
   <link rel="shortcut icon" href="{{ Configs.ctf_small_icon }}">
 
   {{ meta | safe }}

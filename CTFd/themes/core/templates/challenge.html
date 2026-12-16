@@ -2,7 +2,7 @@
   <div class="modal-content">
     <div class="modal-body">
 
-      <div>
+      <div class="dee-challenge-tabs">
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 
         <ul class="nav nav-tabs">
@@ -125,7 +125,7 @@
             {% if challenge.connection_info %}
               <div class="mb-2">
                 <h3 class="dee-section-label">Connection</h3>
-                <span class="challenge-connection-info">
+                <div class="challenge-connection-info">
                   {% block connection_info %}
                     {% set conn = challenge.connection_info %}
                     {% if not conn %}
@@ -135,7 +135,7 @@
                       <code>{{ conn }}</code>
                     {% endif %}
                   {% endblock %}
-                </span>
+                </div>
               </div>
             {% endif %}
 

@@ -5,8 +5,30 @@
 .challenge-solution-content {
   overflow-wrap: anywhere;
 
-  img {
+  img,
+  video {
     max-width: 100%;
+    height: auto;
+    border-radius: 6px;
+  }
+
+  pre {
+    max-width: 100%;
+    overflow-x: auto;
+    font-size: 14px;
+    line-height: 1.6;
+    tab-size: 2;
+  }
+
+  blockquote {
+    margin: 24px 0;
+    padding: 4px 16px;
+    border-left: 2px solid var(--dee-accent);
+    color: var(--dee-muted);
+  }
+
+  li + li {
+    margin-top: 8px;
   }
 
   table {
@@ -25,7 +47,13 @@
 
   th,
   td {
-    padding: 0.25rem 0.5rem;
+    padding: 8px 12px;
     overflow-wrap: normal;
+  }
+
+  th {
+    background: var(--dee-bg);
+    font-size: 14px;
+    font-weight: 500;
   }
 }

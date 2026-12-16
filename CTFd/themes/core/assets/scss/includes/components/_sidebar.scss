@@ -1,0 +1,98 @@
+.dee-sidebar .dee-sidebar-toggle {
+  display: none;
+}
+
+@media (min-width: 992px) {
+  .dee-sidebar .dee-sidebar-toggle {
+    display: flex;
+    position: absolute;
+    top: 24px;
+    right: 16px;
+    justify-content: center;
+    width: 40px;
+    min-height: 40px;
+    padding: 0;
+  }
+
+  .dee-sidebar .navbar-brand {
+    margin-right: 44px;
+  }
+
+  // Keep labels at their final width as the sidebar opens.
+  html:not(.dee-sidebar-collapsed) .dee-sidebar {
+    overflow: clip;
+
+    .dee-sidebar-inner {
+      min-width: calc(240px - 32px - 1px);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .dee-app {
+      transition: padding-left 160ms ease-out;
+    }
+
+    .dee-sidebar.navbar {
+      transition: width 160ms ease-out;
+    }
+  }
+
+  .dee-sidebar-collapsed {
+    --dee-rail-width: 64px;
+
+    .dee-app:not(:has(.dee-auth-screen)) {
+      padding-left: var(--dee-rail-width);
+    }
+
+    .dee-sidebar.navbar {
+      width: var(--dee-rail-width);
+      padding-inline: 8px;
+    }
+
+    .dee-sidebar .navbar-brand {
+      justify-content: center;
+      margin: 0 0 56px;
+      padding: 0;
+    }
+
+    .dee-sidebar-toggle {
+      top: 68px;
+      right: 50%;
+      transform: translateX(50%);
+
+      .dee-icon {
+        transform: rotate(180deg);
+      }
+    }
+
+    .dee-sidebar .dee-nav-label {
+      @include visually-hidden();
+    }
+
+    .dee-sidebar .dee-account-copy,
+    .dee-sidebar .dropdown-toggle::after {
+      display: none;
+    }
+
+    .dee-sidebar .navbar-nav > .nav-item > .nav-link {
+      position: relative;
+      justify-content: center;
+      padding-inline: 0;
+    }
+
+    .dee-sidebar .badge-notification {
+      position: absolute;
+      top: 0;
+      right: 0;
+      padding: 2px 4px;
+      min-width: 16px;
+    }
+
+    // Escape the scrollable navigation area while keeping menu labels visible.
+    .dee-sidebar .dropdown-menu {
+      position: fixed;
+      inset: auto auto 16px calc(var(--dee-rail-width) + 8px);
+      width: 208px;
+    }
+  }
+}

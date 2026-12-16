@@ -1,5 +1,40 @@
 import { Collapse } from "bootstrap";
 
+function initSidebar(mobile) {
+  const toggle = document.querySelector(".dee-sidebar-toggle");
+  if (!toggle) return;
+
+  const root = document.documentElement;
+  const collapseLabel = toggle.getAttribute("aria-label");
+  const labels = document.querySelectorAll(".dee-sidebar .dee-nav-label");
+
+  function syncSidebar() {
+    const collapsed =
+      !mobile.matches && root.classList.contains("dee-sidebar-collapsed");
+    toggle.setAttribute("aria-expanded", String(!collapsed));
+    toggle.title = collapsed ? toggle.dataset.expandLabel : collapseLabel;
+    toggle.setAttribute("aria-label", toggle.title);
+
+    labels.forEach(label => {
+      const control = label.closest("a, button");
+      if (collapsed) control.title = label.textContent.trim();
+      else control.removeAttribute("title");
+    });
+  }
+
+  toggle.addEventListener("click", () => {
+    const collapsed = root.classList.toggle("dee-sidebar-collapsed");
+    syncSidebar();
+    try {
+      localStorage.setItem("dee-sidebar", collapsed ? "collapsed" : "expanded");
+    } catch {
+      // The toggle still works when the browser blocks storage.
+    }
+  });
+  mobile.addEventListener("change", syncSidebar);
+  syncSidebar();
+}
+
 // Presentation only: navigation focus, initials and tabs over existing content.
 function initShell() {
   const initials = name =>
@@ -29,6 +64,7 @@ function initShell() {
   const drawer = document.getElementById("base-navbars");
   const toggle = document.querySelector(".navbar-toggler");
   const mobile = window.matchMedia("(max-width: 991px)");
+  initSidebar(mobile);
   if (drawer && toggle) {
     drawer.addEventListener("shown.bs.collapse", () => {
       if (!mobile.matches) return;

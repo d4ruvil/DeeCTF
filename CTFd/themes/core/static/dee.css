@@ -1079,7 +1079,7 @@ h3.opacity-50 {
   text-transform: uppercase;
   color: var(--dee-muted);
 }
-/* Category rail and compact challenge tiles. */
+/* One filter panel, with status and category controls above the tile sections. */
 .dee-board-heading {
   display: flex;
   justify-content: space-between;
@@ -1118,34 +1118,47 @@ h3.opacity-50 {
 }
 .dee-board-layout {
   display: grid;
-  grid-template-columns: 184px minmax(0, 1fr);
+  grid-template-columns: 208px minmax(0, 1fr);
   gap: 32px;
   align-items: start;
 }
-.dee-category-nav {
+.dee-board-toolbar {
   position: sticky;
   top: 24px;
-  display: grid;
-  gap: 4px;
   max-height: calc(100dvh - 48px);
-  overflow: auto;
+  overflow-y: auto;
+  padding: 12px;
+  background: var(--dee-surface);
+  border: 1px solid var(--dee-border);
+  border-radius: 10px;
   scrollbar-width: thin;
 }
-.dee-category-nav h2 {
-  margin: 0 12px 8px;
-  line-height: 24px;
+.dee-toolbar-status {
+  padding-bottom: 16px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--dee-border);
+}
+.dee-category-nav {
+  display: grid;
+  gap: 4px;
+}
+.dee-board-toolbar .dee-filter-label {
+  margin: 4px 8px 12px;
+  font-size: 12px;
+  line-height: 16px;
 }
 .dee-category-link {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
-  padding: 12px;
+  min-height: 44px;
+  padding: 12px 8px;
   border: 1px solid transparent;
   border-radius: 6px;
   text-align: left;
   background: transparent;
-  color: var(--dee-text);
+  color: var(--dee-muted);
   font-size: 14px;
   font-weight: 500;
   overflow-wrap: anywhere;
@@ -1153,36 +1166,47 @@ h3.opacity-50 {
     background-color 150ms ease-out,
     border-color 150ms ease-out;
 }
-.dee-category-link:hover,
-.dee-category-link:focus-visible {
-  background: var(--dee-surface);
-  border-color: var(--dee-border);
-  outline-offset: -2px;
-}
-.dee-category-link.active {
-  background: var(--dee-surface);
-  border-color: var(--dee-border);
-  box-shadow: inset 3px 0 0 var(--dee-accent);
+.dee-category-link:hover {
+  background: var(--dee-bg);
   color: var(--dee-text);
 }
+.dee-category-link.active {
+  background: color-mix(in srgb, var(--dee-accent) 7%, var(--dee-surface));
+  color: var(--dee-accent);
+  border-color: color-mix(in srgb, var(--dee-accent) 24%, var(--dee-border));
+}
 .dee-category-link small {
-  font-size: 12px;
+  font: 400 12px var(--dee-mono);
   color: var(--dee-muted);
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-
+.dee-category-link .dee-summary-line {
+  height: 2px;
+}
+.dee-category-link .dee-summary-line > span {
+  background: var(--dee-muted);
+}
+.dee-category-link.active .dee-summary-line > span {
+  background: var(--dee-accent);
+}
 .dee-category-section {
   scroll-margin-top: 24px;
 }
 .dee-category-section + .dee-category-section {
-  margin-top: 28px;
+  margin-top: 32px;
 }
 .category-header {
   display: flex;
   gap: 8px;
   align-items: center;
   margin-bottom: 12px;
+}
+.category-header::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  margin-left: 8px;
+  background: var(--dee-border);
 }
 .category-header h3 {
   font-size: 18px;
@@ -1215,15 +1239,15 @@ h3.opacity-50 {
   border: 1px solid var(--dee-border);
   border-radius: 10px;
   background: var(--dee-surface);
-  padding: 16px;
-  min-height: 140px;
+  padding: 20px;
+  min-height: 164px;
   font-weight: 400;
   overflow-wrap: anywhere;
 }
 .btn.challenge-button.challenge-solved {
   background: color-mix(in srgb, var(--dee-surface) 56%, var(--dee-bg));
   border-inline-start: 3px solid var(--dee-accent);
-  padding-inline-start: 14px;
+  padding-inline-start: 18px;
 }
 .btn.challenge-button:is(:hover, :focus-visible, :active) {
   border-color: var(--dee-accent);
@@ -1234,7 +1258,7 @@ h3.opacity-50 {
   display: flex;
   flex-direction: column;
   height: 100%;
-  gap: 8px;
+  gap: 12px;
 }
 .dee-tile-top,
 .dee-challenge-meta {
@@ -1247,7 +1271,9 @@ h3.opacity-50 {
   font-variant-numeric: tabular-nums;
 }
 .dee-tile-category {
-  font-weight: 500;
+  font-family: var(--dee-mono);
+  font-size: 12px;
+  font-weight: 400;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   line-height: 24px;
@@ -1260,19 +1286,21 @@ h3.opacity-50 {
   align-items: center;
   flex-shrink: 0;
   gap: 4px;
-  color: var(--dee-success-text);
+  color: var(--dee-accent);
   font-weight: 500;
   border-radius: 6px;
   padding: 2px 8px;
-  background: color-mix(in srgb, var(--dee-success) 10%, var(--dee-surface));
+  background: color-mix(in srgb, var(--dee-accent) 7%, var(--dee-surface));
 }
 .challenge-inner p {
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 500;
   line-height: 1.4;
   margin: 0 0 8px;
 }
 .dee-challenge-meta {
+  padding-top: 12px;
+  border-top: 1px solid var(--dee-border);
   margin-top: auto;
   align-items: baseline;
   flex-wrap: wrap;
@@ -1315,7 +1343,7 @@ h3.opacity-50 {
   box-shadow: none;
 }
 #challenge-window .modal-body {
-  --panel-pad: 24px;
+  --panel-pad: 32px;
   padding: 0 !important;
   display: flex;
   flex-direction: column;
@@ -1502,7 +1530,7 @@ h3.opacity-50 {
 .dee-leaderboard-labels,
 .dee-standing {
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) minmax(96px, 32%) 100px;
+  grid-template-columns: 44px minmax(0, 1fr) 120px;
   gap: 16px;
   align-items: center;
   padding: 12px 24px;
@@ -1526,7 +1554,8 @@ h3.opacity-50 {
 }
 .dee-standing {
   position: relative;
-  min-height: 64px;
+  min-height: 84px;
+  row-gap: 4px;
   border-bottom: 1px solid var(--dee-border);
 }
 .dee-standing:last-child {
@@ -1543,8 +1572,12 @@ h3.opacity-50 {
 .dee-standing-top .dee-rank {
   color: var(--dee-accent);
 }
-.dee-standing-top {
-  background: color-mix(in srgb, var(--dee-accent) 4%, var(--dee-surface));
+.dee-standing-top .dee-rank {
+  background: color-mix(in srgb, var(--dee-accent) 8%, var(--dee-surface));
+  border-radius: 6px;
+}
+.dee-standing-top:first-child {
+  background: color-mix(in srgb, var(--dee-accent) 3%, var(--dee-surface));
 }
 .dee-standing-person {
   display: flex;
@@ -1579,17 +1612,19 @@ h3.opacity-50 {
   overflow-wrap: anywhere;
 }
 .dee-score-track {
-  grid-row: 1;
-  grid-column: 3;
-  height: 4px;
+  grid-row: 2;
+  grid-column: 2;
+  margin-left: 52px;
+  width: min(100% - 52px, 360px);
+  height: 3px;
 }
 .dee-standing-score {
-  grid-row: 1;
-  grid-column: 4;
+  grid-row: 1 / 3;
+  grid-column: 3;
 }
 
 .dee-leaderboard-labels > :last-child {
-  grid-column: 4;
+  grid-column: 3;
 }
 .dee-standing:not(.dee-standing-top) .dee-score-track > span {
   background: var(--dee-muted);
@@ -1867,9 +1902,11 @@ body:has(.dee-auth-screen) > .footer {
 }
 .dee-error-code {
   font-family: var(--dee-mono);
-  font-size: 36px;
+  font-size: clamp(64px, 10vw, 96px);
+  line-height: 1;
+  letter-spacing: -0.06em;
   color: var(--dee-muted);
-  margin: 0;
+  margin: 0 0 8px;
 }
 .dee-error .btn {
   margin-top: 8px !important;
@@ -2058,34 +2095,50 @@ body:has(.dee-auth-screen) > .footer {
 }
 .dee-settings-form {
   display: grid;
+  gap: 24px;
+}
+.dee-settings-section {
+  display: grid;
+  grid-template-columns: minmax(144px, 1fr) minmax(0, 2fr);
+  gap: 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--dee-border);
+}
+.dee-settings-section-heading h2 {
+  font-size: 16px;
+  margin: 0 0 8px;
+}
+.dee-settings-section-heading p {
+  color: var(--dee-muted);
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+  max-width: 24ch;
+}
+.dee-settings-fields {
+  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 24px;
+  gap: 20px 16px;
 }
-.dee-settings-form > * {
+.dee-settings-fields > * {
   min-width: 0;
-  grid-column: 1/-1;
+  margin-bottom: 0 !important;
 }
-.dee-settings-form > .mb-3:has(> :is(input, select)) {
-  grid-column: auto;
+.dee-settings-fields > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
-.dee-settings-form h2 {
-  font-size: 18px;
-  margin: 0 0 16px;
-}
-.dee-settings-form h2:not(:first-child) {
-  margin-top: 8px;
-  padding-top: 24px;
-  border-top: 1px solid var(--dee-border);
-}
-.dee-settings-form hr {
-  margin: 8px 0 0;
+.dee-settings-form > hr {
+  display: none;
 }
 .dee-settings-actions {
   display: flex;
   justify-content: flex-end;
 }
 .dee-settings-form #results {
-  margin: 16px 0 0 !important;
+  margin: 0 !important;
+}
+.dee-settings-form #results:not(:has(.alert:not([style*="display: none"]))) {
+  display: none;
 }
 .dee-settings .btn.float-end {
   min-height: 44px;
@@ -2701,37 +2754,520 @@ hr {
   }
 }
 
-/* Solved / unsolved / all filter on the challenge board. */
-.dee-filter {
-  display: inline-flex;
-  gap: 2px;
+/* Player content: shared rhythm and purpose-built controls. */
+.dee-page-header h1 {
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+.dee-board-heading {
+  border: 0;
+  padding-bottom: 8px;
   margin-bottom: 24px;
+}
+.dee-filter {
+  display: flex;
+  gap: 2px;
   padding: 3px;
   border: 1px solid var(--dee-border);
-  border-radius: 8px;
-  background: var(--dee-surface);
+  border-radius: 6px;
+  background: var(--dee-bg);
 }
 .dee-filter-btn {
-  min-height: 32px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 6px;
+  flex: 1;
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 4px;
   background: transparent;
   color: var(--dee-muted);
-  font-size: 14px;
-  font-weight: 500;
+  font: 500 12px/1.3 var(--dee-font);
   transition:
-    background-color 0.15s ease-out,
-    color 0.15s ease-out;
+    background-color 150ms ease-out,
+    color 150ms ease-out;
 }
 .dee-filter-btn:hover {
   color: var(--dee-text);
 }
 .dee-filter-btn.active {
-  background: var(--dee-accent);
-  color: var(--dee-on-accent, #fff);
+  background: var(--dee-surface);
+  border-color: var(--dee-border);
+  color: var(--dee-accent);
 }
-.dee-filter-btn:focus-visible {
-  outline: 2px solid var(--dee-accent);
-  outline-offset: 2px;
+.dee-board-sections .dee-empty {
+  padding: 48px 24px;
+  border: 1px dashed var(--dee-border);
+  border-radius: 10px;
+  text-align: center;
+  color: var(--dee-muted);
+  background: var(--dee-surface);
+}
+.dee-challenge-tabs {
+  background: var(--dee-bg);
+}
+#challenge-window .nav-tabs {
+  min-height: 64px;
+  align-items: end;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 20px;
+}
+#challenge-window .nav-tabs .nav-link {
+  white-space: nowrap;
+  min-height: 44px;
+  font-size: 14px;
+}
+#challenge-window .btn-close {
+  top: 12px;
+  right: 12px;
+  background-color: var(--dee-bg);
+}
+.dee-challenge-heading {
+  padding-top: 8px;
+}
+.challenge-value {
+  color: var(--dee-text);
+  font-size: 22px;
+}
+.challenge-value small {
+  display: block;
+  text-align: right;
+  font-size: 12px;
+  margin-top: 4px;
+}
+.dee-challenge-layout {
+  margin-top: 24px;
+}
+.dee-challenge-main .challenge-desc {
+  font-size: 16px;
+  line-height: 1.75;
+}
+.dee-challenge-side {
+  border-top: 1px solid var(--dee-border);
+  margin-top: 24px;
+  padding-top: 24px;
+}
+.dee-challenge-side:not(:has(> *)) {
+  display: none;
+}
+.challenge-files {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-inline: 0;
+}
+.challenge-files .file-button-wrapper {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+}
+#challenge-window .btn-file {
+  padding: 12px !important;
+  min-height: 44px;
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+}
+#challenge-window .btn-file small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.challenge-hints details {
+  background: var(--dee-surface);
+}
+.challenge-hints details[open] {
+  border-color: var(--dee-field);
+}
+.challenge-hints summary {
+  color: var(--dee-text);
+  min-height: 48px;
+}
+.challenge-hints summary:hover {
+  color: var(--dee-accent);
+}
+.dee-flag-footer .form-label {
+  margin-bottom: 12px;
+}
+.dee-flag-footer :is(.challenge-input, .challenge-submit) {
+  min-height: 48px;
+}
+.dee-instance-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.deployment-actions :is(#own-instance-title, #teammates-title) {
+  margin-bottom: 12px !important;
+  font-size: 14px;
+}
+.deployment-actions #deployment-info {
+  background: var(--dee-surface);
+  color: var(--dee-text);
+  border-color: var(--dee-border);
+  overflow-wrap: anywhere;
+}
+#score-graph.dee-scoreboard-chart {
+  height: 320px;
+  min-height: 320px;
+}
+.dee-leaderboard-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+}
+.dee-leaderboard-title h2 {
+  font-size: 18px;
+  margin: 0;
+}
+.dee-leaderboard-title p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--dee-muted);
+}
+.dee-standing .dee-rank {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  min-height: 36px;
+  grid-row: 1 / 3;
+  font-size: 14px;
+}
+.dee-standing-person {
+  grid-column: 2;
+  grid-row: 1;
+}
+.dee-standing .dee-avatar {
+  background: var(--dee-bg);
+  color: var(--dee-muted);
+}
+.dee-standing-top .dee-avatar {
+  color: var(--dee-accent);
+}
+.dee-auth-brand {
+  justify-content: space-between;
+  padding: 48px;
+}
+.dee-auth-brand-name {
+  font-size: 22px;
+}
+.dee-auth-brand-name img {
+  width: 44px;
+  height: 44px;
+}
+.dee-auth-brand-message {
+  padding-bottom: 48px;
+}
+.dee-auth-kicker {
+  display: block;
+  font: 400 12px var(--dee-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #b8c8dc;
+  padding-top: 24px;
+  margin-bottom: 16px;
+  border-top: 1px solid #35435a;
+}
+.dee-auth-brand-message p {
+  max-width: 18ch;
+  font-size: 28px;
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: #e6edf6;
+}
+.dee-auth-form .dee-page-header,
+.dee-auth-form .dee-auth {
+  max-width: 416px;
+}
+.dee-auth-form .dee-page-header {
+  margin-bottom: 32px;
+}
+.dee-auth-form .mb-3 {
+  margin-bottom: 24px !important;
+}
+.dee-auth-form :is(.form-control, .form-select, input.btn) {
+  min-height: 48px;
+}
+.dee-auth-form .form-text {
+  font-size: 12px;
+  margin-top: 8px;
+}
+.dee-profile-header {
+  padding: 24px;
+  background: var(--dee-surface);
+  border: 1px solid var(--dee-border);
+  border-radius: 10px;
+  margin-bottom: 24px;
+}
+.dee-profile-header .dee-profile-stats {
+  border: 0;
+  padding: 0;
+  gap: 8px;
+}
+.dee-profile-stats > h2 {
+  min-width: 100px;
+  padding: 16px;
+  background: var(--dee-bg);
+  border: 1px solid var(--dee-border);
+  border-radius: 6px;
+  font-size: 22px;
+}
+.dee-team-actions {
+  grid-column: 1 / -1;
+  padding-top: 20px;
+  border-top: 1px solid var(--dee-border);
+}
+.dee-team-actions .btn-outline-secondary {
+  color: var(--dee-text);
+  border-color: var(--dee-border);
+}
+.dee-profile-tabs {
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--dee-border);
+  border-radius: 6px;
+  background: var(--dee-surface);
+  width: fit-content;
+  max-width: 100%;
+}
+.dee-profile-tabs button {
+  border: 0;
+  padding: 8px 16px;
+  border-radius: 4px;
+  min-height: 36px;
+}
+.dee-profile-tabs button[aria-selected="true"] {
+  background: color-mix(in srgb, var(--dee-accent) 7%, var(--dee-surface));
+}
+[data-dee-profile-section] .table > :not(caption) > * > * {
+  padding: 12px 16px;
+}
+[data-dee-profile-section] .table td a {
+  color: var(--dee-text);
+}
+[data-dee-profile-section] .table td a:hover {
+  color: var(--dee-accent);
+}
+.dee-settings .tab-content.dee-panel {
+  padding: 24px;
+}
+.dee-settings .nav {
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px;
+  border: 1px solid var(--dee-border);
+  border-radius: 6px;
+  background: var(--dee-surface);
+}
+.dee-settings .nav-link {
+  border: 0;
+  border-radius: 4px;
+  padding: 8px 16px;
+  min-height: 36px;
+}
+.dee-settings .nav-link.active {
+  background: color-mix(in srgb, var(--dee-accent) 7%, var(--dee-surface));
+}
+.dee-error {
+  max-width: 480px;
+  margin-inline: auto;
+  gap: 20px;
+}
+.dee-error p {
+  color: var(--dee-muted);
+  max-width: 40ch;
+}
+@media (min-width: 768px) and (max-width: 1279px) {
+  .dee-board-layout {
+    grid-template-columns: 208px minmax(0, 1fr);
+    gap: 24px;
+  }
+  .dee-settings-section {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .dee-settings-section-heading p {
+    max-width: none;
+  }
+}
+@media (min-width: 768px) and (max-width: 991px) {
+  .dee-board-toolbar {
+    top: 88px;
+    max-height: calc(100dvh - 112px);
+  }
+}
+@media (max-width: 767px) {
+  .dee-board-toolbar {
+    position: static;
+    padding: 12px;
+    max-height: none;
+    overflow: visible;
+    margin-bottom: 24px;
+  }
+  .dee-toolbar-status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+  }
+  .dee-toolbar-status .dee-filter-label {
+    margin: 0;
+  }
+  .dee-filter {
+    flex: 1;
+  }
+  .dee-filter-btn {
+    font-size: 14px;
+  }
+  .dee-board-toolbar .dee-category-nav {
+    display: flex;
+    gap: 8px;
+    position: static;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    max-height: none;
+    padding: 2px 2px 8px;
+    margin: 0 -2px -8px;
+  }
+  .dee-category-nav .dee-filter-label {
+    display: none;
+  }
+  .dee-category-nav .dee-category-link {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 12px;
+    border-color: var(--dee-border);
+    font-size: 14px;
+    white-space: nowrap;
+    scroll-snap-align: start;
+  }
+  .dee-category-link .dee-summary-line {
+    display: none;
+  }
+  .dee-category-section .challenges-row {
+    gap: 12px;
+  }
+  .btn.challenge-button {
+    padding: 12px;
+    min-height: 164px;
+  }
+  .btn.challenge-button.challenge-solved {
+    padding-inline-start: 10px;
+  }
+  .challenge-inner p {
+    font-size: 16px;
+  }
+  .dee-tile-category {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  .dee-challenge-meta {
+    gap: 4px 8px;
+  }
+  .dee-challenge-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+  #challenge-window .modal-body {
+    --panel-pad: 20px;
+  }
+  #challenge-window .nav-tabs {
+    margin-right: 52px;
+    padding-right: 0;
+  }
+  .challenge-files {
+    grid-template-columns: 1fr;
+  }
+  #score-graph.dee-scoreboard-chart {
+    height: 312px;
+    min-height: 312px;
+  }
+  .dee-leaderboard-title {
+    padding: 16px;
+  }
+  .dee-leaderboard-title p {
+    display: none;
+  }
+  .dee-standing,
+  .dee-leaderboard-labels {
+    grid-template-columns: 32px minmax(0, 1fr) 64px;
+    gap: 4px 8px;
+    padding: 12px;
+  }
+  .dee-standing .dee-rank {
+    width: 28px;
+  }
+  .dee-score-track {
+    grid-column: 2;
+    margin-left: 40px;
+    width: calc(100% - 40px);
+  }
+  .dee-standing-score {
+    grid-row: 1 / 3;
+  }
+  .dee-auth-brand {
+    padding: 0;
+    margin-bottom: 40px;
+    max-width: 416px;
+  }
+  .dee-auth-brand-name {
+    font-size: 18px;
+  }
+  .dee-auth-brand-name img {
+    width: 36px;
+    height: 36px;
+  }
+  .dee-auth-brand-message {
+    display: none;
+  }
+  .dee-profile-header {
+    padding: 16px;
+  }
+  .dee-profile-header > .container {
+    padding: 0;
+  }
+  .dee-profile-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dee-profile-stats > h2 {
+    min-width: 0;
+    padding: 12px 16px;
+  }
+  .dee-team-actions {
+    padding-top: 16px;
+  }
+  .dee-profile-tabs button {
+    padding-inline: 12px;
+  }
+  [data-dee-profile-section] .table > :not(caption) > * > * {
+    padding: 8px 12px;
+  }
+  .dee-settings-form {
+    display: grid;
+  }
+  .dee-settings-section,
+  .dee-settings-fields {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .dee-settings-section-heading p {
+    max-width: none;
+  }
+  .dee-settings .tab-content.dee-panel {
+    padding: 16px;
+  }
+  .dee-settings-actions .btn {
+    width: 100%;
+  }
 }
