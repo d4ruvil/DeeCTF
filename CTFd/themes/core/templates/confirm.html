@@ -19,27 +19,25 @@
         {% include "components/errors.html" %}
 
         {% if request.args.get('flow') == "init" %}
-          <h5 class="text-center">
-            {% trans %}To send a confirmation email to your email address, please click the button below.{% endtrans %}
-          </h5>
-          <br>
-          <h5 class="text-center">
-            {% trans %}Please click the link in that email to confirm your account.{% endtrans %}
-          </h5>
-          <h5 class="text-center">
-            {% trans %}If the email doesn’t arrive, check your spam folder or contact an administrator to manually verify your account.{% endtrans %}
-          </h5>
+          <p class="dee-confirm-copy">
+            {% trans %}Send a confirmation email to verify your account.{% endtrans %}
+          </p>
+          <p class="dee-confirm-copy">
+            {% trans %}Open the link in the email to confirm your account.{% endtrans %}
+          </p>
+          <p class="dee-confirm-copy">
+            {% trans %}If it does not arrive, check your spam folder or ask an organizer for help.{% endtrans %}
+          </p>
         {% else%}
-          <h5 class="text-center">
+          <p class="dee-confirm-copy">
             {% trans %}We've sent a confirmation email to your email address.{% endtrans %}
-          </h5>
-          <br>
-          <h5 class="text-center">
-            {% trans %}Please click the link in that email to confirm your account.{% endtrans %}
-          </h5>
-          <h5 class="text-center">
-            {% trans %}If the email doesn’t arrive, check your spam folder or contact an administrator to manually verify your account.{% endtrans %}
-          </h5>
+          </p>
+          <p class="dee-confirm-copy">
+            {% trans %}Open the link in the email to confirm your account.{% endtrans %}
+          </p>
+          <p class="dee-confirm-copy">
+            {% trans %}If it does not arrive, check your spam folder or ask an organizer for help.{% endtrans %}
+          </p>
         {% endif %}
 
         <hr>

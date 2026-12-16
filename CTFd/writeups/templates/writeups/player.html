@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="dee-page-header"><div class="container"><h1>Writeups</h1></div></div>
-<div class="container dee-feature pb-5">
+<div class="dee-page-header"><div class="container"><h1>Writeups</h1><p>Document the steps that led to a solve.</p></div></div>
+<div class="container dee-feature dee-writeups pb-5">
   {% if msg %}<div class="alert alert-success">{{ msg }}</div>{% endif %}
   {% if err %}<div class="alert alert-danger">{{ err }}</div>{% endif %}
   {% if top_n %}
@@ -20,9 +20,9 @@
 
   {% for chal, w in rows %}
   <div class="card mb-3">
-    <div class="card-header">
+    <div class="card-header dee-writeup-heading">
       <b>{{ chal.name if chal else 'Team writeup' }}</b>{% if chal %} <span class="text-muted">{{ chal.category }}</span>{% endif %}
-      {% if w %}<span class="badge bg-secondary ms-2">{{ w.status }}</span> <a class="ms-2" href="{{ url_for('writeups.view', wid=w.id) }}">view</a>{% endif %}
+      {% if w %}<span class="badge bg-secondary ms-2">{{ w.status }}</span> <a class="ms-2" href="{{ url_for('writeups.view', wid=w.id) }}">View writeup</a>{% endif %}
     </div>
     {% if not closed %}
     <div class="card-body">
@@ -43,7 +43,7 @@
     {% endif %}
   </div>
   {% else %}
-  <p class="text-muted">Solve a challenge first: you can write up challenges you solved.</p>
+  <div class="dee-empty-state"><h2>No writeups yet</h2><p>Solve a challenge to start documenting your solution.</p><a class="btn btn-primary" href="{{ url_for('challenges.listing') }}">Browse challenges</a></div>
   {% endfor %}
 </div>
 {% endblock %}

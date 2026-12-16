@@ -7,97 +7,65 @@
 	<div class="container">
 		<div class="dee-page-header">
 			<div>
-				<h1>Reset</h1>
+				<h1>Reset event data</h1>
 				<p class="dee-page-sub">Choose which event data to permanently delete.</p>
 			</div>
 		</div>
 	</div>
 	<div class="container">
-		<div class="row">
-			<div class="col-lg-8 dee-card dee-card-body">
+		<div class="dee-form-panel">
+			<div class="dee-card dee-card-body">
 				{% with form = Forms.config.ResetInstanceForm() %}
 				<form method="POST" id="reset-ctf-form">
 					<div class="alert alert-danger" role="alert">
-						<p>
-							Resetting your DeeCTF instance allows you to bulk delete data to prepare it for other events,
-							other classes, or to otherwise get it to a clean state.
-						</p>
-
-						<p>
-							Resetting your DeeCTF instance will delete the selected data <strong>PERMANENTLY</strong>.
-						</p>
-
-						<p>
-							Think carefully before resetting because no automated backups are made and all selected data will be lost.
-						</p>
-
-						<span>
-							<strong>
-								Create backups of all data you need by <a href="{{ url_for('admin.config', _anchor='backup') }}">creating a DeeCTF Export</a>
-							</strong>
-						</span>
+						<strong>This permanently deletes the selected data.</strong>
+						<p class="mb-0">DeeCTF won’t create a backup automatically. <a href="{{ url_for('admin.config', _anchor='backup') }}">Export a backup</a> before you reset.</p>
 					</div>
 
-					<div class="form-group pb-2">
+					<div class="form-group">
 						<div class="form-check">
 							{{ form.accounts(class="form-check-input", autocomplete="off") }}
 							{{ form.accounts.label(class="form-check-label") }}
 						</div>
-						<span class="text-muted">
-							Deletes all user and team accounts and their associated information<br>
-							<small>(Users, Teams, Submissions, Tracking)</small>
-						</span>
+						<small class="form-text">Deletes users, teams and their associated data. You’ll be signed out and taken to setup.</small>
 					</div>
 
-					<div class="form-group pb-2">
+					<div class="form-group">
 						<div class="form-check">
 							{{ form.submissions(class="form-check-input", autocomplete="off") }}
 							{{ form.submissions.label(class="form-check-label") }}
 						</div>
-						<span class="text-muted">
-							Deletes all records that accounts gained points or took an action<br>
-							<small>(Submissions, Awards, Unlocks, Tracking)</small>
-						</span>
+						<small class="form-text">Deletes submissions, awards, unlocks and tracking records.</small>
 					</div>
 
-					<div class="form-group pb-2">
+					<div class="form-group">
 						<div class="form-check">
 							{{ form.challenges(class="form-check-input", autocomplete="off") }}
 							{{ form.challenges.label(class="form-check-label") }}
 						</div>
-						<span class="text-muted">
-							Deletes all challenges and associated data<br>
-							<small>(Challenges, Flags, Hints, Tags, Challenge Files)</small>
-						</span>
+						<small class="form-text">Deletes challenges, flags, hints, tags and challenge files.</small>
 					</div>
 
-					<div class="form-group pb-2">
+					<div class="form-group">
 						<div class="form-check">
 							{{ form.pages(class="form-check-input", autocomplete="off") }}
 							{{ form.pages.label(class="form-check-label") }}
 						</div>
-						<span class="text-muted">
-							Deletes all pages and their associated files<br>
-							<small>(Pages, Page Files)</small>
-						</span>
+						<small class="form-text">Deletes pages and their uploaded files.</small>
 					</div>
 
-					<div class="form-group pb-2">
+					<div class="form-group">
 						<div class="form-check">
 							{{ form.notifications(class="form-check-input", autocomplete="off") }}
 							{{ form.notifications.label(class="form-check-label") }}
 						</div>
-						<span class="text-muted">
-							Deletes all notifications<br>
-							<small>(Notifications)</small>
-						</span>
+						<small class="form-text">Deletes all announcements.</small>
 					</div>
 
-					<br>
-
-					{{ form.nonce() }}
-
-					{{ form.submit(class="btn btn-warning btn-lg btn-block") }}
+					<div class="dee-form-actions">
+						{{ form.nonce() }}
+						{{ form.submit(class="btn btn-warning btn-lg btn-block") }}
+					</div>
 				</form>
 				{% endwith %}
 			</div>

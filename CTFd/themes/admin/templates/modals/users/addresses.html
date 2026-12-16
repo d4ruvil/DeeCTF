@@ -1,35 +1,35 @@
-<div class="row">
-	<div class="col-md-12 table-responsive">
+<div class="dee-addresses">
+	<div class="table-responsive" tabindex="0" role="region" aria-label="IP address history">
 		<table class="table dee-table">
 			<thead>
 				<tr>
-					<th class="text-center">IP Address</th>
-					<th class="text-center">User Agent</th>
-					<th class="text-center">Last Seen</th>
-					<th class="text-center">City</th>
-					<th class="text-center">Country</th>
+					<th>IP address</th>
+					<th>User agent</th>
+					<th>Last seen</th>
+					<th>City</th>
+					<th>Country</th>
 				</tr>
 			</thead>
 			<tbody>
 			{% for addr in addrs %}
 				<tr>
-					<td class="text-center">
+					<td>
 						<a href="{{ url_for('admin.users_listing', field='ip', q=addr.ip) }}">
 							{{ addr.ip }}
 						</a>
 					</td>
-					<td class="text-center text-break">
+					<td class="text-break dee-agent">
 						{% if addr.user_agent %}{{ addr.user_agent }}{% endif %}
 					</td>
-					<td class="text-center solve-time">
+					<td class="solve-time">
 						<span data-time="{{ addr.date | isoformat }}"></span>
 					</td>
 					{% set city = lookup_ip_address_city(addr.ip) %}
-					<td class="text-center">
+					<td>
 						{% if city %}{{ city }}{% endif %}
 					</td>
 					{% set country = lookup_ip_address(addr.ip) %}
-					<td class="text-center">
+					<td>
 						{% if country %}
 						<i class="flag-{{ country.lower() }}"></i>
 						&nbsp;
@@ -40,8 +40,7 @@
 			{% endfor %}
 			</tbody>
 		</table>
-		<small class="float-right">
-			<a class="text-muted" href='https://db-ip.com'>IP Geolocation by DB-IP</a>
-		</small>
+		<p class="dee-empty dee-table-empty">No IP addresses recorded.</p>
 	</div>
+	<small><a class="text-muted" href='https://db-ip.com'>IP geolocation by DB-IP</a></small>
 </div>

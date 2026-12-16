@@ -4,11 +4,11 @@
 {% endblock %}
 
 {% block content %}
-<div id="team-info-edit-modal" class="modal fade">
-	<div class="modal-dialog">
+<div id="team-info-edit-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="team-info-edit-modal-title">
+	<div class="modal-dialog dee-dialog-wide">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h2 class="modal-action h5 mb-0">Edit Team</h2>
+				<h2 id="team-info-edit-modal-title" class="modal-title modal-action">Edit team</h2>
 				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 					<span aria-hidden="true">&times;</span>
 				</button>
@@ -20,26 +20,28 @@
 	</div>
 </div>
 
-<div id="team-add-modal" class="modal fade">
+<div id="team-add-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="team-add-modal-title">
 	<div class="modal-dialog modal-lg">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h2 class="modal-action h5 mb-0">Add Team Members</h2>
+				<h2 id="team-add-modal-title" class="modal-title modal-action">Add team members</h2>
 				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 					<span aria-hidden="true">&times;</span>
 				</button>
 			</div>
-			<div class="modal-body clearfix">
+			<div class="modal-body"></div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
 			</div>
 		</div>
 	</div>
 </div>
 
-<div id="team-invite-modal" class="modal fade">
+<div id="team-invite-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="team-invite-modal-title">
 	<div class="modal-dialog">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h2 class="modal-action h5 mb-0">Team Invite</h2>
+				<h2 id="team-invite-modal-title" class="modal-title modal-action">Team invite</h2>
 				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 					<span aria-hidden="true">&times;</span>
 				</button>
@@ -59,21 +61,24 @@
 							</div>
 						</div>
 						<small class="form-text text-muted">
-							Share this link for users to join this team
+							Share this link with the people you want to invite.
 						</small>
 					</div>
 				</form>
 				{% endwith %}
 			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Close</button>
+			</div>
 		</div>
 	</div>
 </div>
 
-<div id="team-statistics-modal" class="modal fade">
+<div id="team-statistics-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="team-statistics-modal-title">
 	<div class="modal-dialog modal-xl">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h2 class="modal-action h5 mb-0">Team Statistics</h2>
+				<h2 id="team-statistics-modal-title" class="modal-title modal-action">Team statistics</h2>
 				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 					<span aria-hidden="true">&times;</span>
 				</button>
@@ -81,15 +86,18 @@
 			<div class="modal-body clearfix">
 				{% include "admin/modals/teams/statistics.html" %}
 			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Close</button>
+			</div>
 		</div>
 	</div>
 </div>
 
-<div id="team-captain-modal" class="modal fade">
+<div id="team-captain-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="team-captain-modal-title">
 	<div class="modal-dialog">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h2 class="modal-action h5 mb-0">Choose Captain</h2>
+				<h2 id="team-captain-modal-title" class="modal-title modal-action">Choose captain</h2>
 				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 					<span aria-hidden="true">&times;</span>
 				</button>
@@ -101,11 +109,11 @@
 	</div>
 </div>
 
-<div id="team-award-modal" class="modal fade">
-	<div class="modal-dialog">
+<div id="team-award-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="team-award-modal-title">
+	<div class="modal-dialog dee-dialog-wide">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h2 class="modal-action h5 mb-0">Award Team Member</h2>
+				<h2 id="team-award-modal-title" class="modal-title modal-action">Award team member</h2>
 				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 					<span aria-hidden="true">&times;</span>
 				</button>
@@ -135,17 +143,20 @@
 	</select>
 </template>
 
-<div id="team-addresses-modal" class="modal fade">
+<div id="team-addresses-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="team-addresses-modal-title">
 	<div class="modal-dialog modal-xl">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h2 class="modal-action h5 mb-0">IP Addresses</h2>
+				<h2 id="team-addresses-modal-title" class="modal-title modal-action">IP addresses</h2>
 				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 					<span aria-hidden="true">&times;</span>
 				</button>
 			</div>
 			<div class="modal-body clearfix">
 				{% include "admin/modals/teams/addresses.html" %}
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Close</button>
 			</div>
 		</div>
 	</div>
@@ -246,7 +257,7 @@
 				<thead>
 				<tr>
 					<th class="text-center">Role</th>
-					<th>User name</th>
+					<th class="dee-record-col">User</th>
 					<th>Email</th>
 					<th class="num">Score</th>
 					<th class="text-center"><span class="sr-only">Actions</span></th>
@@ -268,7 +279,7 @@
 								{{ member.name }}
 							</a>
 						</td>
-						<td class="team-email" data-href="{{ url_for('admin.users_detail', user_id=member.id) }}">
+						<td class="team-email dee-email-col" data-href="{{ url_for('admin.users_detail', user_id=member.id) }}">
 							<a href="mailto:{{ member.email }}" target="_blank">
 								{{ member.email }}
 							</a>
@@ -297,13 +308,13 @@
 		   aria-controls="nav-solves" aria-selected="true">Solves</a>
 
 		<a class="nav-item nav-link" id="nav-wrong-tab" data-toggle="tab" href="#nav-wrong" role="tab"
-		   aria-controls="nav-wrong" aria-selected="false">Fails</a>
+		   aria-controls="nav-wrong" aria-selected="false">Incorrect</a>
 
 		<a class="nav-item nav-link" id="nav-awards-tab" data-toggle="tab" href="#nav-awards" role="tab"
 		   aria-controls="nav-awards" aria-selected="false">Awards</a>
 
 		<a class="nav-item nav-link" id="nav-missing-tab" data-toggle="tab" href="#nav-missing" role="tab"
-		   aria-controls="nav-missing" aria-selected="false">Missing</a>
+		   aria-controls="nav-missing" aria-selected="false">Unsolved</a>
 	</nav>
 
 	<div class="tab-content" id="nav-tabContent">
@@ -331,7 +342,7 @@
 								<th class="sort-col">Submitted</th>
 								<th class="sort-col">Category</th>
 								<th class="sort-col num">Value</th>
-								<th class="sort-col text-center">Time</th>
+								<th class="sort-col text-right">Time</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -350,7 +361,7 @@
 										{{ solve.challenge.name }}
 									</a>
 								</td>
-								<td class="text-center">
+								<td class="dee-record-col">
 									<a href="{{ url_for("admin.users_detail", user_id=solve.user_id) }}">
 										{{ solve.user.name }}
 									</a>
@@ -358,7 +369,7 @@
 								<td class="flag" id="{{ solve.id }}"><pre>{{ solve.provided }}</pre></td>
 								<td>{{ solve.challenge.category }}</td>
 								<td class="num">{{ solve.challenge.value }}</td>
-								<td class="text-center solve-time">
+								<td class="text-right solve-time">
 									<span data-time="{{ solve.date | isoformat }}"></span>
 								</td>
 							</tr>
@@ -395,7 +406,7 @@
 								<th class="sort-col">Challenge</th>
 								<th class="sort-col">User</th>
 								<th class="sort-col">Submitted</th>
-								<th class="sort-col text-center">Time</th>
+								<th class="sort-col text-right">Time</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -414,13 +425,13 @@
 										{{ fail.challenge.name }}
 									</a>
 								</td>
-								<td class="text-center">
+								<td class="dee-record-col">
 									<a href="{{ url_for("admin.users_detail", user_id=fail.user_id) }}">
 										{{ fail.user.name }}
 									</a>
 								</td>
 								<td class="flag" id="{{ fail.id }}"><pre>{{ fail.provided }}</pre></td>
-								<td class="text-center solve-time">
+								<td class="text-right solve-time">
 									<span data-time="{{ fail.date | isoformat }}"></span>
 								</td>
 							</tr>
@@ -454,7 +465,7 @@
 							<th class="sort-col">Name</th>
 							<th class="sort-col">User</th>
 							<th class="sort-col">Description</th>
-							<th class="sort-col text-center">Date</th>
+							<th class="sort-col text-right">Date</th>
 							<th class="sort-col num">Value</th>
 							<th class="sort-col">Category</th>
 							<th class="sort-col text-center">Icon</th>
@@ -469,13 +480,13 @@
 									</div>
 								</td>
 								<td class="chal" id="{{ award.id }}">{{ award.name }}</td>
-								<td class="text-center">
+								<td class="dee-record-col">
 									<a href="{{ url_for("admin.users_detail", user_id=award.user_id) }}">
 										{{ award.user.name }}
 									</a>
 								</td>
-								<td class=""><pre>{{ award.description }}</pre></td>
-								<td class="text-center solve-time">
+								<td class="dee-award-description">{{ award.description }}</td>
+								<td class="text-right solve-time">
 									<span data-time="{{ award.date | isoformat }}"></span>
 								</td>
 								<td class="num">{{ award.value }}</td>
@@ -542,13 +553,10 @@
 
 	</section>
 
-	<div class="row">
-		<div class="col-md-12">
-			<h2 class="h5"><label for="comment-input">Comments</label></h2>
-			<div id="comment-box">
-			</div>
-		</div>
-	</div>
+	<section class="dee-card dee-card-body dee-comments">
+		<h2 class="h5"><label for="comment-input">Comments</label></h2>
+		<div id="comment-box"></div>
+	</section>
 </div>
 
 {% endblock %}

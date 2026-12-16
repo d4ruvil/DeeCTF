@@ -11,6 +11,9 @@
 	<div id="results" role="status">
 
 	</div>
-	{{ form.submit(class="btn btn-primary float-right") }}
+	<div class="modal-footer">
+		<button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+		{{ form.submit(class="btn btn-primary float-right") }}
+	</div>
 </form>
 {% endwith %}

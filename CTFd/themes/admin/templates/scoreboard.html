@@ -8,8 +8,8 @@
 			<p class="dee-page-sub">Review standings and choose which accounts appear publicly.</p>
 		</div>
 		<div class="dee-page-actions dee-toolbar py-0">
-			<button type="button" class="btn btn-outline-secondary" id="scoreboard-edit-button" data-toggle="tooltip" title="Hide/Unhide Accounts">
-				Change selected visibility
+			<button type="button" class="btn btn-outline-secondary" id="scoreboard-edit-button" data-toggle="tooltip" title="Change visibility for selected accounts">
+				Edit visibility
 			</button>
 		</div>
 	</div>
@@ -19,14 +19,14 @@
 	{% if Configs.user_mode == UserModeTypes.TEAMS %}
 	<div class="row pb-3">
 		<div class="col-md-12">
-			<ul class="nav nav-tabs nav-fill dee-tabs" role="tablist">
+			<ul class="nav nav-tabs nav-fill dee-tabs" role="tablist" aria-label="Scoreboard view">
 				<li class="nav-item">
-					<a class="nav-link active" data-toggle="tab" href="#standings" role="tab">
+					<a class="nav-link active" data-toggle="tab" href="#standings" role="tab" aria-controls="standings" aria-selected="true">
 						Teams
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" data-toggle="tab" href="#user-standings" role="tab">
+					<a class="nav-link" data-toggle="tab" href="#user-standings" role="tab" aria-controls="user-standings" aria-selected="false">
 						Users
 					</a>
 				</li>

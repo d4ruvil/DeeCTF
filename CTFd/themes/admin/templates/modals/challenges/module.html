@@ -1,17 +1,16 @@
 <form id="challenge-module-form">
 	<div class="form-group">
 		<label for="challenge-module-select">
-			Module
-			<br>
-			<small class="form-text text-muted">
-				Challenges assigned to modules can only be seen by members of the audiences linked to that module. Leave unassigned to keep the challenge visible to everyone.
-			</small>
+			Restrict access by module
 		</label>
 		<select class="form-control custom-select w-100" id="challenge-module-select" name="module_id">
-			<option value="">none - ungrouped, visible to everyone</option>
+			<option value="">Unassigned · visible to everyone</option>
 		</select>
+		<small class="form-text">Only members of the audiences linked to this module can see the challenge.</small>
 	</div>
-	<button type="submit" class="btn btn-primary">Save</button>
+	<div class="dee-form-actions">
+		<button type="submit" class="btn btn-primary">Save module</button>
+	</div>
 </form>
 
 <script>

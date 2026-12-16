@@ -30,122 +30,75 @@
 			{% set format = page.format if page is defined %}
 			{% with form = Forms.pages.PageEditForm(content=content, format=format) %}
 			<form class="dee-card dee-card-body clearfix dee-page-form" id="page-edit" method="POST">
-				<div class="form-group">
-					<div class="row">
-						<div class="col-md-12">
-							{% set title = page.title if page is defined %}
-							<b inert>{{ form.title.label }}</b>
-							<label class="d-block mb-0"><span class="sr-only">Title</span>{{ form.title(class="form-control radius", id="route", placeholder="Title", value=title or "") }}</label>
-							<small class="form-text text-muted">
-								{{ form.title.description }}
-							</small>
-						</div>
+				<div class="dee-fields">
+					<div class="form-group">
+						{% set title = page.title if page is defined %}
+						<b inert hidden>{{ form.title.label }}</b>
+						<label class="d-block mb-0"><span class="d-block mb-2">Title</span>{{ form.title(class="form-control radius", id="route", placeholder="Title", value=title or "") }}</label>
+						<small class="form-text text-muted">{{ form.title.description }}</small>
+					</div>
+					<div class="form-group">
+						{% set route = page.route if page is defined %}
+						<b inert hidden>{{ form.route.label }}</b>
+						<label class="d-block mb-0"><span class="d-block mb-2">Route</span>{{ form.route(class="form-control radius", placeholder="Route", value=route) }}</label>
+						<small class="form-text text-muted">{{ form.route.description }}</small>
+					</div>
+					<div class="form-group">
+						<b>{{ form.format.label }}</b>
+						{{ form.format(class="form-control custom-select", value=format) }}
+						<small class="form-text text-muted">{{ form.format.description }}</small>
+					</div>
+					<div class="form-group">
+						<b>{{ form.link_target.label }}</b>
+						{{ form.link_target(class="form-control custom-select", placeholder="Target", value=format) }}
+						<small class="form-text text-muted">{{ form.link_target.description }}</small>
 					</div>
 				</div>
+				<div class="dee-publish-options" role="group" aria-label="Publishing">
+					<strong>Publishing</strong>
+					<div class="form-group form-check form-check-inline">
+						{% set draft = page is defined and page.draft == True %}
+						{{ form.draft(class="form-check-input", checked=draft) }}
+						{{ form.draft.label(class="form-check-label") }}
+					</div>
 
-				<div class="form-group">
-					<div class="row">
-						<div class="col-md-12">
-							{% set route = page.route if page is defined %}
-							<b inert>{{ form.route.label }}</b>
-							<label class="d-block mb-0"><span class="sr-only">Route</span>{{ form.route(class="form-control radius", placeholder="Route", value=route) }}</label>
-							<small class="form-text text-muted">
-								{{ form.route.description }}
-							</small>
-						</div>
+					<div class="form-group form-check form-check-inline">
+						{% set hidden = page is defined and page.hidden == True %}
+						{{ form.hidden(class="form-check-input", checked=hidden) }}
+						{{ form.hidden.label(class="form-check-label") }}
+					</div>
+
+					<div class="form-group form-check form-check-inline">
+						{% set auth_required = page is defined and page.auth_required == True %}
+						{{ form.auth_required(class="form-check-input", checked=auth_required) }}
+						{{ form.auth_required.label(class="form-check-label") }}
 					</div>
 				</div>
-
-				<div class="form-group">
-					<div class="row">
-						<div class="col-md-6">
-							<b>{{ form.format.label }}</b>
-							{{ form.format(class="form-control custom-select", value=format) }}
-							<small class="form-text text-muted">
-								{{ form.format.description }}
-							</small>
-						</div>
-						<div class="col-md-6">
-							<b>{{ form.link_target.label }}</b>
-							{{ form.link_target(class="form-control custom-select", placeholder="Target", value=format) }}
-							<small class="form-text text-muted">
-								{{ form.link_target.description }}
-							</small>
-						</div>
-					</div>
+				<div class="dee-editor-tools">
+					<ul class="nav nav-tabs dee-tabs" role="tablist" id="content-edit" aria-label="Page content">
+						<li class="nav-item active" role="presentation">
+							<a class="nav-link active" href="#content-write" aria-controls="content-write" role="tab" aria-selected="true"
+							   data-toggle="tab">Write</a>
+						</li>
+						<li class="nav-item" role="presentation">
+							<a class="nav-link preview-page" href="#" title="Preview in a new tab">Preview <i class="fas fa-external-link-alt" aria-hidden="true"></i><span class="sr-only"> in a new tab</span></a>
+						</li>
+					</ul>
+					<button type="button" class="btn btn-outline-secondary" id="media-button">Media library</button>
+					<a href="{{ url_for('admin.help_page', _anchor='variables') }}" target="_blank" rel="noopener">Page variables<span class="sr-only"> (opens in a new tab)</span></a>
 				</div>
-
-				<div class="form-group">
-					<div class="row">
-						<div class="col-md-12">
-
-							<h2 class="h5">Content</h2>
-							<small class="form-text text-muted">Write the page in the selected format. Preview opens in a new tab.</small>
-
-							<ul class="nav nav-tabs dee-tabs" role="tablist" id="content-edit">
-								<li class="nav-item active" role="presentation">
-									<a class="nav-link active" href="#content-write" aria-controls="content-write" role="tab"
-									data-toggle="tab">Write</a>
-								</li>
-								<li class="nav-item" role="presentation">
-									<a class="nav-link preview-page" href="#">Preview</a>
-								</li>
-							</ul>
-
-							<div class="tab-content">
-								<div role="tabpanel" class="tab-pane active" id="content-write">
-
-									<div class="dee-toolbar dee-publish-options">
-										<div class="btn-group btn-group-sm">
-											<div class="btn-group">
-												<button type="button" class="btn btn-outline-secondary" id="media-button">
-													<i class="fas fa-camera-retro"></i>
-													Media library
-												</button>
-											</div>
-										</div>
-
-										<div class="form-group form-check form-check-inline">
-											{% set draft = page is defined and page.draft == True %}
-											{{ form.draft(class="form-check-input", checked=draft) }}
-											{{ form.draft.label(class="form-check-label") }}
-										</div>
-
-										<div class="form-group form-check form-check-inline">
-											{% set hidden = page is defined and page.hidden == True %}
-											{{ form.hidden(class="form-check-input", checked=hidden) }}
-											{{ form.hidden.label(class="form-check-label") }}
-										</div>
-
-										<div class="form-group form-check form-check-inline">
-											{% set auth_required = page is defined and page.auth_required == True %}
-											{{ form.auth_required(class="form-check-input", checked=auth_required) }}
-											{{ form.auth_required.label(class="form-check-label") }}
-										</div>
-									</div>
-
-									<small class="form-text text-muted text-right">
-										<a href="{{ url_for('admin.help_page', _anchor='variables') }}" target="_blank">DeeCTF page variables</a>
-										<i class="far fa-question-circle pr-2"></i>
-									</small>
-
-									<div class="form-group dee-code-editor">
-										<label class="sr-only" for="admin-pages-editor">Page content</label>
-										{{ form.content(id="admin-pages-editor", class="d-none") }}
-									</div>
-
-									<div class="dee-form-actions">
-										{{ form.nonce() }}
-										<button class="btn btn-primary" id="save-page">
-											Save page
-										</button>
-									</div>
-								</div>
-								<div role="tabpanel" class="tab-pane content" id="content-preview">
-								</div>
-							</div>
+				<div class="tab-content">
+					<div role="tabpanel" class="tab-pane active" id="content-write">
+						<div class="form-group dee-code-editor">
+							<label class="sr-only" for="admin-pages-editor">Page content</label>
+							{{ form.content(id="admin-pages-editor", class="d-none") }}
+						</div>
+						<div class="dee-form-actions">
+							{{ form.nonce() }}
+							<button class="btn btn-primary" id="save-page">Save page</button>
 						</div>
 					</div>
+					<div role="tabpanel" class="tab-pane content" id="content-preview"></div>
 				</div>
 			</form>
 			{% endwith %}
@@ -153,13 +106,10 @@
 	</div>
 
 	{% if page is defined %}
-	<div class="row mt-3">
-		<div class="col-md-12">
-			<h2 class="h5"><label for="comment-input">Comments</label></h2>
-			<div id="comment-box">
-			</div>
-		</div>
-	</div>
+	<section class="dee-card dee-card-body dee-comments mt-4">
+		<h2 class="h5"><label for="comment-input">Comments</label></h2>
+		<div id="comment-box"></div>
+	</section>
 	{% endif %}
 </div>
 {% endblock %}

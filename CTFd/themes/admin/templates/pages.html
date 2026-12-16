@@ -34,8 +34,8 @@
 							<input type="checkbox" aria-label="Select all rows" class="form-check-input" id="pages-bulk-select" autocomplete="off" data-checkbox-all>&nbsp;
 						</div>
 					</th>
-					<th class="sort-col">Title</th>
-					<th class="sort-col">Route</th>
+					<th class="sort-col dee-record-col">Title</th>
+					<th class="sort-col dee-record-col">Route</th>
 					<th class="sort-col text-center">Access</th>
 					<th class="sort-col text-center">Navigation</th>
 					<th class="sort-col text-center">Status</th>
@@ -61,14 +61,14 @@
 							{% if page.auth_required %}
 								<span class="dee-badge is-accent">Sign-in required</span>
 							{% else %}
-								<span class="text-muted">Public</span>
+								<span class="dee-badge is-muted">Public</span>
 							{% endif %}
 						</td>
 						<td class="text-center">
 							{% if page.hidden %}
 								<span class="dee-badge is-muted">Hidden</span>
 							{% else %}
-								<span class="text-muted">Visible</span>
+								<span class="dee-badge is-accent">Visible</span>
 							{% endif %}
 						</td>
 						<td class="text-center">

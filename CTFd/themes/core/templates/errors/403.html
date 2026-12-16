@@ -5,10 +5,10 @@
 <div class="container">
 	<div class="row">
 		<div class="col-md-12">
-			<div class="dee-error">
+			<div class="dee-error" aria-label="Page error">
 				<h1 class="dee-error-code">403</h1>
                 <p>{{ error }}</p>
-                <a class="btn btn-primary mt-3" href="{{ url_for('views.static_html', route='/') }}">Return home</a>
+                <a class="btn btn-primary" href="{{ url_for('views.static_html', route='/') }}">Return home</a>
 			</div>
 		</div>
 	</div>

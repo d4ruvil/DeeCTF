@@ -9,16 +9,47 @@
   </div>
 </div>
 <div class="container pb-5">
-  <div class="dee-card dee-card-body">
-    <p>Use <a href="{{ url_for('admin.config') }}">Config</a> to set the event name, dates, registration and visibility. Use Pages to edit the homepage at <code>index</code>.</p>
-    <h2 class="h5 mt-4" id="variables">Page variables</h2>
-    <p>Insert <code>{ctf_name}</code> or <code>{ctf_description}</code> in page text to show the current event details. Use <code>{ctf_start}</code>, <code>{ctf_freeze}</code> and <code>{ctf_end}</code> for configured times.</p>
-    <h2 class="h5 mt-4" id="csv">CSV imports</h2>
-    <p>Export a full backup first. In Config, open Backup and choose the import type that matches your file. DeeCTF reads the first row as column names. Save your file as UTF-8 CSV. A table export may need different columns before import.</p>
-    <h2 class="h5 mt-4" id="emails">Email</h2>
-    <p>Enter the sender address, server hostname, port and authentication settings supplied by your email provider. Match the encryption setting to the port. Keep the confirmation and reset links in their respective templates.</p>
-    <h2 class="h5 mt-4" id="mlc">MajorLeagueCyber</h2>
-    <p>Register the event with MajorLeagueCyber. Copy the client ID and client secret into the corresponding fields in Config, then save the settings.</p>
+  <div class="dee-help">
+    <nav aria-label="Help topics">
+      <a href="#overview">Event setup</a>
+      <a href="#variables">Page variables</a>
+      <a href="#csv">CSV imports</a>
+      <a href="#emails">Email</a>
+      <a href="#mlc">MajorLeagueCyber</a>
+    </nav>
+    <article class="dee-card dee-card-body">
+      <section>
+        <h2>Event setup</h2>
+        <p>In <a href="{{ url_for('admin.config') }}">Config</a>, set the event name, dates, registration and visibility. To change the homepage, edit the <code>index</code> route in Pages.</p>
+      </section>
+      <section>
+        <h2 id="variables">Page variables</h2>
+        <p>Insert these variables in page content to display the current event details.</p>
+        <dl>
+          <dt><code>{ctf_name}</code></dt><dd>Event name</dd>
+          <dt><code>{ctf_description}</code></dt><dd>Event description</dd>
+          <dt><code>{ctf_start}</code></dt><dd>Start time</dd>
+          <dt><code>{ctf_freeze}</code></dt><dd>Scoreboard freeze time</dd>
+          <dt><code>{ctf_end}</code></dt><dd>End time</dd>
+        </dl>
+      </section>
+      <section>
+        <h2 id="csv">CSV imports</h2>
+        <ol>
+          <li>Export a full backup from Config.</li>
+          <li>Save the file as UTF-8 CSV with column names in the first row. Check the columns even if you exported the file from a table.</li>
+          <li>Open Backup in Config and choose the import type that matches your file.</li>
+        </ol>
+      </section>
+      <section>
+        <h2 id="emails">Email</h2>
+        <p>Enter the sender address, server hostname, port and credentials from your email provider. Match the encryption setting to the port. Keep the confirmation and reset links in their respective templates.</p>
+      </section>
+      <section>
+        <h2 id="mlc">MajorLeagueCyber</h2>
+        <p>Register the event with MajorLeagueCyber. Copy the client ID and client secret into Config and save your settings.</p>
+      </section>
+    </article>
   </div>
 </div>
 {% endblock %}

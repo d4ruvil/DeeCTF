@@ -4,13 +4,13 @@
 <div class="container">
 	<div class="dee-page-header">
 		<div>
-			<h1>New Audience</h1>
+			<h1>Create audience</h1>
 			<p class="dee-page-sub">Create a group before adding members and linking modules.</p>
 		</div>
 	</div>
 </div>
 <div class="container">
-	<form class="dee-card dee-card-body" id="audience-create-form">
+	<form class="dee-card dee-card-body dee-form-panel" id="audience-create-form">
 		<div class="form-group">
 			<label for="name">Name</label>
 			<input class="form-control" id="name" name="name" type="text" required>
@@ -19,7 +19,9 @@
 			<label for="description">Description</label>
 			<textarea class="form-control" id="description" name="description" rows="3"></textarea>
 		</div>
-		<button type="submit" class="btn btn-primary">Create</button>
+		<div class="dee-form-actions">
+			<button type="submit" class="btn btn-primary">Create audience</button>
+		</div>
 	</form>
 </div>
 {% endblock %}

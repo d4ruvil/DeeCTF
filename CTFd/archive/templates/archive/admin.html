@@ -10,37 +10,37 @@
   </div>
 </div>
 
-<div class="container pb-5">
-  <div class="row">
-    <div class="col-xl-6 mb-4">
+<div class="container dee-archive">
+  <div class="dee-settings-pair">
+    <div>
       <form method="POST" class="dee-card dee-card-body h-100">
         <h2 class="h4">Archive contents</h2>
         <p class="text-muted">The archive excludes flags, emails, IP addresses and hidden or banned accounts.</p>
         <input type="hidden" name="nonce" value="{{ Session.nonce }}">
         <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="writeups" id="a-w" checked><label class="form-check-label" for="a-w">Include accepted writeups (text only)</label></div>
-        <button class="btn btn-primary"><i class="fas fa-file-archive"></i> Build static archive</button>
+        <div class="dee-form-actions"><button class="btn btn-primary">Build archive</button></div>
       </form>
     </div>
-    <div class="col-xl-6 mb-4">
+    <div>
       <aside class="dee-card dee-card-body h-100">
         <h2 class="h4">Scoreboard freeze</h2>
         <p>The archived scoreboard and timeline use the public scoreboard’s freeze time.</p>
-        <p class="text-muted mb-0">Set the end and freeze times in
-        <a href="{{ url_for('admin.config') }}#ctftime">Config → Start/End time</a>, or <a href="{{ url_for('admin.config') }}#pause">pause</a> the CTF. After the event ends, submissions close. Enable “View after CTF” to keep challenges readable.</p>
+        <p class="text-muted mb-0">Set the freeze and end times in
+        <a href="{{ url_for('admin.config') }}#ctftime">Config</a> or <a href="{{ url_for('admin.config') }}#pause">pause the event</a>. After the event ends, submissions close. Enable “View after CTF” to keep challenges readable.</p>
       </aside>
     </div>
   </div>
 
-  <div id="a-job" class="mb-4" {% if not job %}hidden{% endif %}>
-    <h5>Build <span id="a-state" class="dee-badge is-accent">running</span></h5>
-    <pre id="a-log" class="dee-card p-2" style="max-height:300px;overflow:auto"></pre>
+  <div id="a-job" class="dee-card dee-job mb-4" {% if not job %}hidden{% endif %}>
+    <h2 class="dee-card-header">Archive build <span role="status" id="a-state" class="dee-badge is-accent">Running</span></h2>
+    <pre id="a-log" class="mb-0" tabindex="0" aria-label="Progress log"></pre>
   </div>
 
   <section class="dee-card mb-4">
     <div class="dee-card-header"><h2>Archives</h2></div>
-    <div class="table-responsive border-0 mb-0">
+    <div class="table-responsive border-0 mb-0" tabindex="0" role="region" aria-label="Available archives">
       <table class="table dee-table">
-        <thead><tr><th>File</th><th class="num">Size</th><th>Built</th><th></th></tr></thead>
+        <thead><tr><th>File</th><th class="num">Size</th><th>Built</th><th><span class="sr-only">Actions</span></th></tr></thead>
         <tbody>
         {% for name, size, when in files %}
           <tr><td><a href="{{ url_for('archive.download', name=name) }}">{{ name }}</a></td><td class="num text-nowrap">{{ (size / 1048576) | round(2) }} MB</td><td>{{ when }}</td>
@@ -48,7 +48,7 @@
               <input type="hidden" name="nonce" value="{{ Session.nonce }}"><input type="hidden" name="action" value="delete"><input type="hidden" name="name" value="{{ name }}">
               <button class="btn btn-sm btn-outline-danger">Delete</button></form></td></tr>
         {% else %}
-          <tr><td colspan="4" class="dee-empty text-left text-md-center py-3">No archives yet.</td></tr>
+          <tr><td colspan="4" class="dee-empty">Build an archive above to download an offline copy.</td></tr>
         {% endfor %}
         </tbody>
       </table>

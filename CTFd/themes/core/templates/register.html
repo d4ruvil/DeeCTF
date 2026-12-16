@@ -3,7 +3,7 @@
 {% block content %}
 <div class="dee-auth-screen">
 {% include "components/auth_brand.html" %}
-<section class="dee-auth-form">
+<section class="dee-auth-form dee-register-form">
   <div class="dee-page-header">
     <div class="container">
       <h1>
@@ -35,10 +35,10 @@
           <form method="post" accept-charset="utf-8" role="form">
 
             <div class="mb-3">
-              <b>
+              <div class="dee-required-label">
                 {{ form.name.label(class="form-label") }}
                 <span class="text-danger">*</span>
-              </b>
+              </div>
               {{ form.name(class="form-control", value=name, autocomplete="username") }}
               <small class="form-text text-muted">
                 {% trans %}Other players can see this name.{% endtrans %}
@@ -46,10 +46,10 @@
             </div>
 
             <div class="mb-3">
-              <b>
+              <div class="dee-required-label">
                 {{ form.email.label(class="form-label") }}
                 <span class="text-danger">*</span>
-              </b>
+              </div>
               {{ form.email(class="form-control", value=email, autocomplete="email") }}
               <small class="form-text text-muted">
                 {% trans %}Your email stays private.{% endtrans %}
@@ -57,10 +57,10 @@
             </div>
 
             <div class="mb-3">
-              <b>
+              <div class="dee-required-label">
                 {{ form.password.label(class="form-label") }}
                 <span class="text-danger">*</span>
-              </b>
+              </div>
               {{ form.password(class="form-control", value=password, autocomplete="new-password") }}
               <small class="form-text text-muted">
                 {% trans %}Use a password unique to this event.{% endtrans %}

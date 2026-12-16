@@ -20,19 +20,19 @@
         <div class="dee-profile-meta">
           {% if user.oauth_id %}
             <a href="https://majorleaguecyber.org/u/{{ user.name }}">
-              <span class="d-inline-block"><span class="badge rounded-pill bg-primary">{% trans %}Official{% endtrans %}</span></span>
+              <span class="d-inline-block"><span class="badge bg-primary">{% trans %}Official{% endtrans %}</span></span>
             </a>
           {% endif %}
 
           {% if user.affiliation %}
             <span class="d-inline-block">
-              <span class="badge rounded-pill bg-primary">{{ user.affiliation }}</span>
+              <span class="badge bg-primary">{{ user.affiliation }}</span>
             </span>
           {% endif %}
 
           {% if user.country %}
             <span class="d-inline-block">
-              <span class="badge rounded-pill bg-primary">
+              <span class="badge bg-primary">
                   <i aria-hidden="true" class="flag-{{ user.country.lower() }}"></i>
                   {{ lookup_country_code(user.country) }}
               </span>
@@ -78,7 +78,7 @@
       <div class="dee-profile-website">
         {% if user.website %}
           <a href="{{ user.website }}" target="_blank" style="color: inherit;" rel="noopener">
-            <i
+            <span class="visually-hidden">Website</span><i
                 class="fas fa-external-link-alt fa-2x px-2" data-toggle="tooltip" data-placement="top"
                 title="{{ user.website }}"
             ></i>
@@ -101,7 +101,7 @@
             <h3>{% trans %}Awards{% endtrans %}</h3>
           </div>
           {% for award in awards %}
-            <div class="col-md-3 col-sm-6">
+            <div class="col-md-3 col-sm-6 dee-award">
               <p class="text-center">
                 <i class="award-icon award-{{ award.icon }} fa-2x"></i>
                 <br>
@@ -215,8 +215,8 @@
         </div>
       </div>
     {% else %}
-      <div class="row min-vh-25">
-        <h3 class="opacity-50 text-center w-100 justify-content-center align-self-center">
+      <div class="row min-vh-25 dee-empty-state">
+        <h3 class="text-center w-100 justify-content-center align-self-center">
           {% trans %}No solves yet{% endtrans %}
         </h3>
       </div>

@@ -7,8 +7,8 @@
 				</div>
 			</th>
 			<th class="sort-col num">Place</th>
-			<th class="sort-col">User</th>
-			<th class="sort-col">Bracket</th>
+			<th class="sort-col dee-record-col">User</th>
+			<th class="sort-col dee-bracket">Bracket</th>
 			<th class="num sort-col">Score</th>
 			<th class="sort-col">Visibility</th>
 		</tr>
@@ -41,12 +41,12 @@
 			<td class="dee-optional">
 				<span class="dee-badge is-muted">{{ standing.bracket_name }}</span>
 			</td>
-			<td class="num">{{ standing.score }}</td>
+			<td class="num font-weight-bold">{{ standing.score }}</td>
 			<td>
 				{% if standing.hidden %}
-					<span class="dee-badge is-danger">hidden</span>
+					<span class="dee-badge is-danger">Hidden</span>
 				{% else %}
-					<span class="dee-badge is-success">visible</span>
+					<span class="dee-badge is-success">Visible</span>
 				{% endif %}
 			</td>
 		</tr>

@@ -10,32 +10,32 @@
   </div>
 </div>
 
-<div class="container pb-5">
+<div class="container dee-writeups">
   <form method="POST" class="dee-card dee-card-body mb-4">
     <h2 class="h4">Submission rules</h2>
     <p class="text-muted">Set the deadline, prize requirements and accepted formats.</p>
     <input type="hidden" name="nonce" value="{{ Session.nonce }}">
     <input type="hidden" name="action" value="settings">
     <div class="custom-control custom-switch mb-3"><input class="custom-control-input" type="checkbox" name="enabled" id="w-en" {% if c.writeups_enabled %}checked{% endif %}><label class="custom-control-label" for="w-en"><b>Enable writeups</b></label></div>
-    <div class="form-row mt-2">
+    <div class="form-row align-items-end">
       <div class="form-group col-md-6"><label for="wr-top-n">Top ranks requiring writeups <small class="text-muted">(0 for none)</small></label><input aria-label="Top ranks requiring a writeup for prizes" type="number" min="0" id="wr-top-n" name="top_n" class="form-control" value="{{ c.writeups_top_n }}"></div>
       <div class="form-group col-md-6"><label for="wr-deadline">Deadline in UTC <small class="text-muted">(optional)</small></label><input aria-label="Deadline in UTC" type="datetime-local" id="wr-deadline" name="deadline" class="form-control" value="{{ deadline }}"></div>
-      <div class="form-group col-md-4"><label for="wr-scope">One writeup</label><select aria-label="Writeup scope" id="wr-scope" name="scope" class="form-control">
-        <option value="challenge" {% if c.writeups_scope == 'challenge' %}selected{% endif %}>per challenge</option>
-        <option value="team" {% if c.writeups_scope == 'team' %}selected{% endif %}>per team</option></select></div>
+      <div class="form-group col-md-4"><label for="wr-scope">Submission scope</label><select aria-label="Writeup scope" id="wr-scope" name="scope" class="form-control">
+        <option value="challenge" {% if c.writeups_scope == 'challenge' %}selected{% endif %}>Per challenge</option>
+        <option value="team" {% if c.writeups_scope == 'team' %}selected{% endif %}>Per team</option></select></div>
       <div class="form-group col-md-4"><label for="wr-formats">Formats</label><select aria-label="Formats" id="wr-formats" name="formats" class="form-control">
-        <option value="both" {% if c.writeups_formats == 'both' %}selected{% endif %}>text and file</option>
-        <option value="text" {% if c.writeups_formats == 'text' %}selected{% endif %}>markdown text</option>
-        <option value="file" {% if c.writeups_formats == 'file' %}selected{% endif %}>file (pdf/md/zip)</option></select></div>
+        <option value="both" {% if c.writeups_formats == 'both' %}selected{% endif %}>Text and file</option>
+        <option value="text" {% if c.writeups_formats == 'text' %}selected{% endif %}>Markdown text</option>
+        <option value="file" {% if c.writeups_formats == 'file' %}selected{% endif %}>PDF, Markdown or ZIP file</option></select></div>
       <div class="form-group col-md-4"><label for="wr-max-mb">Max file size (MB)</label><input aria-label="Maximum file size in MB" type="number" min="1" max="500" id="wr-max-mb" name="max_mb" class="form-control" value="{{ c.writeups_max_mb }}"></div>
     </div>
     <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="public" id="w-pub" {% if c.writeups_public %}checked{% endif %}><label class="form-check-label" for="w-pub">Show <a href="{{ url_for('writeups.public') }}">accepted writeups</a> to everyone after the event</label></div>
-    <button class="btn btn-primary mt-2">Save settings</button>
+    <div class="dee-form-actions"><button class="btn btn-primary">Save settings</button></div>
   </form>
 
   {% if missing %}
   <div class="alert alert-danger">
-    <b>Top {{ c.writeups_top_n }} without a writeup</b> (check these before prizes; it helps spot AI or shared solutions):
+    <strong>Missing writeups in the top {{ c.writeups_top_n }}</strong> · Check eligibility before awarding prizes.
     {% for rank, id, name in missing %}<span class="dee-badge is-danger ml-1">#{{ rank }} {{ name }}</span>{% endfor %}
   </div>
   {% elif c.writeups_top_n %}
@@ -45,7 +45,7 @@
   <section class="dee-card mb-4">
     <div class="dee-card-header">
       <h2>All writeups <span class="dee-badge is-muted">{{ ws | length }}</span></h2>
-      <form method="GET" class="dee-toolbar form-inline py-0 mw-100">
+      <form method="GET" class="dee-toolbar dee-filters py-0 mw-100">
         <select aria-label="Team" name="account" class="form-control mw-100"><option value="">All teams</option>
           {% for id, n in names | dictsort(by='value') %}<option value="{{ id }}" {% if acc == id %}selected{% endif %}>{{ n }}</option>{% endfor %}</select>
         <select aria-label="Challenge" name="challenge" class="form-control mw-100"><option value="">All challenges</option>
@@ -53,15 +53,15 @@
         <button class="btn btn-outline-secondary">Filter</button>
       </form>
     </div>
-    <div class="table-responsive border-0 mb-0">
+    <div class="table-responsive border-0 mb-0" tabindex="0" role="region" aria-label="Writeups for review">
       <table class="table dee-table">
-        <thead><tr><th>Team</th><th>Challenge</th><th>Date (UTC)</th><th>Writeup</th><th class="w-25">Review</th></tr></thead>
+        <thead><tr><th class="dee-record-col">Team</th><th class="dee-record-col">Challenge</th><th>Date (UTC)</th><th>Writeup</th><th class="dee-review-col">Review</th></tr></thead>
         <tbody>
         {% for w in ws %}
           <tr>
             <td class="text-break">{{ names.get(w.account_id, w.account_id) }}</td>
             <td>{{ w.challenge.name if w.challenge else 'Team writeup' }}</td>
-            <td class="text-nowrap">{{ w.date.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td class="text-nowrap solve-time">{{ w.date.strftime('%Y-%m-%d %H:%M') }}</td>
             <td><a href="{{ url_for('writeups.view', wid=w.id) }}">Read</a>{% if w.file_location %} · <a href="{{ url_for('writeups.download', wid=w.id) }}">{{ w.file_name }}</a>{% endif %}</td>
             <td>
               <form method="POST" class="d-flex flex-wrap align-items-center">
@@ -74,7 +74,7 @@
             </td>
           </tr>
         {% else %}
-          <tr><td colspan="5" class="dee-empty text-left text-md-center py-3">No writeups to review.</td></tr>
+          <tr><td colspan="5" class="dee-empty">No writeups to review.</td></tr>
         {% endfor %}
         </tbody>
       </table>

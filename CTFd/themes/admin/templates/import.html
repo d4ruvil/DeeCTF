@@ -4,40 +4,38 @@
 <div class="container">
 	<div class="dee-page-header">
 		<div>
-			<h1>Import Status</h1>
+			<h1>Import status</h1>
 			<p class="dee-page-sub">Follow the progress of your data import.</p>
 		</div>
 	</div>
 </div>
 <div class="container">
-	<div class="row">
-		<div class="col-lg-8 dee-card dee-card-body">
-			<p>
-				<b>Start Time:</b> <span id="start-time">{{ start_time }}</span>
-			</p>
-			{% if end_time %}
-			<p>
-				<b>End Time:</b> <span id="end-time">{{ end_time }}</span>
-			</p>
-			{% endif %}
+	<section class="dee-card dee-form-panel dee-import">
+		<div class="dee-card-header"><h2>Import details</h2></div>
+		<div class="dee-card-body">
+			<dl class="dee-import-times">
+				<dt>Started</dt>
+				<dd><span id="start-time">{{ start_time }}</span></dd>
+				{% if end_time %}
+				<dt>Finished</dt>
+				<dd><span id="end-time">{{ end_time }}</span></dd>
+				{% endif %}
+			</dl>
 			{% if import_error %}
-			<p>
-				<b>Import Error:</b> {{ import_error }}
-			</p>
-			<div class="alert alert-danger" role="alert">
-				An error occurred during the import. Please try again. 
+			<div class="alert alert-danger mb-0" role="alert">
+				<strong>Import failed</strong>
+				<div>{{ import_error }}</div>
 			</div>
 			{% else %}
-			<p>
-				<b>Current Status:</b> {{ import_status }}
-			</p>
-			<div class="alert alert-secondary" role="alert">
-				Page will redirect upon completion. Refresh page to get latest status.<br>
-				Page will automatically refresh every 5 seconds.
+			<div role="status">
+				<span class="dee-import-empty">No import in progress.</span>
+				<strong>Status</strong>
+				<span class="dee-badge is-accent ml-2">{{ import_status }}</span>
 			</div>
+			<p class="form-text mb-0">This page refreshes every five seconds.</p>
 			{% endif %}
 		</div>
-	</div>
+	</section>
 </div>
 {% endblock %}
 

@@ -1,7 +1,7 @@
 <form class="clearfix" id="team-captain-form" method="POST">
 	<input type="hidden" name="id">
 	<div class="form-group">
-		<label for="captain">Team Captain</label>
+		<label for="captain">Team captain</label>
 		<select class="form-control custom-select" id="captain" name="captain_id">
 			{% if team is defined %}
 				<option value="{{ team.captain.id }}">{{ team.captain.name }}</option>
@@ -16,7 +16,8 @@
 	<div id="results" role="status">
 
 	</div>
-	<button type="submit" class="btn btn-primary btn-outlined float-right modal-action">
-		Submit
-	</button>
+	<div class="modal-footer">
+		<button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+		<button type="submit" class="btn btn-primary btn-outlined modal-action">Save captain</button>
+	</div>
 </form>

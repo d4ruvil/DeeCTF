@@ -1,56 +1,40 @@
 {% block header %}
 {% endblock %}
 
-<form class="dee-card dee-card-body clearfix" method="POST" action="{{ script_root }}/admin/challenges/new" enctype="multipart/form-data">
-	{% block name %}
-	<div class="form-group">
-		<label>
-			Name:<br>
-			<small class="form-text text-muted">
-				The name of your challenge
-			</small>
-		</label>
-		<input aria-label="Name" type="text" class="form-control" name="name" placeholder="Enter challenge name">
-	</div>
-	{% endblock %}
+<form class="dee-card dee-card-body clearfix dee-challenge-form" method="POST" action="{{ script_root }}/admin/challenges/new" enctype="multipart/form-data">
+	<div class="dee-fields">
+		{% block name %}
+		<div class="form-group">
+			<label for="challenge-create-name">Name</label>
+			<input id="challenge-create-name" type="text" class="form-control" name="name" placeholder="Challenge name">
+		</div>
+		{% endblock %}
 
-	{% block category %}
-	<div class="form-group">
-		<label>
-			Category:<br>
-			<small class="form-text text-muted">
-				The category of your challenge
-			</small>
-		</label>
-		<input aria-label="Category" type="text" class="form-control" name="category" placeholder="Enter challenge category">
+		{% block category %}
+		<div class="form-group">
+			<label for="challenge-create-category">Category</label>
+			<input id="challenge-create-category" type="text" class="form-control" name="category" placeholder="For example, Forensics">
+		</div>
+		{% endblock %}
 	</div>
-	{% endblock %}
-
 
 	{% block message %}
 	<div class="form-group">
-		<label for="new-desc-editor">
-			Message:<br>
-			<small class="form-text text-muted">
-				Use this to give a brief introduction to your challenge.
-			</small>
-		</label>
+		<label for="new-desc-editor">Description</label>
 		<textarea id="new-desc-editor" class="form-control markdown" name="description" rows="10"></textarea>
+		<small class="form-text">Describe the task and what players need to submit. Markdown is supported.</small>
 	</div>
 	{% endblock %}
 
 	{% block attribution %}
 	{% endblock %}
 
+	<h2 class="dee-form-heading">Scoring</h2>
 	{% block value %}
 	<div class="form-group">
-		<label>
-			Value:<br>
-			<small class="form-text text-muted">
-				This is how many points are rewarded for solving this challenge.
-			</small>
-		</label>
-		<input aria-label="Value" type="number" class="form-control" name="value" placeholder="Enter value" required>
+		<label for="challenge-create-value">Points</label>
+		<input id="challenge-create-value" type="number" class="form-control" name="value" placeholder="Points" required>
+		<small class="form-text">Points awarded for a solve.</small>
 	</div>
 	{% endblock %}
 
@@ -63,8 +47,8 @@
 	{% endblock %}
 
 	{% block submit %}
-	<div class="form-group">
-		<button class="btn btn-primary float-right create-challenge-submit" type="submit">Create</button>
+	<div class="dee-form-actions">
+		<button class="btn btn-primary create-challenge-submit" type="submit">Create challenge</button>
 	</div>
 	{% endblock %}
 </form>

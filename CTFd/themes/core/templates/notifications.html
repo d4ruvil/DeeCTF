@@ -9,21 +9,21 @@
       <p>Updates from the event organizers.</p>
 		</div>
 	</div>
-	<div class="container">
+	<div class="container dee-notifications">
 		{% if not notifications %}
-		<h2 class="text-center dee-panel">
+		<div class="dee-empty-state"><h2>
 			{% trans %}There are no notifications yet{% endtrans %}
-		</h2>
-        <div class="text-center"><a class="btn btn-primary" href="{{ url_for('challenges.listing') }}">Browse challenges</a></div>
+		</h2><p>Event announcements will appear here.</p>
+        <div class="text-center"><a class="btn btn-primary" href="{{ url_for('challenges.listing') }}">Browse challenges</a></div></div>
 		{% endif %}
 		{% for notification in notifications %}
-		<div class="card mb-4">
+		<div class="card mb-4 dee-notification">
 			<div class="card-body">
 				<h3 class="card-title">{{ notification.title }}</h3>
-				<blockquote class="blockquote mb-0">
-					<p>{{ notification.html }}</p>
-					<small class="text-muted"><span data-time="{{ notification.date | isoformat }}"></span></small>
-				</blockquote>
+				<div class="dee-notification-body">
+					<div class="dee-prose">{{ notification.html }}</div>
+					<small class="text-muted dee-notification-date"><span data-time="{{ notification.date | isoformat }}"></span></small>
+				</div>
 			</div>
 		</div>
 		{% endfor %}

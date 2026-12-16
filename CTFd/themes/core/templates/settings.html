@@ -67,7 +67,7 @@
                 <section class="dee-settings-section">
                   <div class="dee-settings-section-heading">
                     <h2>Change password</h2>
-                    <p>Set a new password for your event account.</p>
+                    <p>Enter your current password to set a new one. Leave both fields empty to keep it.</p>
                   </div>
                   <div class="dee-settings-fields">
                     <div class="mb-3">
@@ -138,6 +138,7 @@
           </div>
 
           <div class="tab-pane fade" id="tokens" role="tabpanel">
+            <header class="dee-section-heading"><h2>Access tokens</h2><p>Create a token for tools that connect to your event account. Keep it private.</p></header>
 
             {% with form = Forms.self.TokensForm() %}
               <form method="POST" x-data="TokensForm" @submit.prevent="generateToken()" class="mb-3">
@@ -199,7 +200,7 @@
             {% if tokens %}
               <hr>
 
-              <h4 class="text-center mt-3">{% trans %}Active Tokens{% endtrans %}</h4>
+              <h4 class="dee-section-title mt-3">{% trans %}Active Tokens{% endtrans %}</h4>
 
               {# This has to be wrapping the table modal, because div with modal will get pushed out
                  of the table and alpine ref will not work #}
@@ -237,7 +238,7 @@
                   </div>
                 </div>
 
-                <div class="table-responsive"><table class="table dee-stack-table table-striped align-middle">
+                <div class="table-responsive"><table class="table dee-stack-table align-middle">
                   <thead>
                   <tr>
                     <th class="text-center">{% trans %}Created{% endtrans %}</th>

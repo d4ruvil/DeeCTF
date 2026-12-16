@@ -10,36 +10,37 @@
   </div>
 </div>
 
-<div class="container pb-5">
+<div class="container dee-library">
   <div class="alert alert-warning"><strong>Keep library downloads private.</strong> Each <code>challenge.yml</code> contains flags. Only admins can access the library, and files are never served through <code>/files/</code>.</div>
   {% if msg %}<div class="alert alert-info">{{ msg }}</div>{% endif %}
 
-  <div id="l-job" class="mb-4" {% if not job %}hidden{% endif %}>
-    <h5>Import <span id="l-state" class="dee-badge is-accent">running</span></h5>
-    <pre id="l-log" class="dee-card p-2" style="max-height:300px;overflow:auto"></pre>
+  <div id="l-job" class="dee-card dee-job mb-4" {% if not job %}hidden{% endif %}>
+    <h2 class="dee-card-header">Library import <span role="status" id="l-state" class="dee-badge is-accent">Running</span></h2>
+    <pre id="l-log" class="mb-0" tabindex="0" aria-label="Progress log"></pre>
   </div>
 
-  <div class="row">
-    <div class="col-xl-6 mb-4">
+  <div class="dee-settings-pair">
+    <div>
       <section class="dee-card dee-card-body h-100">
         <h2 class="h4 mb-3">Save to library</h2>
         <form method="POST" action="{{ url_for('library.save_route') }}">
           <input type="hidden" name="nonce" value="{{ Session.nonce }}">
-          <select aria-label="Challenges to save" name="ids" multiple size="7" class="form-control mb-3">
+          <label class="small text-muted" for="library-challenges">Choose one or more challenges from this event.</label>
+          <select id="library-challenges" aria-label="Challenges to save" name="ids" multiple size="7" class="form-control mb-3">
             {% for c in chals %}<option value="{{ c.id }}">{{ c.category }} · {{ c.name }}</option>{% endfor %}
           </select>
-          <div class="dee-toolbar py-0">
-          <button class="btn btn-primary">Save selected</button>
-          <button class="btn btn-outline-secondary" name="all" value="1">Save all ({{ chals | length }})</button>
+          <div class="dee-form-actions">
+            <button class="btn btn-primary">Save selected</button>
+            <button class="btn btn-outline-secondary" name="all" value="1">Save all ({{ chals | length }})</button>
           </div>
         </form>
       </section>
     </div>
-    <div class="col-xl-6 mb-4">
+    <div>
       <section class="dee-card dee-card-body h-100">
         <h2 class="h4 mb-3">Library packs</h2>
         <p class="text-muted">Packs use the Bulk Upload format with <code>challenge.yml</code>, player files and available container sources.</p>
-        <a class="btn btn-outline-secondary mb-3" href="{{ url_for('library.download_all') }}"><i class="fas fa-download"></i> Download whole library (.zip)</a>
+        <a class="btn btn-outline-secondary mb-3" href="{{ url_for('library.download_all') }}"><i class="fas fa-download"></i> Download library ZIP</a>
         <form method="POST" action="{{ url_for('library.upload') }}" enctype="multipart/form-data">
           <input type="hidden" name="nonce" value="{{ Session.nonce }}">
           <label for="library-pack">Upload a ZIP of challenge folders</label>
@@ -53,8 +54,8 @@
 
   <section class="dee-card mb-4">
     <div class="dee-card-header"><h2>Library <span class="dee-badge is-muted">{{ rows | length }} of {{ total }}</span></h2></div>
-    <form method="GET" class="dee-toolbar form-inline px-3 py-3">
-      <input aria-label="Search" name="q" value="{{ q }}" class="form-control mw-100 flex-grow-1" placeholder="Search">
+    <form method="GET" class="dee-toolbar dee-filters px-3 py-3">
+      <input aria-label="Search" name="q" value="{{ q }}" class="form-control mw-100 flex-grow-1" placeholder="Search library">
       <select aria-label="Category" name="category" class="form-control mw-100 flex-grow-1"><option value="">All categories</option>{% for x in cats %}<option {% if x == cat %}selected{% endif %}>{{ x }}</option>{% endfor %}</select>
       <select aria-label="Tag" name="tag" class="form-control mw-100 flex-grow-1"><option value="">All tags</option>{% for x in tags %}<option {% if x == tag %}selected{% endif %}>{{ x }}</option>{% endfor %}</select>
       <select aria-label="Event" name="event" class="form-control mw-100 flex-grow-1"><option value="">All events</option>{% for x in events %}<option {% if x == ev %}selected{% endif %}>{{ x }}</option>{% endfor %}</select>
@@ -63,9 +64,9 @@
 
     <form method="POST" action="{{ url_for('library.import_route') }}" id="l-import">
       <input type="hidden" name="nonce" value="{{ Session.nonce }}">
-      <div class="table-responsive border-0 mb-0 rounded-0">
+      <div class="table-responsive border-0 mb-0 rounded-0" tabindex="0" role="region" aria-label="Library challenges">
         <table class="table dee-table">
-          <thead><tr><th></th><th>Challenge</th><th>Event</th><th>Tags</th><th>Status</th></tr></thead>
+          <thead><tr><th><span class="sr-only">Select</span></th><th class="dee-record-col">Challenge</th><th>Event</th><th>Tags</th><th>Status</th></tr></thead>
           <tbody>
           {% for r in rows %}
             <tr>
@@ -78,22 +79,22 @@
               <td>{{ r.meta.event }}<br><small class="text-muted">{{ r.meta.date }}{% if r.meta.author %} · {{ r.meta.author }}{% endif %}</small></td>
               <td>{% for t in r.tags %}<span class="dee-badge is-muted mr-1 text-break">{{ t }}</span>{% endfor %}</td>
               <td>
-                {% if r.problems %}<span class="dee-badge is-danger" title="{{ r.problems | join('; ') }}">not importable</span><div class="small text-danger">{{ r.problems | join('; ') }}</div>
-                {% elif r.conflict %}<span class="dee-badge is-warning" title="A challenge with this name exists in this event">conflict: exists</span>
-                {% else %}<span class="dee-badge is-success">ready</span>{% endif %}
-                <button class="btn btn-link btn-sm text-danger p-0 ml-2" formaction="{{ url_for('library.delete') }}" name="slug" value="{{ r.slug }}" onclick="return confirm('Delete from the library?')">delete</button>
+                {% if r.problems %}<span class="dee-badge is-danger" title="{{ r.problems | join('; ') }}">Cannot import</span><div class="small text-danger">{{ r.problems | join('; ') }}</div>
+                {% elif r.conflict %}<span class="dee-badge is-warning" title="A challenge with this name exists in this event">Already exists</span>
+                {% else %}<span class="dee-badge is-success">Ready</span>{% endif %}
+                <button class="btn btn-sm btn-outline-danger ml-2" formaction="{{ url_for('library.delete') }}" name="slug" value="{{ r.slug }}" onclick="return confirm('Delete from the library?')">Delete</button>
               </td>
             </tr>
           {% else %}
-            <tr><td colspan="5" class="dee-empty text-left text-md-center py-3">Save challenges or upload a pack to start your library.</td></tr>
+            <tr><td colspan="5" class="dee-empty">No challenges found. Check the filters or add challenges above.</td></tr>
           {% endfor %}
           </tbody>
         </table>
       </div>
       <div class="dee-card-footer dee-toolbar py-3 px-3">
-        <select aria-label="State" name="state" class="form-control mw-100 w-auto"><option value="hidden">import hidden</option><option value="visible">import visible</option></select>
-        <label class="mb-0"><input type="checkbox" name="overwrite" class="mr-1"> overwrite conflicts (updates the existing challenge)</label>
-        <button class="btn btn-primary ml-sm-auto">Import selected into this event</button>
+        <select aria-label="State" name="state" class="form-control mw-100 w-auto"><option value="hidden">Import as hidden</option><option value="visible">Import as visible</option></select>
+        <label class="mb-0"><input type="checkbox" name="overwrite" class="mr-1"> Replace existing challenges with matching names</label>
+        <button class="btn btn-primary ml-sm-auto">Import selected</button>
       </div>
     </form>
   </section>

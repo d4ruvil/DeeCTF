@@ -9,19 +9,19 @@
 
         {% if team.oauth_id %}
           <a href="https://majorleaguecyber.org/t/{{ team.name }}">
-            <span class="d-inline-block"><span class="badge bg-primary rounded-pill">{% trans %}Official{% endtrans %}</span></span>
+            <span class="d-inline-block"><span class="badge bg-primary">{% trans %}Official{% endtrans %}</span></span>
           </a>
         {% endif %}
 
         {% if team.affiliation %}
           <span class="d-inline-block">
-            <span class="badge bg-primary rounded-pill">{{ team.affiliation }}</span>
+            <span class="badge bg-primary">{{ team.affiliation }}</span>
           </span>
         {% endif %}
 
         {% if team.country %}
           <span class="d-inline-block">
-            <span class="badge bg-primary rounded-pill">
+            <span class="badge bg-primary">
               <i aria-hidden="true" class="flag-{{ team.country.lower() }}"></i>
               {{ lookup_country_code(team.country) }}
             </span>
@@ -130,7 +130,7 @@
           </div>
 
           {% for award in awards %}
-            <div class="col-md-3 col-sm-6">
+            <div class="col-md-3 col-sm-6 dee-award">
               <p class="text-center">
                 <i class="award-icon award-{{ award.icon }} fa-2x"></i> <br>
                 <strong>{{ award.name }}</strong>
@@ -250,8 +250,8 @@
         </div>
       </div>
     {% else %}
-      <div class="row min-vh-25">
-        <h3 class="opacity-50 text-center w-100 justify-content-center align-self-center">
+      <div class="row min-vh-25 dee-empty-state">
+        <h3 class="text-center w-100 justify-content-center align-self-center">
           {% trans %}No solves yet{% endtrans %}
         </h3>
       </div>

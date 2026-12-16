@@ -1,29 +1,31 @@
 {% with form = Forms.teams.TeamEditForm(obj=team) %}
 {% from "admin/macros/forms.html" import render_extra_fields %}
-<form class="clearfix" id="team-info-edit-form" method="POST">
-	<div class="form-group">
-		{{ form.name.label }}
-		{{ form.name(class="form-control", autocomplete="off") }}
-	</div>
-	<div class="form-group">
-		{{ form.email.label }}
-		{{ form.email(class="form-control", autocomplete="off") }}
-	</div>
-	<div class="form-group">
-		{{ form.password.label }}
-		{{ form.password(class="form-control", autocomplete="off") }}
-	</div>
-	<div class="form-group">
-		{{ form.website.label }}
-		{{ form.website(class="form-control", autocomplete="off") }}
-	</div>
-	<div class="form-group">
-		{{ form.affiliation.label }}
-		{{ form.affiliation(class="form-control", autocomplete="off") }}
-	</div>
-	<div class="form-group">
-		{{ form.country.label }}
-		{{ form.country(class="form-control custom-select", autocomplete="off") }}
+<form class="clearfix dee-account-form" id="team-info-edit-form" method="POST">
+	<div class="dee-fields">
+		<div class="form-group">
+			{{ form.name.label }}
+			{{ form.name(class="form-control", autocomplete="off") }}
+		</div>
+		<div class="form-group">
+			{{ form.email.label }}
+			{{ form.email(class="form-control", autocomplete="off") }}
+		</div>
+		<div class="form-group">
+			{{ form.password.label }}
+			{{ form.password(class="form-control", autocomplete="off") }}
+		</div>
+		<div class="form-group">
+			{{ form.website.label }}
+			{{ form.website(class="form-control", autocomplete="off") }}
+		</div>
+		<div class="form-group">
+			{{ form.affiliation.label }}
+			{{ form.affiliation(class="form-control", autocomplete="off") }}
+		</div>
+		<div class="form-group">
+			{{ form.country.label }}
+			{{ form.country(class="form-control custom-select", autocomplete="off") }}
+		</div>
 	</div>
 
 	{{ render_extra_fields(form.extra) }}
@@ -41,6 +43,9 @@
 	<div id="results" role="status">
 
 	</div>
-	{{ form.submit(id="update-team", class="btn btn-primary btn-outlined float-right modal-action") }}
+	<div class="modal-footer">
+		<button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+		{{ form.submit(id="update-team", class="btn btn-primary btn-outlined float-right modal-action") }}
+	</div>
 </form>
 {% endwith %}

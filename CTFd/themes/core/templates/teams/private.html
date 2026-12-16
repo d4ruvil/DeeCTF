@@ -307,7 +307,7 @@
 
       <div class="dee-profile-website">{% if team.website and (team.website.startswith('http://') or team.website.startswith('https://')) %}
           <a href="{{ team.website }}" target="_blank" style="color: inherit;" rel="noopener">
-            <i
+            <span class="visually-hidden">Website</span><i
                 class="fas fa-external-link-alt fa-2x px-2 pt-2"
                 data-toggle="tooltip" data-placement="top"
                 title="{{ team.website }}"
@@ -366,7 +366,7 @@
           </div>
 
           {% for award in awards %}
-            <div class="col-md-3 col-sm-6">
+            <div class="col-md-3 col-sm-6 dee-award">
               <p class="text-center">
                 <i class="award-icon award-{{ award.icon }} fa-2x"></i>
                 <br>
@@ -483,8 +483,8 @@
         </div>
       </div>
     {% else %}
-      <div class="row min-vh-25">
-        <h3 class="opacity-50 text-center w-100 justify-content-center align-self-center">
+      <div class="row min-vh-25 dee-empty-state">
+        <h3 class="text-center w-100 justify-content-center align-self-center">
           {% trans %}No solves yet{% endtrans %}
         </h3>
       </div>

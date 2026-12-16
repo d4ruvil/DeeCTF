@@ -1,192 +1,139 @@
 {% block header %}
 {% endblock %}
 
-<form class="dee-card dee-card-body clearfix" method="POST">
-	{% block name %}
-	<div class="form-group">
-		<label>
-			Name<br>
-			<small class="form-text text-muted">Challenge Name</small>
-		</label>
-		<input aria-label="Name" type="text" class="form-control chal-name" name="name" value="{{ challenge.name }}">
-	</div>
-	{% endblock %}
+<form class="dee-card dee-card-body clearfix dee-challenge-form" method="POST">
+	<div class="dee-fields">
+		{% block name %}
+		<div class="form-group">
+			<label for="challenge-update-name">Name</label>
+			<input id="challenge-update-name" type="text" class="form-control chal-name" name="name" value="{{ challenge.name }}">
+		</div>
+		{% endblock %}
 
-	{% block category %}
-	<div class="form-group">
-		<label>
-			Category<br>
-			<small class="form-text text-muted">Challenge Category</small>
-		</label>
-		<input aria-label="Category" type="text" class="form-control chal-category" name="category" value="{{ challenge.category }}">
+		{% block category %}
+		<div class="form-group">
+			<label for="challenge-update-category">Category</label>
+			<input id="challenge-update-category" type="text" class="form-control chal-category" name="category" value="{{ challenge.category }}">
+		</div>
+		{% endblock %}
 	</div>
-	{% endblock %}
 
 	{% block message %}
 	<div class="form-group">
-		<label for="desc-editor">
-			Message<br>
-			<small class="form-text text-muted">
-				Use this to give a brief introduction to your challenge.
-			</small>
-		</label>
+		<label for="desc-editor">Description</label>
 		<textarea id="desc-editor" class="form-control chal-desc-editor markdown" name="description" rows="10">{{ challenge.description }}</textarea>
+		<small class="form-text">Describe the task and what players need to submit. Markdown is supported.</small>
 	</div>
 	{% endblock %}
 
 	{% block attribution %}
 	<div class="form-group">
-		<label>
-			Attribution:<br>
-			<small class="form-text text-muted">
-				Attribution for your challenge <small>(supports markdown)</small>
-			</small>
-		</label>
-		<input aria-label="Attribution" type="text" class="form-control" name="attribution" value="{{ challenge.attribution }}">
+		<label for="challenge-update-attribution">Attribution</label>
+		<input id="challenge-update-attribution" type="text" class="form-control" name="attribution" value="{{ challenge.attribution }}">
+		<small class="form-text">Credit the author using text or Markdown.</small>
 	</div>
 	{% endblock %}
 
 	{% block connection_info %}
 	<div class="form-group">
-		<label>
-			Connection Info<br>
-			<small class="form-text text-muted">
-				Use this to specify a link, hostname, or connection instructions for your challenge.
-			</small>
-		</label>
-		<input aria-label="Connection information" type="text" class="form-control chal-connection-info" name="connection_info" value="{{ challenge.connection_info | default('', true) }}">
+		<label for="challenge-update-connection_info">Connection details</label>
+		<input id="challenge-update-connection_info" type="text" class="form-control chal-connection-info" name="connection_info" value="{{ challenge.connection_info | default('', true) }}">
+		<small class="form-text">Enter a link, hostname or instructions for connecting.</small>
 	</div>
 	{% endblock %}
 
+	<h2 class="dee-form-heading">Scoring</h2>
 	{% block value %}
 	<div class="form-group">
-		<label for="value">
-			Value<br>
-			<small class="form-text text-muted">
-				This is how many points teams will receive once they solve this challenge.
-			</small>
-		</label>
-		<input aria-label="Value" type="number" class="form-control chal-value" name="value" value="{{ challenge.value }}" required>
+		<label for="challenge-update-value">Points</label>
+		<input id="challenge-update-value" type="number" class="form-control chal-value" name="value" value="{{ challenge.value }}" required>
+		<small class="form-text">Points awarded for a solve.</small>
 	</div>
 	{% endblock %}
 
 	{% block position %}
 	<div class="form-group">
-		<label for="position">
-			Position<br>
-			<small class="form-text text-muted">
-				This is used to order the challenge. Lower positions are first. Position 0 goes to the end to be sorted by challenge value.
-			</small>
-		</label>
-		<input aria-label="Position" type="number" class="form-control chal-position" name="position" value="{{ challenge.position }}" required>
+		<label for="challenge-update-position">Position</label>
+		<input id="challenge-update-position" type="number" class="form-control chal-position" name="position" value="{{ challenge.position }}" required>
+		<small class="form-text">Lower numbers appear first. Set to 0 to sort by points at the end.</small>
 	</div>
 	{% endblock %}
 
 	{% block function %}
 	<div class="form-group">
-		<label for="function">
-			Scoring Function<br>
-			<small class="form-text text-muted">
-				<span>How the challenge value will be calculated based on the Decay value</span>
-			</small>
-		</label>
-		<select aria-label="Scoring function" name="function" class="custom-select chal-function">
+		<label for="challenge-update-function">Scoring function</label>
+		<select id="challenge-update-function" name="function" class="custom-select chal-function">
 			<option value="static" {% if challenge.function == "static" %}selected{% endif %}>Static</option>
 			<option value="linear" {% if challenge.function == "linear" %}selected{% endif %}>Linear</option>
 			<option value="logarithmic" {% if challenge.function == "logarithmic" %}selected{% endif %}>Logarithmic</option>
 		</select>
-		<small class="form-text text-muted">
-			<ul>
-				<li>Static: Challenge <code>Value</code> is awarded as-is</li>
-				<li>Linear: Calculated as <code>Initial - (Decay * SolveCount)</code></li>
-				<li>Logarithmic: Calculated as <code>(((Minimum - Initial) / (Decay^2)) * (SolveCount^2)) + Initial</code></li>
-			</ul>
-		</small>
+		<details class="dee-scoring-help">
+			<summary>How points are calculated</summary>
+			<dl class="mb-0">
+				<dt>Static</dt><dd>Each solve earns the same points.</dd>
+				<dt>Linear</dt><dd><code>Initial - (Decay × SolveCount)</code></dd>
+				<dt>Logarithmic</dt><dd><code>Initial + (Minimum - Initial) × (SolveCount / Decay)²</code></dd>
+			</dl>
+		</details>
 	</div>
 	{% endblock %}
 
 	{% block initial %}
 	<div class="form-group">
-		<label for="initial">Initial Value<br>
-			<small class="form-text text-muted">
-				This is how many points the challenge was worth initially.
-			</small>
-		</label>
-		<input aria-label="Initial points" type="number" class="form-control chal-initial" name="initial" value="{{ challenge.initial }}" required>
+		<label for="challenge-update-initial">Initial points</label>
+		<input id="challenge-update-initial" type="number" class="form-control chal-initial" name="initial" value="{{ challenge.initial }}" required>
+		<small class="form-text">Points before the first solve.</small>
 	</div>
 	{% endblock %}
 
 	{% block decay %}
 	<div class="form-group">
-		<label for="decay">Decay<br>
-			<small class="form-text text-muted">
-				<span>The decay value is used differently depending on the above Decay Function</span>
-				<ul>
-					<li>Linear: The amount of points deducted per solve. Equal deduction per solve.</li>
-					<li>Logarithmic: The amount of solves before the challenge reaches its minimum value. Earlier solves will lose less points. Later solves will lose more points</li>
-				</ul>
-			</small>
-		</label>
-		<input aria-label="Decay" type="number" class="form-control chal-decay" min="1" name="decay" value="{{ challenge.decay }}" required>
+		<label for="challenge-update-decay">Decay</label>
+		<input id="challenge-update-decay" type="number" class="form-control chal-decay" min="1" name="decay" value="{{ challenge.decay }}" required>
+		<small class="form-text">For linear scoring, enter the points lost per solve. For logarithmic scoring, enter the number of solves needed to reach the minimum.</small>
 	</div>
 	{% endblock %}
 
 	{% block minimum %}
 	<div class="form-group">
-		<label for="minimum">Minimum Value<br>
-			<small class="form-text text-muted">
-				This is the lowest that the challenge can be worth
-			</small>
-		</label>
-		<input aria-label="Minimum" type="number" class="form-control chal-minimum" name="minimum" value="{{ challenge.minimum }}" required>
+		<label for="challenge-update-minimum">Minimum points</label>
+		<input id="challenge-update-minimum" type="number" class="form-control chal-minimum" name="minimum" value="{{ challenge.minimum }}" required>
+		<small class="form-text">The score cannot fall below this value.</small>
 	</div>
 	{% endblock %}
 
+	<h2 class="dee-form-heading">Solves and availability</h2>
 	{% block logic %}
 	<div class="form-group">
-		<label>
-			Logic<br>
-			<small class="form-text text-muted">Determines how this challenge is solved</small>
-		</label>
-
-		<select aria-label="Flag requirements" class="form-control custom-select" name="logic">
-			<option value="any" {% if challenge.logic == "any" or not challenge.logic %}selected{% endif %}>Require Any Flag</option>
-			<option value="all" {% if challenge.logic == "all" %}selected{% endif %}>Require All Flags</option>
-			<option value="team" {% if challenge.logic == "team" %}selected{% endif %}>Require Any Flags by All Team Members</option>
+		<label for="challenge-update-logic">Flag requirements</label>
+		<select id="challenge-update-logic" class="form-control custom-select" name="logic">
+			<option value="any" {% if challenge.logic == "any" or not challenge.logic %}selected{% endif %}>Require any flag</option>
+			<option value="all" {% if challenge.logic == "all" %}selected{% endif %}>Require all flags</option>
+			<option value="team" {% if challenge.logic == "team" %}selected{% endif %}>Require a flag from each team member</option>
 		</select>
 	</div>
 	{% endblock %}
 
 	{% block max_attempts %}
 	<div class="form-group">
-		<label>
-			Max Attempts<br>
-			<small class="form-text text-muted">Maximum amount of attempts users receive. Leave at 0 for unlimited.</small>
-		</label>
-
-		<input aria-label="Maximum attempts" type="number" class="form-control chal-attempts" min="0" name="max_attempts" value="{{ challenge.max_attempts }}">
+		<label for="challenge-update-max_attempts">Maximum attempts</label>
+		<input id="challenge-update-max_attempts" type="number" class="form-control chal-attempts" min="0" name="max_attempts" value="{{ challenge.max_attempts }}">
+		<small class="form-text">Set to 0 for unlimited attempts.</small>
 	</div>
 	{% endblock %}
 
 	{% block scheduled_at %}
 	<div class="form-group">
-		<label>
-			Scheduled At<br>
-			<small class="form-text text-muted">Optional datetime (in local timezone) when this challenge becomes visible to users. Leave blank to make immediately available if visible.</small>
-		</label>
-
-		<input aria-label="Scheduled release time" type="datetime-local" step="1" class="form-control chal-scheduled-at" name="scheduled_at" data-scheduled-at-utc="{{ challenge.scheduled_at.strftime('%Y-%m-%dT%H:%M:%SZ') if challenge.scheduled_at else '' }}">
+		<label for="challenge-update-scheduled_at">Scheduled release</label>
+		<input id="challenge-update-scheduled_at" type="datetime-local" step="1" class="form-control chal-scheduled-at" name="scheduled_at" data-scheduled-at-utc="{{ challenge.scheduled_at.strftime('%Y-%m-%dT%H:%M:%SZ') if challenge.scheduled_at else '' }}">
+		<small class="form-text">Use local time. Leave blank to release as soon as visibility is set to Visible.</small>
 	</div>
 	{% endblock %}
 
 	{% block state %}
 	<div class="form-group">
-		<label>
-			State<br>
-			<small class="form-text text-muted">Changes the state of the challenge (e.g. visible, hidden)</small>
-		</label>
-
-		<select aria-label="State" class="form-control custom-select" name="state">
+		<label for="challenge-update-state">Visibility</label>
+		<select id="challenge-update-state" class="form-control custom-select" name="state">
 			<option value="visible" {% if challenge.state == "visible" %}selected{% endif %}>Visible</option>
 			<option value="hidden" {% if challenge.state == "hidden" %}selected{% endif %}>Hidden</option>
 		</select>
@@ -194,10 +141,8 @@
 	{% endblock %}
 
 	{% block submit %}
-	<div>
-		<button class="btn btn-success btn-outlined float-right" type="submit">
-			Update
-		</button>
+	<div class="dee-form-actions">
+		<button class="btn btn-primary" type="submit">Save changes</button>
 	</div>
 	{% endblock %}
 </form>

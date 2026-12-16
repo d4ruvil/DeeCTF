@@ -4,11 +4,11 @@
 {% endblock %}
 
 {% block content %}
-<div id="user-info-modal" class="modal fade">
-	<div class="modal-dialog">
+<div id="user-info-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="user-info-modal-title">
+	<div class="modal-dialog dee-dialog-wide">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h2 class="modal-action h5 mb-0">Edit User</h2>
+				<h2 id="user-info-modal-title" class="modal-title modal-action">Edit user</h2>
 				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 					<span aria-hidden="true">&times;</span>
 				</button>
@@ -20,11 +20,11 @@
 	</div>
 </div>
 
-<div id="user-statistics-modal" class="modal fade">
+<div id="user-statistics-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="user-statistics-modal-title">
 	<div class="modal-dialog modal-xl">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h2 class="modal-action h5 mb-0">User Statistics</h2>
+				<h2 id="user-statistics-modal-title" class="modal-title modal-action">User statistics</h2>
 				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 					<span aria-hidden="true">&times;</span>
 				</button>
@@ -32,15 +32,18 @@
 			<div class="modal-body clearfix">
 				{% include "admin/modals/users/statistics.html" %}
 			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Close</button>
+			</div>
 		</div>
 	</div>
 </div>
 
-<div id="user-award-modal" class="modal fade">
-	<div class="modal-dialog">
+<div id="user-award-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="user-award-modal-title">
+	<div class="modal-dialog dee-dialog-wide">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h2 class="modal-action h5 mb-0">Award User</h2>
+				<h2 id="user-award-modal-title" class="modal-title modal-action">Award user</h2>
 				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 					<span aria-hidden="true">&times;</span>
 				</button>
@@ -52,11 +55,11 @@
 	</div>
 </div>
 
-<div id="user-email-modal" class="modal fade">
+<div id="user-email-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="user-email-modal-title">
 	<div class="modal-dialog">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h2 class="modal-action h5 mb-0">Email User</h2>
+				<h2 id="user-email-modal-title" class="modal-title modal-action">Email user</h2>
 				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 					<span aria-hidden="true">&times;</span>
 				</button>
@@ -68,17 +71,20 @@
 	</div>
 </div>
 
-<div id="user-addresses-modal" class="modal fade">
+<div id="user-addresses-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="user-addresses-modal-title">
 	<div class="modal-dialog modal-xl">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h2 class="modal-action h5 mb-0">IP Addresses</h2>
+				<h2 id="user-addresses-modal-title" class="modal-title modal-action">IP addresses</h2>
 				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 					<span aria-hidden="true">&times;</span>
 				</button>
 			</div>
 			<div class="modal-body clearfix">
 				{% include "admin/modals/users/addresses.html" %}
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Close</button>
 			</div>
 		</div>
 	</div>
@@ -183,13 +189,13 @@
 		   aria-controls="nav-solves" aria-selected="true">Solves</a>
 
 		<a class="nav-item nav-link" id="nav-wrong-tab" data-toggle="tab" href="#nav-wrong" role="tab"
-		   aria-controls="nav-wrong" aria-selected="false">Fails</a>
+		   aria-controls="nav-wrong" aria-selected="false">Incorrect</a>
 
 		<a class="nav-item nav-link" id="nav-awards-tab" data-toggle="tab" href="#nav-awards" role="tab"
 		   aria-controls="nav-awards" aria-selected="false">Awards</a>
 
 		<a class="nav-item nav-link" id="nav-missing-tab" data-toggle="tab" href="#nav-missing" role="tab"
-		   aria-controls="nav-missing" aria-selected="false">Missing</a>
+		   aria-controls="nav-missing" aria-selected="false">Unsolved</a>
 	</nav>
 
 	<div class="tab-content" id="nav-tabContent">
@@ -216,7 +222,7 @@
 							<th class="sort-col">Submitted</th>
 							<th class="sort-col">Category</th>
 							<th class="sort-col num">Value</th>
-							<th class="sort-col text-center">Time</th>
+							<th class="sort-col text-right">Time</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -238,7 +244,7 @@
 							<td class="flag" id="{{ solve.id }}"><pre>{{ solve.provided }}</pre></td>
 							<td>{{ solve.challenge.category }}</td>
 							<td class="num">{{ solve.challenge.value }}</td>
-							<td class="text-center solve-time">
+							<td class="text-right solve-time">
 								<span data-time="{{ solve.date | isoformat }}"></span>
 							</td>
 						</tr>
@@ -274,7 +280,7 @@
 								</th>
 								<th class="sort-col">Challenge</th>
 								<th class="sort-col">Submitted</th>
-								<th class="sort-col text-center">Time</th>
+								<th class="sort-col text-right">Time</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -296,7 +302,7 @@
 								<td class="flag" id="{{ fail.id }}">
 									<pre>{{ fail.provided }}</pre>
 								</td>
-								<td class="text-center solve-time">
+								<td class="text-right solve-time">
 									<span data-time="{{ fail.date | isoformat }}"></span>
 								</td>
 							</tr>
@@ -329,7 +335,7 @@
 								</th>
 								<th class="sort-col">Name</th>
 								<th class="sort-col">Description</th>
-								<th class="sort-col text-center">Date</th>
+								<th class="sort-col text-right">Date</th>
 								<th class="sort-col num">Value</th>
 								<th class="sort-col">Category</th>
 								<th class="sort-col text-center">Icon</th>
@@ -344,8 +350,8 @@
 									</div>
 								</td>
 								<td class="chal" id="{{ award.id }}">{{ award.name }}</td>
-								<td class=""><pre>{{ award.description }}</pre></td>
-								<td class="text-center solve-time">
+								<td class="dee-award-description">{{ award.description }}</td>
+								<td class="text-right solve-time">
 									<span data-time="{{ award.date | isoformat }}"></span>
 								</td>
 								<td class="num">{{ award.value }}</td>
@@ -412,13 +418,10 @@
 
 	</section>
 
-	<div class="row">
-		<div class="col-md-12">
-			<h2 class="h5"><label for="comment-input">Comments</label></h2>
-			<div id="comment-box">
-			</div>
-		</div>
-	</div>
+	<section class="dee-card dee-card-body dee-comments">
+		<h2 class="h5"><label for="comment-input">Comments</label></h2>
+		<div id="comment-box"></div>
+	</section>
 </div>
 
 {% endblock %}
