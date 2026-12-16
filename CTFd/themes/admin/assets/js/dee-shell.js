@@ -86,13 +86,26 @@ $(drawer).on("hidden.bs.collapse", (event) => {
   if (mobile.matches) mobileToggle.focus({ preventScroll: true });
 });
 backdrop.addEventListener("click", closeDrawer);
+// Let Bootstrap close an open menu, but keep Escape from opening a closed one.
+document.addEventListener(
+  "keydown",
+  (event) => {
+    if (
+      event.key !== "Escape" ||
+      event.defaultPrevented ||
+      !root.classList.contains("dee-drawer-open") ||
+      event.target.closest(".dropdown.show")
+    )
+      return;
+    event.preventDefault();
+    event.stopPropagation();
+    closeDrawer();
+  },
+  true,
+);
 document.addEventListener("keydown", (event) => {
   if (event.defaultPrevented || !root.classList.contains("dee-drawer-open"))
     return;
-  if (event.key === "Escape") {
-    event.preventDefault();
-    closeDrawer();
-  }
   if (event.key === "Tab") {
     const focusable = Array.from(
       sidebar.querySelectorAll("a[href], button"),

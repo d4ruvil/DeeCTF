@@ -159,7 +159,7 @@
 
 				<div class="form-group col-md-6">
 					<label for="container_max_concurrent_count">Concurrent containers per user or team</label>
-					<input aria-label="Container max concurrent count" class="form-control" type="number" name="container_max_concurrent_count"
+					<input class="form-control" type="number" name="container_max_concurrent_count"
 						id="container_max_concurrent_count" placeholder="3"
 						value="{{ settings.container_max_concurrent_count }}">
 					<small class="form-text text-muted">
@@ -171,7 +171,7 @@
 				{% if is_teams_mode %}
 				<div class="form-group col-md-6">
 					<label for="instances_per_team">Instances per team per challenge</label>
-					<input aria-label="Instances per team" class="form-control" type="number" min="1" max="{{ slot_limit }}" name="instances_per_team"
+					<input class="form-control" type="number" min="1" max="{{ slot_limit }}" name="instances_per_team"
 						id="instances_per_team" data-teams="{{ team_count }}" value="{{ settings.instances_per_team }}">
 					<small class="form-text text-muted">
 						1 (default) = one shared instance per team, any member controls it.
@@ -225,7 +225,7 @@
 
 				<div class="form-group col-md-4">
 					<label for="renew_extension_minutes">Renewal extension (minutes)</label>
-					<input aria-label="Renew extension minutes" class="form-control" type="number" name="renew_extension_minutes"
+					<input class="form-control" type="number" name="renew_extension_minutes"
 						id="renew_extension_minutes" placeholder="5" value="{{ settings.renew_extension_minutes }}">
 					<small class="form-text text-muted">
 						How much time each "Extend" click adds to the current expiry
@@ -243,7 +243,7 @@
 		<div class="dee-card-body">
 			<div class="form-group">
 				<label for="anticheat_autoban_threshold">Auto-ban Threshold (flag reuse detections)</label>
-				<input aria-label="Anticheat autoban threshold" class="form-control" type="number" name="anticheat_autoban_threshold"
+				<input class="form-control" type="number" name="anticheat_autoban_threshold"
 					id="anticheat_autoban_threshold" placeholder="0"
 					value="{{ settings.anticheat_autoban_threshold }}">
 				<small class="form-text text-muted">
@@ -256,7 +256,7 @@
 
 			<div class="form-group">
 				<div class="form-check">
-					<input aria-label="Anticheat log all attempts" class="form-check-input" type="checkbox" name="anticheat_log_all_attempts"
+					<input class="form-check-input" type="checkbox" name="anticheat_log_all_attempts"
 						id="anticheat_log_all_attempts" value="true"
 						{{ 'checked' if settings.anticheat_log_all_attempts != 'false' else '' }}>
 					<label class="form-check-label" for="anticheat_log_all_attempts">

@@ -2836,7 +2836,7 @@ li.CodeMirror-hint-active {
   }
 }
 #notifications-list {
-  .card ~ .dee-empty {
+  &:has(.card) > .dee-empty {
     display: none;
   }
   .card {
