@@ -80,10 +80,10 @@
 						</th>
 						<th class="num sort-col">ID</th>
 						{% if mode == UserModeTypes.TEAMS %}
-						<th class="sort-col">User</th>
+						<th class="sort-col dee-record-col">User</th>
 						{% endif %}
-						<th class="sort-col">{{ get_mode_as_word(capitalize=True) }}</th>
-						<th class="sort-col">Challenge</th>
+						<th class="sort-col dee-record-col">{{ get_mode_as_word(capitalize=True) }}</th>
+						<th class="sort-col dee-record-col">Challenge</th>
 						<th class="sort-col">Type</th>
 						<th class="sort-col">Provided</th>
 						<th class="text-center sort-col">Date</th>
@@ -145,22 +145,22 @@
 				</tbody>
 			</table>
 			<p class="dee-empty dee-table-empty">No records to display.</p>
-			{% if submissions.pages > 1 %}
-			<div class="d-flex justify-content-center align-items-center py-3">
-				{% if submissions.page != 1 %}
-					<a href="{{ prev_page }}">Previous</a>
-				{% endif %}
-				<select class="page-select custom-select w-auto mx-2" aria-label="Page">
-					{% for page in range(1, submissions.pages + 1) %}
-					<option {% if submissions.page == page %}selected{% endif %}>{{ page }}</option>
-					{% endfor %}
-				</select>
-				{% if submissions.next_num %}
-					<a href="{{ next_page }}">Next</a>
-				{% endif %}
-			</div>
+		</div>
+		{% if submissions.pages > 1 %}
+		<div class="col-12 dee-page-picker">
+			{% if submissions.page != 1 %}
+				<a href="{{ prev_page }}">Previous</a>
+			{% endif %}
+			<select class="page-select custom-select w-auto mx-2" aria-label="Page">
+				{% for page in range(1, submissions.pages + 1) %}
+				<option {% if submissions.page == page %}selected{% endif %}>{{ page }}</option>
+				{% endfor %}
+			</select>
+			{% if submissions.next_num %}
+				<a href="{{ next_page }}">Next</a>
 			{% endif %}
 		</div>
+		{% endif %}
 	</div>
 </div>
 {% endblock %}

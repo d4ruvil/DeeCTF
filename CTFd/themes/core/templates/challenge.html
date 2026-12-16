@@ -311,7 +311,7 @@
           <div role="tabpanel" class="tab-pane fade" id="submissions">
             <div class="row">
               <div class="col-md-12">
-                <div class="table-responsive"><table class="table align-middle">
+                <div class="table-responsive"><table class="table dee-stack-table align-middle">
                   <thead>
                   <tr>
                     <th>{% trans %}Submission{% endtrans %}</th>
@@ -322,14 +322,14 @@
                   <tbody id="challenge-submission-names">
                   <template x-for="submission in submissions">
                     <tr>
-                      <td x-data="{ truncate: true }">
+                      <td data-label="{% trans %}Submission{% endtrans %}" x-data="{ truncate: true }">
                         <code x-text="truncate ? '*'.repeat(submission.provided.length) : submission.provided"></code>
                         <button aria-label="Show or hide submission" class="btn btn-link p-0 pl-1" @click="truncate = !truncate">
                           <i :class="truncate ? 'fas fa-eye' : 'fas fa-eye-slash'"></i>
                         </button>
                       </td>
-                      <td x-text="submission.type"></td>
-                      <td x-text="submission.date"></td>
+                      <td data-label="{% trans %}Type{% endtrans %}" x-text="submission.type"></td>
+                      <td data-label="{% trans %}Date{% endtrans %}" x-text="submission.date"></td>
                     </tr>
                   </template>
                   </tbody>
@@ -341,7 +341,7 @@
           <div role="tabpanel" class="tab-pane fade" id="solves">
             <div class="row">
               <div class="col-md-12">
-                <div class="table-responsive"><table class="table align-middle">
+                <div class="table-responsive"><table class="table dee-stack-table align-middle">
                   <thead>
                   <tr>
                     <th>{% trans %}Name{% endtrans %}</th>
@@ -351,10 +351,10 @@
                   <tbody id="challenge-solves-names">
                   <template x-for="solve in solves">
                     <tr>
-                      <td>
+                      <td data-label="{% trans %}Name{% endtrans %}">
                         <a :href="solve.account_url" x-text="solve.name"></a>
                       </td>
-                      <td x-text="solve.date"></td>
+                      <td data-label="{% trans %}Date{% endtrans %}" x-text="solve.date"></td>
                     </tr>
                   </template>
                   </tbody>

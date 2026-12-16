@@ -7,10 +7,12 @@ const sidebar = document.querySelector(".dee-admin-sidebar");
 const drawer = document.getElementById("base-navbars");
 const mobileToggle = sidebar.querySelector(".navbar-toggler");
 const backdrop = document.querySelector(".dee-drawer-backdrop");
-const mobile = window.matchMedia("(max-width: 991px)");
+const mobile = window.matchMedia("(width < 992px)");
 const themeToggle = sidebar.querySelector("[data-dee-theme-toggle]");
 const railToggle = sidebar.querySelector("[data-dee-sidebar-toggle]");
-const pageRegions = document.querySelectorAll("main, body > footer");
+const pageRegions = document.querySelectorAll(
+  ".dee-skip-link, main, body > footer",
+);
 
 function remember(key, value) {
   try {
@@ -57,6 +59,9 @@ function setDrawer(open) {
   const visible = open && mobile.matches;
   root.classList.toggle("dee-drawer-open", visible);
   backdrop.hidden = !visible;
+  const label = visible ? "Close navigation" : "Open navigation";
+  mobileToggle.setAttribute("aria-label", label);
+  mobileToggle.title = label;
   pageRegions.forEach((region) => {
     region.inert = visible;
   });
@@ -64,45 +69,58 @@ function setDrawer(open) {
 function closeDrawer() {
   if (mobile.matches) $(drawer).collapse("hide");
 }
+function focusDrawer() {
+  (drawer.querySelector("a[href], button") || themeToggle).focus();
+}
 $(drawer).on("show.bs.collapse", (event) => {
   if (event.target === drawer) setDrawer(true);
 });
 $(drawer).on("shown.bs.collapse", (event) => {
-  if (event.target === drawer && mobile.matches) {
-    drawer.querySelector("a[href], button").focus();
-  }
+  if (event.target !== drawer) return;
+  if (mobile.matches) focusDrawer();
+  else $(drawer).collapse("hide");
 });
-$(drawer).on("hide.bs.collapse", (event) => {
-  if (event.target === drawer) {
-    setDrawer(false);
-    if (mobile.matches) mobileToggle.focus();
-  }
+$(drawer).on("hidden.bs.collapse", (event) => {
+  if (event.target !== drawer) return;
+  setDrawer(false);
+  if (mobile.matches) mobileToggle.focus({ preventScroll: true });
 });
 backdrop.addEventListener("click", closeDrawer);
 document.addEventListener("keydown", (event) => {
-  if (!root.classList.contains("dee-drawer-open")) return;
+  if (event.defaultPrevented || !root.classList.contains("dee-drawer-open"))
+    return;
   if (event.key === "Escape") {
     event.preventDefault();
     closeDrawer();
   }
   if (event.key === "Tab") {
     const focusable = Array.from(
-      sidebar.querySelectorAll("a[href], button:not([disabled])"),
-    ).filter((element) => element.getClientRects().length > 0);
+      sidebar.querySelectorAll("a[href], button"),
+    ).filter(
+      (element) => element.tabIndex >= 0 && element.getClientRects().length > 0,
+    );
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
+    const index = focusable.indexOf(document.activeElement);
+    const boundary = event.shiftKey ? 0 : focusable.length - 1;
+    if (first && (index === -1 || index === boundary)) {
       event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
+      (event.shiftKey ? last : first).focus();
     }
   }
 });
 mobile.addEventListener("change", () => {
-  setDrawer(drawer.classList.contains("show"));
+  const focused = document.activeElement;
+  if (mobile.matches && drawer.contains(focused)) {
+    mobileToggle.focus({ preventScroll: true });
+  }
+  if (!mobile.matches && focused === mobileToggle) {
+    focusDrawer();
+  }
+  setDrawer(false);
+  $(drawer).collapse("hide");
 });
+setDrawer(false);
 
 // Hide empty permission-filtered groups, and mark the closest navigation link.
 sidebar.querySelectorAll(".dee-nav-group").forEach((group) => {

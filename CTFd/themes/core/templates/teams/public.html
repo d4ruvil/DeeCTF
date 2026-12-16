@@ -93,7 +93,7 @@
     <div class="row" data-dee-profile-section="Members">
       <div class="col-md-12">
         <h3>{% trans %}Members{% endtrans %}</h3>
-        <div class="table-responsive"><table class="table align-middle">
+        <div class="table-responsive"><table class="table dee-stack-table align-middle">
           <thead>
           <tr>
             <th>{% trans %}User Name{% endtrans %}</th>
@@ -103,7 +103,7 @@
           <tbody>
           {% for member in team.members %}
             <tr>
-              <td>
+              <td data-label="{% trans %}User Name{% endtrans %}">
                 <a href="{{ url_for('users.public', user_id=member.id) }}">
                   {{ member.name }}
                 </a>
@@ -114,7 +114,7 @@
                   <span class="badge bg-primary ms-2">{% trans %}Captain{% endtrans %}</span>
                 {% endif %}
               </td>
-              <td>{{ member.score }}</td>
+              <td data-label="{% trans %}Score{% endtrans %}">{{ member.score }}</td>
             </tr>
           {% endfor %}
           </tbody>
@@ -154,7 +154,7 @@
       <div class="row" data-dee-profile-section="Solves">
         <div class="col-md-12">
           <h3>{% trans %}Solves{% endtrans %}</h3>
-          <div class="table-responsive"><table class="table align-middle">
+          <div class="table-responsive"><table class="table dee-stack-table align-middle">
             <thead>
             <tr>
               <th class="text-center">{% trans %}Challenge{% endtrans %}</th>
@@ -166,14 +166,14 @@
             <tbody>
             {% for solve in solves %}
               <tr>
-                <td class="text-center">
+                <td data-label="{% trans %}Challenge{% endtrans %}" class="text-center">
                   <a href="{{ url_for('challenges.listing') }}#{{ solve.challenge.name }}-{{ solve.challenge.id }}">
                     {{ solve.challenge.name }}
                   </a>
                 </td>
-                <td class="d-none d-md-table-cell">{{ solve.challenge.category }}</td>
-                <td>{{ solve.challenge.value }}</td>
-                <td class="solve-time">
+                <td data-label="{% trans %}Category{% endtrans %}" class="d-none d-md-table-cell">{{ solve.challenge.category }}</td>
+                <td data-label="{% trans %}Value{% endtrans %}">{{ solve.challenge.value }}</td>
+                <td data-label="{% trans %}Time{% endtrans %}" class="solve-time">
                   <span data-time="{{ solve.date | isoformat }}"></span>
                 </td>
               </tr>

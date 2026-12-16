@@ -42,7 +42,7 @@
 
     <div class="row">
       <div class="col-md-12">
-        <div class="table-responsive"><table class="table dee-directory align-middle">
+        <div class="table-responsive"><table class="table dee-stack-table dee-directory align-middle">
           <thead>
           <tr>
             <th>{% trans %}User{% endtrans %}</th>
@@ -54,7 +54,7 @@
           <tbody>
           {% for user in users.items %}
             <tr>
-              <td>
+              <td data-label="{% trans %}User{% endtrans %}">
                 {% if scores_visible() %}
                   <a href="{{ url_for('users.public', user_id=user.id) }}">
                     {{ user.name | truncate(50) }}
@@ -74,7 +74,7 @@
                 {% endif %}
               </td>
 
-              <td>
+              <td data-label="{% trans %}Website{% endtrans %}">
                 {% if user.website and (user.website.startswith('http://') or user.website.startswith('https://')) %}
                   <a href="{{ user.website }}" target="_blank" rel="noopener">
                     <i
@@ -85,7 +85,7 @@
                 {% endif %}
               </td>
 
-              <td class="d-none d-md-table-cell d-lg-table-cell">
+              <td data-label="{% trans %}Affiliation{% endtrans %}" class="d-none d-md-table-cell d-lg-table-cell">
                 {% if user.affiliation %}
                   {% if user.affiliation | length > 50 %}
                     <span data-toggle="tooltip" data-placement="top" title="{{ user.affiliation }}">
@@ -98,7 +98,7 @@
                   {% endif %}
                 {% endif %}
               </td>
-              <td class="d-none d-md-table-cell d-lg-table-cell">
+              <td data-label="{% trans %}Country{% endtrans %}" class="d-none d-md-table-cell d-lg-table-cell">
 								<span>
 									{% if user.country %}
                     <i aria-hidden="true" class="flag-{{ user.country.lower() }}"></i>

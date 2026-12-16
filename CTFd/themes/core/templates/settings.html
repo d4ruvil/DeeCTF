@@ -237,7 +237,7 @@
                   </div>
                 </div>
 
-                <div class="table-responsive"><table class="table table-striped align-middle">
+                <div class="table-responsive"><table class="table dee-stack-table table-striped align-middle">
                   <thead>
                   <tr>
                     <th class="text-center">{% trans %}Created{% endtrans %}</th>
@@ -249,16 +249,16 @@
                   <tbody>
                   {% for token in tokens %}
                     <tr x-ref="token-{{ token.id }}">
-                      <td class="text-center">
+                      <td data-label="{% trans %}Created{% endtrans %}" class="text-center">
                         <span data-time="{{ token.created | isoformat }}"></span>
                       </td>
-                      <td>
+                      <td data-label="{% trans %}Expiration{% endtrans %}">
                         <span data-time="{{ token.expiration | isoformat }}"></span>
                       </td>
-                      <td>
+                      <td data-label="{% trans %}Description{% endtrans %}">
                         <span>{{ token.description | default('', true) }}</span>
                       </td>
-                      <td class="text-center">
+                      <td data-label="{% trans %}Delete{% endtrans %}" class="text-center">
                         <button type="button" aria-label="Delete token"
                             class="delete-token btn btn-link text-danger" role="button"
                             @click="deleteTokenModal({{ token.id }})">

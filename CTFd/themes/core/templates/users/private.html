@@ -120,7 +120,7 @@
       <div class="row" data-dee-profile-section="Solves">
         <div class="col-md-12">
           <h3>{% trans %}Solves{% endtrans %}</h3>
-          <div class="table-responsive"><table class="table align-middle">
+          <div class="table-responsive"><table class="table dee-stack-table align-middle">
             <thead>
             <tr>
               <th>{% trans %}Challenge{% endtrans %}</th>
@@ -132,14 +132,14 @@
             <tbody>
             {% for solve in solves %}
               <tr>
-                <td>
+                <td data-label="{% trans %}Challenge{% endtrans %}">
                   <a href="{{ url_for('challenges.listing') }}#{{ solve.challenge.name }}-{{ solve.challenge.id }}">
                     {{ solve.challenge.name }}
                   </a>
                 </td>
-                <td class="d-none d-md-table-cell">{{ solve.challenge.category }}</td>
-                <td>{{ solve.challenge.value }}</td>
-                <td class="solve-time">
+                <td data-label="{% trans %}Category{% endtrans %}" class="d-none d-md-table-cell">{{ solve.challenge.category }}</td>
+                <td data-label="{% trans %}Value{% endtrans %}">{{ solve.challenge.value }}</td>
+                <td data-label="{% trans %}Time{% endtrans %}" class="solve-time">
                   <span data-time="{{ solve.date | isoformat }}"></span>
                 </td>
               </tr>

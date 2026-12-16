@@ -22,14 +22,14 @@
 			<span class="text-muted small">Results are cached for one minute. Scan now runs every detector again.</span>
 		</div>
 
-		<div class="dee-toolbar px-3 pt-3 pb-0">
-			<a class="dee-badge text-nowrap bg-{{ 'dark' if not args.get('type') else 'light' }} p-2" href="{{ url_for('anticheat.index', status=args.get('status', '')) }}">All <b class="ml-1">{{ total }}</b></a>
+		<div class="dee-toolbar dee-incident-types px-3 pt-3 pb-0">
+			<a class="dee-badge bg-{{ 'dark' if not args.get('type') else 'light' }} p-2" href="{{ url_for('anticheat.index', status=args.get('status', '')) }}">All <b class="ml-1">{{ total }}</b></a>
 			{% for t, label in types.items() %}
-			<a class="dee-badge text-nowrap bg-{{ 'dark' if args.get('type') == t else 'light' }} p-2" href="{{ url_for('anticheat.index', type=t, status=args.get('status', '')) }}">{{ label }} <b class="ml-1">{{ counts.get(t, 0) }}</b></a>
+			<a class="dee-badge bg-{{ 'dark' if args.get('type') == t else 'light' }} p-2" href="{{ url_for('anticheat.index', type=t, status=args.get('status', '')) }}">{{ label }} <b class="ml-1">{{ counts.get(t, 0) }}</b></a>
 			{% endfor %}
 		</div>
 
-		<form method="GET" class="dee-toolbar form-inline px-3 py-3">
+		<form method="GET" class="dee-toolbar dee-incident-filters form-inline px-3 py-3">
 			<select aria-label="Status" name="status" class="form-control mw-100">
 				<option value="">Any status</option>
 				{% for s in ['pending', 'confirmed', 'dismissed'] %}<option {% if args.get('status') == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
@@ -53,7 +53,7 @@
 	<article class="dee-card mb-3">
 		<div class="dee-card-header">
 			<div class="dee-toolbar py-0 align-items-center">
-				<h2 class="text-nowrap">{{ types[i.type] }}</h2>
+				<h2>{{ types[i.type] }}</h2>
 				<span class="dee-badge text-nowrap is-{{ {'high': 'danger', 'med': 'warning', 'low': 'secondary'}[i.severity] }}">{{ i.severity }} severity</span>
 				<span class="dee-badge text-nowrap is-{{ {'pending': 'info', 'confirmed': 'danger', 'dismissed': 'secondary'}[i.status] }}">{{ i.status }}</span>
 			</div>
@@ -72,7 +72,7 @@
 				</div>
 			</div>
 		</div>
-		<form method="POST" class="dee-card-footer dee-toolbar py-3 px-3">
+		<form method="POST" class="dee-card-footer dee-toolbar dee-inline-fields py-3 px-3">
 			<input type="hidden" name="nonce" value="{{ Session.nonce }}">
 			<input type="hidden" name="action" value="case"><input type="hidden" name="key" value="{{ i.key }}">
 			<label class="flex-grow-1 mb-0">Review note

@@ -66,36 +66,74 @@ function initShell() {
   const mobile = window.matchMedia("(max-width: 991px)");
   initSidebar(mobile);
   if (drawer && toggle) {
+    const background = [...document.querySelectorAll("body > main, body > footer")];
+    const previousInert = new Map();
+    function lockDrawer(open) {
+      document.body.classList.toggle("dee-drawer-open", open);
+      background.forEach(el => {
+        if (open) {
+          if (!previousInert.has(el)) previousInert.set(el, el.inert);
+          el.inert = true;
+        } else if (previousInert.has(el)) {
+          el.inert = previousInert.get(el);
+          previousInert.delete(el);
+        }
+      });
+    }
+    drawer.addEventListener("show.bs.collapse", () => {
+      if (mobile.matches) lockDrawer(true);
+    });
     drawer.addEventListener("shown.bs.collapse", () => {
       if (!mobile.matches) return;
-      document.body.classList.add("dee-drawer-open");
+      lockDrawer(true);
       drawer.querySelector("a, button")?.focus();
     });
     drawer.addEventListener("hidden.bs.collapse", () => {
-      document.body.classList.remove("dee-drawer-open");
+      lockDrawer(false);
       if (mobile.matches) toggle.focus();
     });
     mobile.addEventListener("change", () => {
-      document.body.classList.remove("dee-drawer-open");
+      lockDrawer(false);
       Collapse.getOrCreateInstance(drawer, { toggle: false }).hide();
+    });
+    drawer.addEventListener("click", event => {
+      const link = event.target.closest("a[href]");
+      if (
+        mobile.matches &&
+        link &&
+        !link.hasAttribute("data-bs-toggle") &&
+        link.getAttribute("href") !== "#"
+      ) {
+        Collapse.getOrCreateInstance(drawer, { toggle: false }).hide();
+      }
     });
     document.addEventListener("keydown", event => {
       if (!mobile.matches || !drawer.classList.contains("show")) return;
       if (event.key === "Escape") {
+        event.preventDefault();
         Collapse.getOrCreateInstance(drawer, { toggle: false }).hide();
         return;
       }
       if (event.key !== "Tab") return;
       const focusable = [
         toggle,
-        ...drawer.querySelectorAll("a[href], button, select"),
-      ].filter(el => el.getClientRects().length && !el.disabled);
+        ...drawer.querySelectorAll("a[href], button, select, [tabindex]"),
+      ].filter(
+        el =>
+          el.getClientRects().length &&
+          getComputedStyle(el).visibility !== "hidden" &&
+          !el.disabled &&
+          el.tabIndex >= 0,
+      );
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
       if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
         last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
+      } else if (
+        !event.shiftKey &&
+        (document.activeElement === last || !focusable.includes(document.activeElement))
+      ) {
         event.preventDefault();
         first.focus();
       }

@@ -45,7 +45,7 @@
 
     <div class="row">
       <div class="col-md-12">
-        <div class="table-responsive"><table class="table dee-directory align-middle">
+        <div class="table-responsive"><table class="table dee-stack-table dee-directory align-middle">
           <thead>
           <tr>
             <th class="text-md-start">{% trans %}Team{% endtrans %}</th>
@@ -58,7 +58,7 @@
 
           {% for team in teams.items %}
             <tr>
-              <td>
+              <td data-label="{% trans %}Team{% endtrans %}">
                 {% if scores_visible() %}
                   <a href="{{ url_for('teams.public', team_id=team.id) }}">{{ team.name | truncate(50) }}</a>
                 {% else %}
@@ -76,7 +76,7 @@
                 {% endif %}
               </td>
 
-              <td>
+              <td data-label="{% trans %}Website{% endtrans %}">
                 {% if team.website and (team.website.startswith('http://') or team.website.startswith('https://')) %}
                   <a href="{{ team.website }}" target="_blank" rel="noopener">
                     <i
@@ -89,7 +89,7 @@
                 {% endif %}
               </td>
 
-              <td class="d-none d-md-table-cell">
+              <td data-label="{% trans %}Affiliation{% endtrans %}" class="d-none d-md-table-cell">
                 {% if team.affiliation %}
 
                   {% if team.affiliation | length > 50 %}
@@ -107,7 +107,7 @@
                 {% endif %}
               </td>
 
-              <td class="d-none d-md-table-cell">
+              <td data-label="{% trans %}Country{% endtrans %}" class="d-none d-md-table-cell">
 							<span>
 								{% if team.country %}
                   <i aria-hidden="true" class="flag-{{ team.country.lower() }}"></i>

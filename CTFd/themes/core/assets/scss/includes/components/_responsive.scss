@@ -1,0 +1,521 @@
+// Player layouts: keep intrinsic content inside its grid/flex track.
+body {
+  width: 100%;
+}
+
+.dee-board-layout > *,
+.dee-board-heading > *,
+.dee-category-nav,
+.dee-category-link > *,
+.dee-profile-header > .container > *,
+.dee-settings .tab-content,
+.dee-auth form,
+.dee-auth .input-group > *,
+#challenge-window .modal-body > *,
+#challenge-window .tab-content,
+.dee-challenge-layout > * {
+  min-width: 0;
+}
+
+// These controls also appear in plugin content that extends the player shell.
+body :is(.btn, .btn-sm, .btn-close, .nav-link, .dropdown-item, .page-link),
+.dee-filter-btn,
+.dee-profile-tabs button,
+.dee-settings .nav-link,
+.dee-standing-name a,
+.dee-profile-identity a,
+.dee-profile-website a,
+.dee-profile-header a[role="button"],
+.dee-recovery a {
+  min-height: 44px;
+}
+
+body :is(.btn, .btn-close, .page-link),
+.dee-settings .delete-token {
+  min-width: 44px;
+}
+
+.btn {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.form-check,
+.form-check-label {
+  min-height: 44px;
+}
+
+.dee-pagination a,
+.dee-auth a:not(.btn) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.dee-pagination .page-select {
+  min-height: 44px;
+}
+
+.form-check-label {
+  display: inline-flex;
+  align-items: center;
+}
+
+.table :is(td, th) a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  overflow-wrap: anywhere;
+}
+
+.dee-filter-btn {
+  flex: 1 1 0;
+  white-space: normal;
+}
+
+.dee-standing-name,
+.dee-standing-score,
+.dee-profile-stats > h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dee-profile-tabs,
+.dee-settings .nav {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+.dee-page :is(pre, iframe),
+.challenge-desc :is(pre, iframe),
+.challenge-hints :is(pre, iframe) {
+  max-width: 100%;
+}
+
+.challenge-desc :is(img, video),
+.challenge-hints :is(img, video) {
+  max-width: 100%;
+  height: auto;
+}
+
+// The panel owns two scroll regions: content and the persistent flag form.
+#challenge-window .modal-dialog {
+  min-height: 0;
+  height: 100dvh;
+}
+
+#challenge-window .modal-content,
+#challenge-window .modal-body,
+.dee-challenge-scroll {
+  min-height: 0;
+}
+
+#challenge-window .nav-tabs {
+  flex-wrap: wrap;
+  overflow: visible;
+  align-items: center;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 8px 68px 8px var(--panel-pad);
+}
+
+#challenge-window .nav-tabs .nav-link {
+  white-space: normal;
+  text-align: left;
+}
+
+#challenge-window .btn-close {
+  z-index: 1;
+}
+
+.dee-challenge-scroll,
+#challenge-window .tab-pane {
+  scrollbar-gutter: stable;
+}
+
+#challenge-window :is(.challenge-connection-info, code, .deployment-actions) {
+  overflow-wrap: anywhere;
+}
+
+#challenge-window .btn-file {
+  white-space: normal;
+  text-align: left;
+}
+
+#challenge-window .btn-file small {
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+
+.dee-auth-form {
+  overflow-wrap: anywhere;
+}
+
+.dee-auth .input-group {
+  gap: 8px;
+}
+
+.dee-auth .input-group > label {
+  flex-basis: 100%;
+}
+
+.dee-auth .input-group > .btn {
+  margin-left: 0;
+  border-radius: 6px !important;
+}
+
+@media (max-width: 991px) {
+  .dee-sidebar > .dee-sidebar-inner {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .dee-sidebar .navbar-brand {
+    min-width: 0;
+  }
+
+  .dee-sidebar .navbar-toggler {
+    flex: 0 0 44px;
+    width: 44px;
+    min-height: 44px;
+  }
+
+  .dee-sidebar .navbar-collapse {
+    width: min(320px, calc(100vw - 48px));
+    max-height: calc(100dvh - 64px);
+    overscroll-behavior-y: contain;
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+  }
+
+  body:has(.navbar-toggler[aria-expanded="true"]) > .dee-drawer-scrim {
+    display: block;
+    position: fixed;
+    inset: 64px 0 0;
+    background: #0c193066;
+    border: 0;
+    z-index: 1020;
+  }
+
+  // At 768px, a side filter leaves too little room for two challenge tiles.
+  .dee-board-layout {
+    display: block;
+  }
+
+  .dee-board-toolbar {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    margin-bottom: 24px;
+  }
+
+  .dee-toolbar-status {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+  }
+
+  .dee-toolbar-status .dee-filter-label {
+    margin: 0;
+  }
+
+  .dee-board-toolbar .dee-category-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    position: static;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    margin: 0;
+  }
+
+  .dee-category-nav .dee-filter-label {
+    display: none;
+  }
+
+  .dee-category-nav .dee-category-link {
+    display: flex;
+    flex: 1 1 144px;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 44px;
+    max-width: 100%;
+    padding: 8px 12px;
+    border-color: var(--dee-border);
+    font-size: 14px;
+    white-space: normal;
+  }
+
+  .dee-category-link .dee-summary-line {
+    display: none;
+  }
+
+  .dee-profile-header > .container {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .dee-profile-stats,
+  .dee-team-actions {
+    grid-column: 1 / -1;
+  }
+
+  .dee-profile-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  // Tablet auth forms need the full width, including confirm and setup steps.
+  .dee-auth-screen {
+    display: block;
+    padding: 24px max(24px, env(safe-area-inset-right))
+      max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  }
+
+  .dee-auth-brand {
+    padding: 0;
+    margin: 0 auto 32px;
+    max-width: 416px;
+    background: transparent;
+    color: var(--dee-text);
+  }
+
+  .dee-auth-brand-name {
+    flex-direction: row;
+    align-items: center;
+    font-size: 18px;
+    min-height: 44px;
+  }
+
+  .dee-auth-brand-name img {
+    width: 36px;
+    height: 36px;
+  }
+
+  .dee-auth-brand-name:focus-visible {
+    outline-color: var(--dee-accent);
+  }
+
+  .dee-auth-brand-message {
+    display: none;
+  }
+
+  .dee-auth-form,
+  .dee-auth-form:has(.dee-setup) {
+    padding: 0;
+  }
+
+  .dee-auth-screen:has(.dee-setup) .dee-auth-brand {
+    max-width: 800px;
+  }
+
+  .dee-auth .row {
+    row-gap: 12px;
+  }
+
+  .dee-auth .row > .col-md-6,
+  .dee-setup .row > .col-md-4 {
+    width: 100%;
+  }
+
+  .dee-setup .nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dee-setup .nav-link {
+    height: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .dee-setup .d-flex {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 767px) {
+  .dee-toolbar-status {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .dee-category-nav .dee-category-link:first-of-type {
+    flex-basis: 100%;
+  }
+
+  .dee-challenge-meta {
+    flex-wrap: wrap;
+  }
+
+  .dee-team-actions {
+    grid-template-columns: repeat(auto-fit, minmax(144px, 1fr));
+  }
+
+  .dee-standing,
+  .dee-leaderboard-labels {
+    grid-template-columns: 44px minmax(0, 1fr) minmax(64px, auto);
+    column-gap: 8px;
+  }
+
+  .dee-standing .dee-rank {
+    width: 40px;
+  }
+
+  .dee-standing-person .dee-avatar {
+    display: none;
+  }
+
+  .dee-standing-score {
+    max-width: 9ch;
+    font-size: 18px;
+  }
+
+  .dee-score-track {
+    margin-left: 0;
+    width: 100%;
+    grid-column: 2 / -1;
+    grid-row: 2;
+  }
+
+  .dee-standing-score {
+    grid-row: 1;
+  }
+
+  #score-graph.dee-scoreboard-chart {
+    height: 360px;
+    min-height: 360px;
+    max-width: 100%;
+    padding: 12px 8px;
+  }
+
+  // Preserve real table headers for assistive technology. Labels repeat each
+  // column's meaning when the rows become vertical records on a phone.
+  .table.dee-stack-table {
+    display: block;
+    width: 100%;
+  }
+
+  .dee-stack-table thead {
+    @include visually-hidden();
+  }
+
+  .dee-stack-table thead th {
+    display: table-cell !important;
+  }
+
+  .dee-stack-table tbody {
+    display: block;
+  }
+
+  .dee-stack-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+    border-bottom: 1px solid var(--dee-border);
+  }
+
+  .dee-stack-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  body .dee-stack-table.table tbody tr > td {
+    display: block !important;
+    width: auto;
+    min-width: 0;
+    padding: 4px 0;
+    border: 0;
+    text-align: left !important;
+    font-family: var(--dee-font);
+    font-size: 14px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .dee-stack-table td::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--dee-muted);
+    font: 500 12px/1.5 var(--dee-font);
+    margin-bottom: 2px;
+  }
+
+  .dee-stack-table td code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  body .dee-stack-table.dee-directory tbody tr > td:nth-child(2):not(:has(a)) {
+    display: none !important;
+  }
+
+  [data-dee-profile-section="Solves"] .dee-stack-table tbody tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+  }
+
+  [data-dee-profile-section="Solves"] .dee-stack-table td:first-child,
+  [data-dee-profile-section="Solves"] .dee-stack-table td:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .dee-stack-table .solve-time :is(span, small) {
+    display: inline;
+  }
+
+  #challenge-window .modal-content {
+    border: 0;
+  }
+
+  #challenge-window .modal-body {
+    --panel-pad: 16px;
+  }
+
+  .dee-flag-footer .submit-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dee-flag-footer .challenge-submit {
+    width: 100%;
+  }
+
+  .dee-directory-search {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dee-directory-search button {
+    width: 100%;
+  }
+
+  .dee-pagination {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .modal-footer {
+    gap: 8px;
+    padding: 16px;
+  }
+
+  .modal-footer > * {
+    margin: 0;
+  }
+}
+
+@media (max-height: 540px) and (max-width: 991px) {
+  // Leave room for the brief when the phone keyboard or landscape view is short.
+  .dee-flag-footer {
+    padding-block: 8px max(8px, env(safe-area-inset-bottom));
+  }
+
+  .dee-flag-footer .submit-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .dee-flag-footer .form-label {
+    margin-bottom: 4px;
+  }
+}

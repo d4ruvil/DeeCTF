@@ -17,7 +17,7 @@
 	<section class="dee-card mb-4">
 		<div class="dee-card-header"><h2>Staff</h2></div>
 		<p class="dee-card-body text-muted mb-0 py-3">Admins retain full access. Authors manage their own challenges. Support handles accounts, password resets, submissions and notifications. Judges can review standings, submissions, incident status and writeups.</p>
-		<div class="table-responsive mb-0 border-0 rounded-0">
+		<div class="table-responsive mb-0 border-0 rounded-0" tabindex="0" role="region" aria-label="Staff">
 			<table class="table dee-table text-break">
 				<thead><tr><th>User</th><th>Role</th><th></th></tr></thead>
 				<tbody>
@@ -30,7 +30,7 @@
 				</tbody>
 			</table>
 		</div>
-		<form method="POST" class="dee-card-footer dee-toolbar py-3 align-items-end px-3">
+		<form method="POST" class="dee-card-footer dee-toolbar dee-inline-fields py-3 align-items-end px-3">
 			<input type="hidden" name="nonce" value="{{ Session.nonce }}"><input type="hidden" name="action" value="add">
 			<label class="mb-0 flex-grow-1">User name or email<input aria-label="User name or email" name="user" class="form-control mt-1" required maxlength="128"></label>
 			<label class="mb-0 flex-grow-1">Role<select aria-label="Role" name="role" class="form-control mt-1">{% for r in roles %}<option>{{ r }}</option>{% endfor %}</select></label>
@@ -40,7 +40,7 @@
 
 	<section class="dee-card mb-4">
 		<div class="dee-card-header"><h2>Challenge authors</h2></div>
-		<div class="table-responsive mb-0 border-0 rounded-0">
+		<div class="table-responsive mb-0 border-0 rounded-0" tabindex="0" role="region" aria-label="Challenge authors">
 			<table class="table dee-table text-break">
 				<thead><tr><th>Challenge</th><th>Author</th><th></th></tr></thead>
 				<tbody>
@@ -53,7 +53,7 @@
 				</tbody>
 			</table>
 		</div>
-		<form method="POST" class="dee-card-footer dee-toolbar py-3 align-items-end px-3">
+		<form method="POST" class="dee-card-footer dee-toolbar dee-inline-fields py-3 align-items-end px-3">
 			<input type="hidden" name="nonce" value="{{ Session.nonce }}"><input type="hidden" name="action" value="own">
 			<label class="mb-0">Challenge ID<input aria-label="Challenge ID" name="challenge_id" type="number" class="form-control mt-1" required></label>
 			<label class="mb-0 flex-grow-1">Author name or email<input aria-label="Author name or email" name="user" class="form-control mt-1" required maxlength="128"></label>
@@ -63,7 +63,7 @@
 
 	<section class="dee-card mb-4">
 		<div class="dee-card-header"><h2>Audit log</h2><small class="text-muted">Last 200 staff changes</small></div>
-		<div class="table-responsive mb-0 border-0 rounded-0">
+		<div class="table-responsive mb-0 border-0 rounded-0" tabindex="0" role="region" aria-label="Audit log">
 			<table class="table dee-table table-sm">
 				<thead><tr><th>Time (UTC)</th><th>User</th><th>Role</th><th>Method</th><th>Endpoint</th><th>Object</th><th>Status</th></tr></thead>
 				<tbody>

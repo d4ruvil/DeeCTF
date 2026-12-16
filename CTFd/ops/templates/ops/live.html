@@ -18,24 +18,24 @@
 		<div class="col-xl-6">
 			<section class="dee-card mb-4">
 				<div class="dee-card-header"><h2>Players and activity</h2></div>
-				<dl class="mb-0" id="ops-activity"></dl>
+				<dl class="mb-0 dee-ops-metrics" id="ops-activity"></dl>
 			</section>
 			<section class="dee-card mb-4">
 				<div class="dee-card-header"><h2>Host</h2><span class="small text-muted">Application container</span></div>
-				<dl class="mb-0" id="ops-host"></dl>
+				<dl class="mb-0 dee-ops-metrics" id="ops-host"></dl>
 			</section>
 			<section class="dee-card mb-4">
 				<div class="dee-card-header"><h2>Infrastructure</h2></div>
-				<dl class="mb-0" id="ops-infra"></dl>
+				<dl class="mb-0 dee-ops-metrics" id="ops-infra"></dl>
 				<h3 class="h6 px-3 pt-3">Docker</h3>
-				<dl class="mb-0" id="ops-docker"></dl>
+				<dl class="mb-0 dee-ops-metrics" id="ops-docker"></dl>
 			</section>
 		</div>
 		<div class="col-xl-6">
 			<section class="dee-card mb-4">
 				<div class="dee-card-header"><h2>Instances</h2></div>
-				<dl class="mb-0" id="ops-inst"></dl>
-				<div class="table-responsive mb-0 border-0">
+				<dl class="mb-0 dee-ops-metrics" id="ops-inst"></dl>
+				<div class="table-responsive mb-0 border-0" tabindex="0" role="region" aria-label="Instances by challenge">
 					<table class="table dee-table table-sm">
 						<thead><tr><th>Challenge</th><th class="num">Running</th><th class="num">Starting</th></tr></thead>
 						<tbody id="ops-inst-per"></tbody>
@@ -53,16 +53,16 @@
 			</section>
 			<section class="dee-card mb-4">
 				<div class="dee-card-header"><h2>Errors</h2></div>
-				<dl class="mb-0" id="ops-errors"></dl>
+				<dl class="mb-0 dee-ops-metrics" id="ops-errors"></dl>
 				<h3 class="h6 px-3 pt-3">Slowest endpoints <small class="text-muted">p95, last 10 min</small></h3>
-				<div class="table-responsive mb-0 border-0">
+				<div class="table-responsive mb-0 border-0" tabindex="0" role="region" aria-label="Slowest endpoints">
 					<table class="table dee-table table-sm">
 						<thead><tr><th>Endpoint</th><th class="num">p95 &le;</th><th class="num">Requests</th></tr></thead>
 						<tbody id="ops-slow"></tbody>
 					</table>
 				</div>
 				<h3 class="h6 px-3 pt-3">Recent 5xx</h3>
-				<div class="table-responsive mb-0 border-0">
+				<div class="table-responsive mb-0 border-0" tabindex="0" role="region" aria-label="Recent 5xx errors">
 					<table class="table dee-table table-sm"><tbody id="ops-5xx"></tbody></table>
 				</div>
 			</section>
