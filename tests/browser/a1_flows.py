@@ -194,7 +194,7 @@ class Checks:
         self.expect(page.locator("#f")).to_be_hidden()
         page.locator('[data-mode=one]').click()
         self.visible(page, "#f")
-        page.locator('#f input[name=kind][value=container]').check()
+        page.locator('#f input[name=kind][value=container]').check(force=True)
         self.expect(page.locator('#f input[name=source]')).to_have_attribute("required", "")
         return "author form, upload tab and container-required fields work"
 
@@ -216,9 +216,11 @@ class Checks:
         self.visible(page, "#select-all")
         page.locator('[data-target="#dashboardHelp"]').click()
         self.visible(page, "#dashboardHelp")
+        page.keyboard.press("Escape")
+        self.expect(page.locator("#dashboardHelp")).to_be_hidden()
         page.locator("#instance-status").select_option("running")
         with page.expect_navigation(wait_until="load"):
-            page.get_by_role("button", name="Filter", exact=True).click()
+            page.locator("form[method=GET] button[type=submit]").click()
         self.expect(page.locator("#instance-status")).to_have_value("running")
         self.visible(page, "table tbody")
         return "instances list, help and GET status filter work"

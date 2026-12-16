@@ -9,7 +9,17 @@ from sqlalchemy.orm import column_property, validates
 
 from CTFd.cache import cache
 
-db = SQLAlchemy()
+class _SQLAlchemy(SQLAlchemy):
+    def create_all(self, *args, **kwargs):
+        super().create_all(*args, **kwargs)
+        # create_all() runs DDL on its own connection. End the session's open
+        # transaction so its next read sees the new tables: on MariaDB a
+        # snapshot taken before the DDL fails with 1412 "Table definition has
+        # changed" (first boot of a brand-new database).
+        self.session.commit()
+
+
+db = _SQLAlchemy()
 ma = Marshmallow()
 
 
