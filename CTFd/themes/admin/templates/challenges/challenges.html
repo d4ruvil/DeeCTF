@@ -7,62 +7,59 @@
 
 
 {% block content %}
-<div class="jumbotron">
-	<div class="container">
-		<h1>Challenges
-			<a class="no-decoration" href="{{ url_for('admin.challenges_new') }}">
-				<span role="button" data-toggle="tooltip" title="Create Challenge">
-					<i class="btn-fa fas fa-plus-circle"></i>
+<div class="container">
+	<div class="dee-page-header">
+		<div>
+			<h1>Challenges</h1>
+			<p class="dee-page-sub">Manage challenge values, visibility and solutions.</p>
+		</div>
+		<div class="dee-page-actions">
+			<a class="no-decoration btn btn-primary" href="{{ url_for('admin.challenges_new') }}">
+				<span data-toggle="tooltip" title="Create Challenge">
+					Create challenge
 				</span>
 			</a>
-			<a class="no-decoration" href="{{ url_for('bulk_upload.page') }}">
-				<span role="button" data-toggle="tooltip" title="Bulk Upload (zip)">
-					<i class="btn-fa fas fa-file-upload"></i>
+			<a class="no-decoration btn btn-outline-secondary" href="{{ url_for('bulk_upload.page') }}">
+				<span data-toggle="tooltip" title="Bulk Upload (zip)">
+					Bulk upload
 				</span>
 			</a>
-		</h1>
+		</div>
 	</div>
 </div>
 <div class="container">
 	<div class="row">
 		<div class="col-md-12">
 			{% if q and field %}
-			<h5 class="text-muted text-center">
+			<p class="small text-muted mb-1">
 				Searching for challenges with <strong>{{ field }}</strong> matching <strong>{{ q }}</strong>
-			</h5>
-			<h6 class="text-muted text-center pb-3">
+			</p>
+			<p class="small text-muted">
 				{{ total }} results
-			</h6>
+			</p>
 			{% endif %}
 
-			{% with form = Forms.challenges.ChallengeSearchForm(field=field, q=q) %}
-			<form method="GET" class="form-inline">
-				<div class="form-group col-md-2">
-					{{ form.field(class="form-control custom-select w-100") }}
-				</div>
-				<div class="form-group col-md-8">
-					{{ form.q(class="form-control w-100", placeholder="Search for matching challenge") }}
-				</div>
-				<div class="form-group col-md-2">
-					<button type="submit" class="btn btn-primary w-100">
-						<i class="fas fa-search" aria-hidden="true"></i>
-					</button>
-				</div>
-			</form>
-			{% endwith %}
-		</div>
-	</div>
-
-	<hr>
-
-	<div class="row">
-		<div class="col-md-12">
-			<div class="float-right pb-3">
+			<div class="dee-toolbar">
+				{% with form = Forms.challenges.ChallengeSearchForm(field=field, q=q) %}
+				<form method="GET" class="form-inline flex-grow-1" role="search">
+					<div class="form-group">
+						<label class="sr-only" for="field">Search field</label>
+						{{ form.field(class="form-control custom-select w-100") }}
+					</div>
+					<div class="form-group flex-grow-1">
+						<label class="sr-only" for="q">Search term</label>
+						{{ form.q(class="form-control w-100", placeholder="Search for matching challenge") }}
+					</div>
+					<div class="form-group mb-0">
+						<button type="submit" class="btn btn-primary w-100">Search</button>
+					</div>
+				</form>
+				{% endwith %}
 				<div class="btn-group" role="group">
-					<button type="button" class="btn btn-outline-secondary" data-toggle="tooltip" title="Edit Challenges" id="challenges-edit-button">
+					<button type="button" class="btn btn-outline-secondary" data-toggle="tooltip" title="Edit Challenges" aria-label="Edit Challenges" id="challenges-edit-button">
 						<i class="btn-fa fas fa-pencil-alt"></i>
 					</button>
-					<button type="button" class="btn btn-outline-danger" data-toggle="tooltip" title="Delete Challenges" id="challenges-delete-button">
+					<button type="button" class="btn btn-outline-danger" data-toggle="tooltip" title="Delete Challenges" aria-label="Delete Challenges" id="challenges-delete-button">
 						<i class="btn-fa fas fa-trash-alt"></i>
 					</button>
 				</div>
@@ -73,33 +70,33 @@
 	<div class="row">
 		<div class="col-md-12 table-responsive">
 			<div>
-				<table id="challenges" class="table table-striped border">
+				<table id="challenges" class="table dee-table">
 					<thead>
 					<tr>
-						<td class="d-block border-right border-bottom text-center" data-checkbox>
+						<th class="text-center" data-checkbox>
 							<div class="form-check">
-								<input type="checkbox" class="form-check-input" autocomplete="off" data-checkbox-all>&nbsp;
+								<input type="checkbox" aria-label="Select all rows" class="form-check-input" autocomplete="off" data-checkbox-all>&nbsp;
 							</div>
-						</td>
-						<th class="sort-col text-center"><b>ID</b></th>
-						<th class="sort-col"><b>Name</b></th>
-						<th class="sort-col"><b>Category</b></th>
-						<th class="sort-col"><b>Module</b></th>
-						<th class="sort-col text-center"><b>Value</b></th>
-						<th class="sort-col text-center"><b>Type</b></th>
-						<th class="sort-col text-center"><b>State</b></th>
-						<th class="sort-col text-center"><b>Solution</b></th>
+						</th>
+						<th class="sort-col num">ID</th>
+						<th class="sort-col">Name</th>
+						<th class="sort-col">Category</th>
+						<th class="sort-col">Module</th>
+						<th class="sort-col num">Value</th>
+						<th class="sort-col text-center">Type</th>
+						<th class="sort-col text-center">State</th>
+						<th class="sort-col text-center">Solution</th>
 					</tr>
 					</thead>
 					<tbody>
 					{% for challenge in challenges %}
 						<tr data-href="{{ url_for('admin.challenges_detail', challenge_id=challenge.id) }}">
-							<td class="d-block border-right text-center" data-checkbox>
+							<td class="text-center" data-checkbox>
 								<div class="form-check">
-									<input type="checkbox" class="form-check-input" value="{{ challenge.id }}" autocomplete="off" data-challenge-id="{{ challenge.id }}" data-solution-id="{{ challenge.solution_id }}">&nbsp;
+									<input type="checkbox" aria-label="Select row" class="form-check-input" value="{{ challenge.id }}" autocomplete="off" data-challenge-id="{{ challenge.id }}" data-solution-id="{{ challenge.solution_id }}">&nbsp;
 								</div>
 							</td>
-							<td class="text-center">{{ challenge.id }}</td>
+							<td class="num">{{ challenge.id }}</td>
 							<td><a href="{{ url_for('admin.challenges_detail', challenge_id=challenge.id) }}">{{ challenge.name }}</a></td>
 							<td>{{ challenge.category }}</td>
 							<td>
@@ -109,7 +106,7 @@
 									<span class="text-muted">-</span>
 								{% endif %}
 							</td>
-							<td class="text-center">{{ challenge.value }}</td>
+							<td class="num">{{ challenge.value }}</td>
 							<td class="text-center">{{ challenge.type }}</td>
 							<td class="text-center">
 								{{ challenge_state_badge(challenge) }}
@@ -123,7 +120,7 @@
 									{% else %}
 										{% set badge_state = 'badge-success' %}
 									{% endif %}
-									<span class="badge {{ badge_state }}">{{ challenge.solution.state }}</span>
+									<span class="dee-badge {{ badge_state }}">{{ challenge.solution.state }}</span>
 								{% endif %}
 							</td>
 						</tr>

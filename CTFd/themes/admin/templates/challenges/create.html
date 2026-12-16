@@ -1,7 +1,7 @@
 {% block header %}
 {% endblock %}
 
-<form method="POST" action="{{ script_root }}/admin/challenges/new" enctype="multipart/form-data">
+<form class="dee-card dee-card-body clearfix" method="POST" action="{{ script_root }}/admin/challenges/new" enctype="multipart/form-data">
 	{% block name %}
 	<div class="form-group">
 		<label>
@@ -10,7 +10,7 @@
 				The name of your challenge
 			</small>
 		</label>
-		<input type="text" class="form-control" name="name" placeholder="Enter challenge name">
+		<input aria-label="Name" type="text" class="form-control" name="name" placeholder="Enter challenge name">
 	</div>
 	{% endblock %}
 
@@ -22,14 +22,14 @@
 				The category of your challenge
 			</small>
 		</label>
-		<input type="text" class="form-control" name="category" placeholder="Enter challenge category">
+		<input aria-label="Category" type="text" class="form-control" name="category" placeholder="Enter challenge category">
 	</div>
 	{% endblock %}
 
 
 	{% block message %}
 	<div class="form-group">
-		<label>
+		<label for="new-desc-editor">
 			Message:<br>
 			<small class="form-text text-muted">
 				Use this to give a brief introduction to your challenge.
@@ -50,7 +50,7 @@
 				This is how many points are rewarded for solving this challenge.
 			</small>
 		</label>
-		<input type="number" class="form-control" name="value" placeholder="Enter value" required>
+		<input aria-label="Value" type="number" class="form-control" name="value" placeholder="Enter value" required>
 	</div>
 	{% endblock %}
 

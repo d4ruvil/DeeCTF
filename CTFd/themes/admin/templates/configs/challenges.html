@@ -1,4 +1,6 @@
-<div role="tabpanel" class="tab-pane config-section" id="challenges">
+<div role="tabpanel" class="tab-pane config-section dee-form-section clearfix" id="challenges">
+	<h2>Challenge settings</h2>
+	<p class="text-muted">Choose how attempts, hints, submissions and ratings work.</p>
 	{% set view_self_submissions = "true" if view_self_submissions == True else "false" %}
     {% set hints_free_public_access = "true" if hints_free_public_access == True else "false" %}
 	{% set max_attempts_behavior = "timeout" if max_attempts_behavior == "timeout" else "lockout" %}

@@ -21,7 +21,7 @@
 		{%- set schedule_note = None -%}
 		{%- set schedule_time = None -%}
 	{%- endif -%}
-	<span class="badge {{ badge_state }} {{ classes }}"
+	<span class="dee-badge {{ badge_state }} {{ classes }}"
 		{%- if schedule_note %} data-toggle="tooltip" data-placement="top"{% if schedule_time %} data-schedule-time="{{ schedule_time }}"{% endif %} title="{{ schedule_note }}"{% endif %}>
 		{{- display_state -}}
 	</span>

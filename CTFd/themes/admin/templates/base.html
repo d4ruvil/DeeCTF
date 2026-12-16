@@ -1,10 +1,23 @@
 <!DOCTYPE html>
-<html>
+<html lang="en" data-dee-theme="light">
 
 <head>
 	<title>DeeCTF · Admin</title>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<script>
+		(function () {
+			var root = document.documentElement;
+			var theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+			try {
+				var saved = localStorage.getItem('dee-admin-theme');
+				if (saved === 'light' || saved === 'dark') theme = saved;
+				root.classList.toggle('dee-sidebar-collapsed', localStorage.getItem('dee-admin-sidebar') === 'collapsed');
+			} catch (e) { /* Storage can be unavailable in private browsing. */ }
+			root.setAttribute('data-dee-theme', theme);
+			root.style.colorScheme = theme;
+		}());
+	</script>
 	<link rel="icon" href="{{ url_for('views.themes_beta', theme='core', path='dee.svg') }}">
 	{{ Assets.css("assets/css/main.scss", theme="admin") }}
 	{{ Assets.css("assets/css/fonts.scss", theme="admin") }}
@@ -34,115 +47,266 @@
 			<link rel="stylesheet" type="text/css" href="{{ stylesheet }}">
 		{% endif %}
 	{% endfor %}
-<link rel="stylesheet" href="{{ url_for('views.themes_beta', theme='core', path='dee.css') }}">
+	<link rel="stylesheet" href="{{ url_for('views.themes_beta', theme='core', path='dee.css') }}">
+	{{ Assets.css("assets/css/dee-admin.scss", theme="admin") }}
 </head>
 
-<body>
-	<nav class="navbar navbar-expand-md navbar-dark bg-dark fixed-top">
-		<div class="container">
-			<a href="{{ url_for('views.static_html', route='/') }}" class="navbar-brand"><img src="{{ url_for('views.themes_beta', theme='core', path='dee.svg') }}" width="32" height="32" alt=""> Dee<span>CTF</span></a>
-			<button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#base-navbars"
-					aria-controls="base-navbars" aria-expanded="false" aria-label="Toggle navigation">
-				<span class="navbar-toggler-icon"></span>
+<body class="dee-admin-app">
+
+	<a class="dee-skip-link" href="#dee-main">Skip to content</a>
+	<nav class="navbar dee-admin-sidebar" aria-label="Administration">
+		<div class="dee-sidebar-brand">
+			<a href="{{ url_for('views.static_html', route='/') }}" class="navbar-brand" title="DeeCTF home">
+				<img src="{{ url_for('views.themes_beta', theme='core', path='dee.svg') }}" width="32" height="32" alt="">
+				<span class="dee-nav-label">
+					Dee<span>CTF</span>
+					<small>Administration</small>
+				</span>
+			</a>
+			<button class="navbar-toggler dee-icon-button" type="button" data-toggle="collapse" data-target="#base-navbars" aria-controls="base-navbars" aria-expanded="false" aria-label="Toggle navigation" title="Toggle navigation">
+				<i class="fas fa-bars" aria-hidden="true"></i>
 			</button>
-			<div class="collapse navbar-collapse" id="base-navbars">
-				<ul class="navbar-nav mr-auto">
-					{% set owner = staff_can('admin.config') %}{# roles: False for staff #}
-					{% if owner %}<li class="nav-item"><a class="nav-link" href="{{ url_for('admin.statistics') }}">Statistics</a></li>{% endif %}
-					{% if staff_can('admin.notifications') %}<li class="nav-item"><a class="nav-link" href="{{ url_for('admin.notifications') }}">Notifications</a>
-					</li>{% endif %}
-					{% if owner %}
-					<li class="nav-item dropdown">
-						<a href="#" class="nav-link dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="true">Pages</a>
-						<div class="dropdown-menu">
-							<a class="dropdown-item" href="{{ url_for('admin.pages_listing') }}">All Pages</a>
-							<a class="dropdown-item" href="{{ url_for('admin.pages_new') }}">New Page</a>
-						</div>
-					</li>
-					{% endif %}
-					{% if staff_can('admin.users_listing') %}<li class="nav-item"><a class="nav-link" href="{{ url_for('admin.users_listing') }}">Users</a></li>{% endif %}
-					{% if get_config('user_mode') == 'teams' and staff_can('admin.teams_listing') %}
-					<li class="nav-item"><a class="nav-link" href="{{ url_for('admin.teams_listing') }}">Teams</a></li>
-					{% endif %}
-					{% if staff_can('admin.scoreboard_listing') %}<li class="nav-item"><a class="nav-link" href="{{ url_for('admin.scoreboard_listing') }}">Scoreboard</a></li>{% endif %}
-					{% if staff_can('admin.challenges_listing') %}<li class="nav-item"><a class="nav-link" href="{{ url_for('admin.challenges_listing') }}">Challenges</a></li>{% endif %}
-					{% if owner %}
-					{% set bulk_pending = bulk_pending_count() %}
-					{% if bulk_pending %}<li class="nav-item"><a class="nav-link" href="{{ url_for('bulk_upload.page', _anchor='authors') }}" title="Author submissions waiting for review"><span class="badge badge-warning">{{ bulk_pending }} to review</span></a></li>{% endif %}
-					<li class="nav-item"><a class="nav-link" href="{{ url_for('tracks.page') }}">Tracks</a></li>
-					<li class="nav-item"><a class="nav-link" href="{{ url_for('admin.modules_listing') }}">Modules</a></li>
-					<li class="nav-item"><a class="nav-link" href="{{ url_for('admin.audiences_listing') }}">Audiences</a></li>
-					<li class="nav-item"><a class="nav-link" href="{{ url_for('containers_admin.dashboard') }}">Instances</a></li>
-					{% endif %}
-					{% set deectf_links = [] %}
-					{% for endpoint, label in deectf_admin_links or [] %}{% if staff_can(endpoint) %}{% set _ = deectf_links.append((endpoint, label)) %}{% endif %}{% endfor %}
-					{% if deectf_links %}
-					<li class="nav-item dropdown">
-						<a href="#" class="nav-link dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">DeeCTF</a>
-						<div class="dropdown-menu">
-							{% for endpoint, label in deectf_links %}
-							<a class="dropdown-item" href="{{ url_for(endpoint) }}">{{ label }}</a>
-							{% endfor %}
-						</div>
-					</li>
-					{% endif %}
-					{% if staff_can('admin.submissions_listing') %}
-					<li class="nav-item dropdown">
-						<a href="#" class="nav-link dropdown-toggle" data-toggle="dropdown" role="button"
-						   aria-haspopup="true" aria-expanded="true">Submissions</a>
-						<div class="dropdown-menu">
-							<a class="dropdown-item" href="{{ url_for('admin.submissions_listing') }}">All Submissions</a>
-							<a class="dropdown-item" href="{{ url_for('admin.submissions_listing', submission_type='correct') }}">Correct Submissions</a>
-							<a class="dropdown-item" href="{{ url_for('admin.submissions_listing', submission_type='incorrect') }}">Incorrect Submissions</a>
-						</div>
-					</li>
-					{% endif %}
-					{% if owner %}<li class="nav-item"><a class="nav-link" href="{{ url_for('admin.config') }}">Config</a></li>{% endif %}
-
-					{% set plugin_menu = get_admin_plugin_menu_bar() %}
-					{% set plugins = get_menubar_plugins() %}
-					{% if owner and (plugin_menu or plugins) %}
-						<li class="nav-item">
-							<a class="nav-link d-none d-md-block d-lg-block">|</a>
-						</li>
-
-						{% for menu in plugin_menu %}
-							{% if request.script_root %}
-								{% set route = '/' + request.script_root + '/' + menu.route %}
-							{% else %}
-								{% set route = menu.route %}
+		</div>
+		<div class="collapse navbar-collapse" id="base-navbars">
+			<div class="dee-nav-scroll">
+				{% set owner = staff_can('admin.config') %}
+				{# roles: False for staff #}
+				<section class="dee-nav-group" aria-label="Overview">
+					<h2 class="dee-nav-heading">Overview</h2>
+					<ul class="navbar-nav">
+						{% if owner %}
+							<li class="nav-item">
+								<a class="nav-link" href="{{ url_for('admin.statistics') }}" title="Statistics">
+									<i class="fas fa-chart-simple" aria-hidden="true"></i>
+									<span class="dee-nav-label">Statistics</span>
+								</a>
+							</li>
+						{% endif %}
+						{% if staff_can('admin.notifications') %}
+							<li class="nav-item">
+								<a class="nav-link" href="{{ url_for('admin.notifications') }}" title="Notifications">
+									<i class="fas fa-bell" aria-hidden="true"></i>
+									<span class="dee-nav-label">Notifications</span>
+								</a>
+							</li>
+						{% endif %}
+					</ul>
+				</section>
+				<section class="dee-nav-group" aria-label="Content">
+					<h2 class="dee-nav-heading">Content</h2>
+					<ul class="navbar-nav">
+						{% if staff_can('admin.challenges_listing') %}
+							<li class="nav-item">
+								<a class="nav-link" href="{{ url_for('admin.challenges_listing') }}" title="Challenges">
+									<i class="fas fa-flag" aria-hidden="true"></i>
+									<span class="dee-nav-label">Challenges</span>
+								</a>
+							</li>
+						{% endif %}
+						{% if owner %}
+							{% set bulk_pending = bulk_pending_count() %}
+							{% if bulk_pending %}
+								<li class="nav-item">
+									<a class="nav-link" href="{{ url_for('bulk_upload.page', _anchor='authors') }}" title="Author submissions waiting for review">
+										<i class="fas fa-puzzle-piece" aria-hidden="true"></i>
+										<span class="dee-nav-label">
+											<span class="badge badge-warning">{{ bulk_pending }} to review</span>
+										</span>
+									</a>
+								</li>
 							{% endif %}
 							<li class="nav-item">
-								<a class="nav-link" href="{{ route }}" {% if menu.link_target %}target="{{ menu.link_target }}"{% endif %}>
-									{{ menu.title }}
+								<a class="nav-link" href="{{ url_for('tracks.page') }}" title="Tracks">
+									<i class="fas fa-route" aria-hidden="true"></i>
+									<span class="dee-nav-label">Tracks</span>
+								</a>
+							</li>
+						{% endif %}
+						{% if owner %}
+							<li class="nav-item dropdown">
+								<a href="#" class="nav-link dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false" title="Pages">
+									<i class="fas fa-file-lines" aria-hidden="true"></i>
+									<span class="dee-nav-label">Pages</span>
+								</a>
+								<div class="dropdown-menu">
+									<a class="dropdown-item" href="{{ url_for('admin.pages_listing') }}">
+										All Pages
+									</a>
+									<a class="dropdown-item" href="{{ url_for('admin.pages_new') }}">
+										New Page
+									</a>
+								</div>
+							</li>
+						{% endif %}
+					</ul>
+				</section>
+				<section class="dee-nav-group" aria-label="People">
+					<h2 class="dee-nav-heading">People</h2>
+					<ul class="navbar-nav">
+						{% if staff_can('admin.users_listing') %}
+							<li class="nav-item">
+								<a class="nav-link" href="{{ url_for('admin.users_listing') }}" title="Users">
+									<i class="fas fa-users" aria-hidden="true"></i>
+									<span class="dee-nav-label">Users</span>
+								</a>
+							</li>
+						{% endif %}
+						{% if get_config('user_mode') == 'teams' and staff_can('admin.teams_listing') %}
+							<li class="nav-item">
+								<a class="nav-link" href="{{ url_for('admin.teams_listing') }}" title="Teams">
+									<i class="fas fa-people-group" aria-hidden="true"></i>
+									<span class="dee-nav-label">Teams</span>
+								</a>
+							</li>
+						{% endif %}
+						{% if staff_can('admin.scoreboard_listing') %}
+							<li class="nav-item">
+								<a class="nav-link" href="{{ url_for('admin.scoreboard_listing') }}" title="Scoreboard">
+									<i class="fas fa-ranking-star" aria-hidden="true"></i>
+									<span class="dee-nav-label">Scoreboard</span>
+								</a>
+							</li>
+						{% endif %}
+						{% if staff_can('admin.submissions_listing') %}
+							<li class="nav-item dropdown">
+								<a href="#" class="nav-link dropdown-toggle" data-toggle="dropdown" role="button"
+						   aria-haspopup="true" aria-expanded="false" title="Submissions">
+									<i class="fas fa-list-check" aria-hidden="true"></i>
+									<span class="dee-nav-label">Submissions</span>
+								</a>
+								<div class="dropdown-menu">
+									<a class="dropdown-item" href="{{ url_for('admin.submissions_listing') }}">
+										All Submissions
+									</a>
+									<a class="dropdown-item" href="{{ url_for('admin.submissions_listing', submission_type='correct') }}">
+										Correct Submissions
+									</a>
+									<a class="dropdown-item" href="{{ url_for('admin.submissions_listing', submission_type='incorrect') }}">
+										Incorrect Submissions
+									</a>
+								</div>
+							</li>
+						{% endif %}
+					</ul>
+				</section>
+				<section class="dee-nav-group" aria-label="System">
+					<h2 class="dee-nav-heading">System</h2>
+					<ul class="navbar-nav">
+						{% if owner %}
+							<li class="nav-item">
+								<a class="nav-link" href="{{ url_for('admin.modules_listing') }}" title="Modules">
+									<i class="fas fa-layer-group" aria-hidden="true"></i>
+									<span class="dee-nav-label">Modules</span>
+								</a>
+							</li>
+							<li class="nav-item">
+								<a class="nav-link" href="{{ url_for('admin.audiences_listing') }}" title="Audiences">
+									<i class="fas fa-user-group" aria-hidden="true"></i>
+									<span class="dee-nav-label">Audiences</span>
+								</a>
+							</li>
+							<li class="nav-item">
+								<a class="nav-link" href="{{ url_for('containers_admin.dashboard') }}" title="Instances">
+									<i class="fas fa-server" aria-hidden="true"></i>
+									<span class="dee-nav-label">Instances</span>
+								</a>
+							</li>
+						{% endif %}
+						{% if owner %}
+							<li class="nav-item">
+								<a class="nav-link" href="{{ url_for('admin.config') }}" title="Config">
+									<i class="fas fa-sliders" aria-hidden="true"></i>
+									<span class="dee-nav-label">Config</span>
+								</a>
+							</li>
+						{% endif %}
+						{% set plugin_menu = get_admin_plugin_menu_bar() %}
+						{% set plugins = get_menubar_plugins() %}
+						{% if owner and (plugin_menu or plugins) %}
+							{% for menu in plugin_menu %}
+								{% if request.script_root %}
+									{% set route = '/' + request.script_root + '/' + menu.route %}
+								{% else %}
+									{% set route = menu.route %}
+								{% endif %}
+								<li class="nav-item">
+									<a class="nav-link" href="{{ route }}" {% if menu.link_target %}target="{{ menu.link_target }}"{% endif %} title="{{ menu.title }}">
+										<i class="fas fa-puzzle-piece" aria-hidden="true"></i>
+										<span class="dee-nav-label">{{ menu.title }}</span>
+									</a>
+								</li>
+							{% endfor %}
+							{% if plugins %}
+								<li class="nav-item dropdown">
+									<a href="#" class="nav-link dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false" title="Plugins">
+										<i class="fas fa-puzzle-piece" aria-hidden="true"></i>
+										<span class="dee-nav-label">
+											Plugins
+											<span class="caret"></span>
+										</span>
+									</a>
+									<ul class="dropdown-menu">
+										{% for plugin in plugins %}
+											<a class="dropdown-item" href="{{ request.script_root }}{{ plugin.route }}">
+												{{ plugin.name }}
+											</a>
+										{% endfor %}
+									</ul>
+								</li>
+							{% endif %}
+						{% endif %}
+						<li class="nav-item">
+							<a class="nav-link" href="{{ url_for('admin.help_page', _anchor='overview') }}" target="_blank" title="Help (opens in a new tab)">
+								<i class="far fa-question-circle" aria-hidden="true"></i>
+								<span class="dee-nav-label">Help</span>
+							</a>
+						</li>
+					</ul>
+				</section>
+				{% set deectf_links = [] %}
+				{% for endpoint, label in deectf_admin_links or [] %}
+					{% if staff_can(endpoint) %}
+						{% set _ = deectf_links.append((endpoint, label)) %}
+					{% endif %}
+				{% endfor %}
+				{% if deectf_links %}
+				{% set deectf_icons = {'anticheat': 'fa-user-secret', 'twofa': 'fa-key', 'registration': 'fa-user-check', 'blood': 'fa-tint', 'certificates': 'fa-certificate', 'ops': 'fa-tachometer-alt', 'roles': 'fa-user-shield', 'writeups': 'fa-file-alt', 'archive': 'fa-archive', 'library': 'fa-book'} %}
+				<section class="dee-nav-group" aria-label="DeeCTF">
+					<h2 class="dee-nav-heading">DeeCTF</h2>
+					<ul class="navbar-nav">
+						{% for endpoint, label in deectf_links %}
+							{% set ns = namespace(icon='fa-cube') %}
+							{% for key, icon in deectf_icons.items() %}{% if key in endpoint %}{% set ns.icon = icon %}{% endif %}{% endfor %}
+							<li class="nav-item">
+								<a class="nav-link" href="{{ url_for(endpoint) }}" title="{{ label }}">
+									<i class="fas {{ ns.icon }}" aria-hidden="true"></i>
+									<span class="dee-nav-label">{{ label }}</span>
 								</a>
 							</li>
 						{% endfor %}
-
-						{% if plugins %}
-						<li class="nav-item dropdown">
-							<a href="#" class="nav-link dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">Plugins <span class="caret"></span></a>
-							<ul class="dropdown-menu">
-									{% for plugin in plugins %}
-											<a class="dropdown-item" href="{{ request.script_root }}{{ plugin.route }}">{{ plugin.name }}</a>
-									{% endfor %}
-							</ul>
-						</li>
-						{% endif %}
-					{% endif %}
-				</ul>
-				<ul class="nav navbar-nav navbar-right">
-					<li class="nav-item">
-						<a class="nav-link" href="{{ url_for('admin.help_page', _anchor='overview') }}" target="_blank">
-							<i class="far fa-question-circle"></i>
-						</a>
-					</li>
-				</ul>
+					</ul>
+				</section>
+				{% endif %}
+			</div>
+			<div class="dee-sidebar-tools">
+				<a class="nav-link" href="{{ url_for('views.static_html', route='/') }}" title="View site">
+					<i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+					<span class="dee-nav-label">View site</span>
+				</a>
+				<button class="nav-link" type="button" data-dee-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+					<i class="fas fa-moon" aria-hidden="true"></i>
+					<span class="dee-nav-label" data-dee-theme-label>Dark theme</span>
+				</button>
+				<button class="nav-link dee-sidebar-toggle" type="button" data-dee-sidebar-toggle aria-controls="base-navbars" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar">
+					<i class="fas fa-angles-left" aria-hidden="true"></i>
+					<span class="dee-nav-label">Collapse sidebar</span>
+				</button>
 			</div>
 		</div>
 	</nav>
+	<button class="dee-drawer-backdrop" type="button" tabindex="-1" aria-label="Close navigation" hidden></button>
 
-	<main role="main">
+	<main role="main" id="dee-main" tabindex="-1">
 		{% if get_config('version_latest') %}
 		<div class="container-fluid bg-warning text-center py-3">
 			<div class="row">
@@ -182,6 +346,7 @@
 			<script defer src="{{ script }}"></script>
 		{% endif %}
 	{% endfor %}
+	{{ Assets.js("assets/js/dee-shell.js", theme="admin") }}
 </body>
 
 </html>

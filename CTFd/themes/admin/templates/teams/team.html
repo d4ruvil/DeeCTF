@@ -8,7 +8,7 @@
 	<div class="modal-dialog">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h2 class="modal-action text-center w-100">Edit Team</h2>
+				<h2 class="modal-action h5 mb-0">Edit Team</h2>
 				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 					<span aria-hidden="true">&times;</span>
 				</button>
@@ -24,7 +24,7 @@
 	<div class="modal-dialog modal-lg">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h2 class="modal-action text-center w-100">Add Team Members</h2>
+				<h2 class="modal-action h5 mb-0">Add Team Members</h2>
 				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 					<span aria-hidden="true">&times;</span>
 				</button>
@@ -39,7 +39,7 @@
 	<div class="modal-dialog">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h2 class="modal-action text-center w-100">Team Invite</h2>
+				<h2 class="modal-action h5 mb-0">Team Invite</h2>
 				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 					<span aria-hidden="true">&times;</span>
 				</button>
@@ -50,9 +50,10 @@
 					<div class="form-group">
 						<b>{{ form.link.label }}</b>
 						<div class="input-group mb-3">
+							<label class="sr-only" for="team-invite-link">Team invite link</label>
 							{{ form.link(id="team-invite-link", class="form-control") }}
 							<div class="input-group-append">
-								<button id="team-invite-link-copy" class="btn btn-outline-secondary" type="button">
+								<button id="team-invite-link-copy" aria-label="Copy invite link" class="btn btn-outline-secondary" type="button">
 									<i class="fas fa-clipboard"></i>
 								</button>
 							</div>
@@ -72,7 +73,7 @@
 	<div class="modal-dialog modal-xl">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h2 class="modal-action text-center w-100">Team Statistics</h2>
+				<h2 class="modal-action h5 mb-0">Team Statistics</h2>
 				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 					<span aria-hidden="true">&times;</span>
 				</button>
@@ -88,7 +89,7 @@
 	<div class="modal-dialog">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h2 class="modal-action text-center w-100">Choose Captain</h2>
+				<h2 class="modal-action h5 mb-0">Choose Captain</h2>
 				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 					<span aria-hidden="true">&times;</span>
 				</button>
@@ -104,7 +105,7 @@
 	<div class="modal-dialog">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h2 class="modal-action text-center w-100">Award Team Member</h2>
+				<h2 class="modal-action h5 mb-0">Award Team Member</h2>
 				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 					<span aria-hidden="true">&times;</span>
 				</button>
@@ -126,7 +127,7 @@
 </div>
 
 <template id="team-member-select">
-	<select class="form-control custom-select">
+	<select class="form-control custom-select" aria-label="Team member">
 		<option value=""> -- </option>
 		{% for member in members %}
 		<option value="{{ member.id }}">{{ member.name }}</option>
@@ -138,7 +139,7 @@
 	<div class="modal-dialog modal-xl">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h2 class="modal-action text-center w-100">IP Addresses</h2>
+				<h2 class="modal-action h5 mb-0">IP Addresses</h2>
 				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 					<span aria-hidden="true">&times;</span>
 				</button>
@@ -150,107 +151,85 @@
 	</div>
 </div>
 
-<div class="jumbotron">
-	<div class="container">
-		<h1 id="team-id" class="text-center">{{ team.name }}</h1>
-		<div class="mb-2">
-			{% if team.verified %}
-				<span class="badge badge-success">verified</span>
-			{% endif %}
-			{% if team.hidden %}
-				<span class="badge badge-danger">hidden</span>
-			{% endif %}
-			{% if team.banned %}
-				<span class="badge badge-danger">banned</span>
-			{% endif %}
-		</div>
+<div class="container">
+	<div class="dee-page-header">
+		<div>
+			<h1 id="team-id">{{ team.name }}</h1>
+			<p class="dee-page-sub">Team details and activity</p>
+			<div class="mt-2 mb-1">
+				{% if team.verified %}
+					<span class="dee-badge is-success">verified</span>
+				{% endif %}
+				{% if team.hidden %}
+					<span class="dee-badge is-danger">hidden</span>
+				{% endif %}
+				{% if team.banned %}
+					<span class="dee-badge is-danger">banned</span>
+				{% endif %}
+			</div>
 
-		{% if team.oauth_id %}
-			<a href="https://majorleaguecyber.org/t/{{ team.name }}">
-				<h3><span class="badge badge-primary">Official</span></h3>
-			</a>
-		{% endif %}
+			{% if team.oauth_id %}
+				<a href="https://majorleaguecyber.org/t/{{ team.name }}">
+					<span class="dee-badge is-accent">Official</span>
+				</a>
+			{% endif %}
 
-		{% if team.affiliation %}
-			<h3 class="d-inline-block">
-				<span class="badge badge-primary">{{ team.affiliation }}</span>
-			</h3>
-		{% endif %}
+			{% if team.affiliation %}
+				<span class="dee-badge is-accent">{{ team.affiliation }}</span>
+			{% endif %}
 
-		{% if team.country %}
-			<h3 class="d-inline-block">
-				<span class="badge badge-primary">
-					<i class="flag-{{ team.country.lower() }}"></i>
-					{{ lookup_country_code(team.country) }}
+			{% if team.country %}
+				<span class="dee-badge is-accent">
+						<i class="flag-{{ team.country.lower() }}"></i>
+						{{ lookup_country_code(team.country) }}
+					</span>
+			{% endif %}
+
+			{% if team.bracket_id %}
+				<span class="dee-badge is-muted">
+						{{ team.bracket.name }}
+					</span>
+			{% endif %}
+
+			{% for field in team.get_fields(admin=true) %}
+				<span class="d-block small text-muted">
+					{{ field.name }}: {{ field.value }}
 				</span>
-			</h3>
-		{% endif %}
+			{% endfor %}
 
-		{% if team.bracket_id %}
-			<h2>
-				<span class="badge badge-secondary">
-					{{ team.bracket.name }}
-				</span>
-			</h2>
-		{% endif %}
-
-		{% for field in team.get_fields(admin=true) %}
-			<h3 class="d-block">
-				{{ field.name }}: {{ field.value }}
-			</h3>
-		{% endfor %}
-
-		<h2 class="text-center">{{ members | length }} members</h2>
-		<h3 id="team-place" class="text-center">
-			{% if place %}
-				{{ place }}
-				<small>place</small>
-			{% endif %}
-		</h3>
-		<h3 id="team-score" class="text-center">
-			{% if score %}
-				{{ score }}
-				<small>points</small>
-			{% endif %}
-		</h3>
-		<hr class="w-50">
-		<div class="pt-3">
-			<a class="edit-team text-dark">
-				<i class="btn-fa fas fa-pencil-alt fa-2x px-2" data-toggle="tooltip" data-placement="top"
-				   title="Edit Team"></i>
-			</a>
-			<a class="invite-team text-dark">
-				<i class="btn-fa fas fa-ticket-alt fa-2x px-2" data-toggle="tooltip" data-placement="top"
-				   title="Team Invite Link"></i>
-			</a>
-			<a class="members-team text-dark">
-				<i class="btn-fa fas fa-user-plus fa-2x px-2" data-toggle="tooltip" data-placement="top"
-				   title="Add Team Members"></i>
-			</a>
-			<a class="edit-captain text-dark">
-				<i class="btn-fa fas fa-user-tag fa-2x px-2" data-toggle="tooltip" data-placement="top"
-				   title="Choose Captain"></i>
-			</a>
-			<a class="award-team text-dark">
-				<i class="btn-fa fas fa-trophy fa-2x px-2" data-toggle="tooltip" data-placement="top" title="Award Team Member"></i>
-			</a>
-			<a class="delete-team text-dark">
-				<i class="btn-fa fas fa-trash-alt fa-2x px-2" data-toggle="tooltip" data-placement="top"
-				   title="Delete Team"></i>
-			</a>
+			<span class="dee-badge is-muted">{{ members | length }} members</span>
+			<span id="team-place">{% if place %}<span class="dee-badge is-accent">{{ place }} place</span>{% endif %}</span>
+			<span id="team-score">{% if score %}<span class="dee-badge is-accent">{{ score }} points</span>{% endif %}</span>
 		</div>
-		<div class="pt-3">
-			<a class="statistics-team text-dark">
-				<i class="btn-fa fas fa-chart-pie fa-2x px-2" data-toggle="tooltip" data-placement="top"
-				   title="Team Statistics"></i>
-			</a>
-			<a class="addresses-team text-dark">
-				<i class="btn-fa fas fa-network-wired fa-2x px-2" data-toggle="tooltip" data-placement="top" title="IP Addresses"></i>
-			</a>
+		<div class="dee-page-actions">
+			<button type="button" class="btn btn-primary edit-team" aria-label="Edit Team">
+				<i class="btn-fa fas fa-pencil-alt" data-toggle="tooltip" data-placement="top" title="Edit Team" aria-hidden="true"></i> Edit
+			</button>
+			<button type="button" class="btn btn-outline-secondary invite-team" aria-label="Team Invite Link">
+				<i class="btn-fa fas fa-ticket-alt" data-toggle="tooltip" data-placement="top" title="Team Invite Link" aria-hidden="true"></i>
+			</button>
+			<button type="button" class="btn btn-outline-secondary members-team" aria-label="Add Team Members">
+				<i class="btn-fa fas fa-user-plus" data-toggle="tooltip" data-placement="top" title="Add Team Members" aria-hidden="true"></i>
+			</button>
+			<button type="button" class="btn btn-outline-secondary edit-captain" aria-label="Choose Captain">
+				<i class="btn-fa fas fa-user-tag" data-toggle="tooltip" data-placement="top" title="Choose Captain" aria-hidden="true"></i>
+			</button>
+			<button type="button" class="btn btn-outline-secondary award-team" aria-label="Award Team Member">
+				<i class="btn-fa fas fa-trophy" data-toggle="tooltip" data-placement="top" title="Award Team Member" aria-hidden="true"></i>
+			</button>
+			<button type="button" class="btn btn-outline-danger delete-team" aria-label="Delete Team">
+				<i class="btn-fa fas fa-trash-alt" data-toggle="tooltip" data-placement="top" title="Delete Team" aria-hidden="true"></i>
+			</button>
+
+			<button type="button" class="btn btn-outline-secondary statistics-team" aria-label="Team Statistics">
+				<i class="btn-fa fas fa-chart-pie" data-toggle="tooltip" data-placement="top" title="Team Statistics" aria-hidden="true"></i>
+			</button>
+			<button type="button" class="btn btn-outline-secondary addresses-team" aria-label="IP Addresses">
+				<i class="btn-fa fas fa-network-wired" data-toggle="tooltip" data-placement="top" title="IP Addresses" aria-hidden="true"></i>
+			</button>
 			{% if team.website %}
-			<a href="{{ team.website }}" target="_blank" class="text-dark" rel="noopener">
-				<i class="btn-fa fas fa-external-link-alt fa-2x px-2" data-toggle="tooltip" data-placement="top"
-					title="{{ team.website }}" aria-hidden="true"></i>
+			<a href="{{ team.website }}" target="_blank" class="btn btn-outline-secondary" rel="noopener" aria-label="Website">
+				<i class="btn-fa fas fa-external-link-alt" data-toggle="tooltip" data-placement="top" title="{{ team.website }}" aria-hidden="true"></i>
 			</a>
 			{% endif %}
 		</div>
@@ -258,17 +237,17 @@
 </div>
 
 <div class="container">
-	<div class="row min-vh-25 pt-5 pb-5">
+	<div class="row mb-4">
 		<div class="col-md-12 table-responsive">
-			<table class="table table-striped">
-				<h3 class="text-center">Team Members</h3>
+			<h2 class="h5">Team members</h2>
+			<table class="table dee-table">
 				<thead>
 				<tr>
-					<td class="text-center"></td>
-					<td class="text-center"><b>User Name</b></td>
-					<td class="text-center"><b>E-Mail</b></td>
-					<td class="text-center"><b>Score</b></td>
-					<td class="text-center"></td>
+					<th class="text-center"></th>
+					<th>User name</th>
+					<th>Email</th>
+					<th class="num">Score</th>
+					<th class="text-center"></th>
 				</tr>
 				</thead>
 				<tbody>
@@ -276,10 +255,10 @@
 					<tr>
 						<td class="text-center" data-href="{{ url_for('admin.users_detail', user_id=member.id) }}">
 							{% if team.captain_id == member.id %}
-								<span class="badge badge-primary">Captain</span>
+								<span class="dee-badge is-accent">Captain</span>
 							{% endif %}
 							{% if member.bracket_id %}
-								<span class="badge badge-secondary">{{ member.bracket.name }}</span>
+								<span class="dee-badge is-muted">{{ member.bracket.name }}</span>
 							{% endif %}
 						</td>
 						<td class="text-left" data-href="{{ url_for('admin.users_detail', user_id=member.id) }}">
@@ -287,20 +266,20 @@
 								{{ member.name }}
 							</a>
 						</td>
-						<td class="text-center" data-href="{{ url_for('admin.users_detail', user_id=member.id) }}">
+						<td data-href="{{ url_for('admin.users_detail', user_id=member.id) }}">
 							<a href="mailto:{{ member.email }}" target="_blank">
 								{{ member.email }}
 							</a>
 						</td>
-						<td class="text-center" data-href="{{ url_for('admin.users_detail', user_id=member.id) }}">
+						<td class="num" data-href="{{ url_for('admin.users_detail', user_id=member.id) }}">
 							{{ member.score }}
 						</td>
 						<td class="text-center">
-							<span class="delete-member cursor-pointer" member-id="{{ member.id }}"
+							<button type="button" class="btn btn-sm btn-outline-danger delete-member cursor-pointer" aria-label="Remove member" member-id="{{ member.id }}"
 								  member-name="{{ member.name }}" data-toggle="tooltip"
 								  data-placement="top" title="Remove {{ member.name }}">
 								<i class="fas fa-times"></i>
-							</span>
+							</button>
 						</td>
 					</tr>
 				{% endfor %}
@@ -309,7 +288,7 @@
 		</div>
 	</div>
 
-	<nav class="nav nav-tabs nav-fill pt-5" id="myTab" role="tablist">
+	<nav class="nav nav-tabs nav-fill" id="myTab" role="tablist">
 		<a class="nav-item nav-link active" id="nav-solves-tab" data-toggle="tab" href="#nav-solves" role="tab"
 		   aria-controls="nav-solves" aria-selected="true">Solves</a>
 
@@ -325,48 +304,44 @@
 
 	<div class="tab-content min-vh-50 pb-5" id="nav-tabContent">
 		<div class="tab-pane fade show active" id="nav-solves" role="tabpanel" aria-labelledby="nav-solves-tab">
-			<h3 class="text-center pt-5 d-block">Solves</h3>
-			<div class="row">
-				<div class="col-md-12">
-					<div class="float-right pb-3">
-						<div class="btn-group" role="group">
-							<button type="button" class="btn btn-outline-danger" id="solves-delete-button">
-								<i class="btn-fa fas fa-trash-alt"></i>
-							</button>
-						</div>
-					</div>
+			<div class="dee-toolbar mt-3">
+				<h2 class="h5 mb-0 mr-auto">Solves</h2>
+				<div class="btn-group" role="group">
+					<button type="button" class="btn btn-outline-danger" id="solves-delete-button" aria-label="Delete selected solves" title="Delete selected solves">
+						<i class="btn-fa fas fa-trash-alt"></i>
+					</button>
 				</div>
 			</div>
 			<div class="row">
 				<div class="col-md-12 table-responsive">
-					<table class="table table-striped border">
+					<table class="table dee-table">
 						<thead>
 							<tr>
-								<th class="border-right" data-checkbox>
+								<th class="text-center" data-checkbox>
 									<div class="form-check text-center">
-										<input type="checkbox" class="form-check-input" autocomplete="off" data-checkbox-all>&nbsp;
+										<input type="checkbox" aria-label="Select all rows" class="form-check-input" autocomplete="off" data-checkbox-all>&nbsp;
 									</div>
 								</th>
-								<th class="sort-col text-center"><b>Challenge</b></th>
-								<th class="sort-col text-center"><b>User</b></th>
-								<th class="sort-col text-center"><b>Submitted</b></th>
-								<th class="sort-col text-center"><b>Category</b></th>
-								<th class="sort-col text-center"><b>Value</b></th>
-								<th class="sort-col text-center"><b>Time</b></th>
+								<th class="sort-col">Challenge</th>
+								<th class="sort-col">User</th>
+								<th class="sort-col">Submitted</th>
+								<th class="sort-col">Category</th>
+								<th class="sort-col num">Value</th>
+								<th class="sort-col text-center">Time</th>
 							</tr>
 						</thead>
 						<tbody>
 						{% for solve in solves %}
 							<tr class="chal-solve" data-href="{{ url_for("admin.challenges_detail", challenge_id=solve.challenge_id) }}">
-								<td class="border-right" data-checkbox>
+								<td class="text-center" data-checkbox>
 									<div class="form-check text-center">
-										<input type="checkbox" class="form-check-input" value="{{ solve.id }}" autocomplete="off"
+										<input type="checkbox" aria-label="Select row" class="form-check-input" value="{{ solve.id }}" autocomplete="off"
 										data-submission-id="{{ solve.id }}"
 										data-submission-type="{{ solve.type }}"
 										data-submission-challenge="{{ solve.challenge.name }}">&nbsp;
 									</div>
 								</td>
-								<td class="text-center chal" id="{{ solve.challenge_id }}">
+								<td class="chal" id="{{ solve.challenge_id }}">
 									<a href="{{ url_for("admin.challenges_detail", challenge_id=solve.challenge_id) }}">
 										{{ solve.challenge.name }}
 									</a>
@@ -377,8 +352,8 @@
 									</a>
 								</td>
 								<td class="flag" id="{{ solve.id }}"><pre>{{ solve.provided }}</pre></td>
-								<td class="text-center">{{ solve.challenge.category }}</td>
-								<td class="text-center">{{ solve.challenge.value }}</td>
+								<td>{{ solve.challenge.category }}</td>
+								<td class="num">{{ solve.challenge.value }}</td>
 								<td class="text-center solve-time">
 									<span data-time="{{ solve.date | isoformat }}"></span>
 								</td>
@@ -391,49 +366,45 @@
 		</div>
 
 		<div class="tab-pane fade" id="nav-wrong" role="tabpanel" aria-labelledby="nav-wrong-tab">
-			<h3 class="text-center pt-5 d-block">Fails</h3>
-			<div class="row">
-				<div class="col-md-12">
-					<div class="float-right pb-3">
-						<div class="btn-group" role="group">
-							<button type="button" class="btn btn-outline-success" id="correct-fail-button">
-								<i class="btn-fa fas fa-check"></i>
-							</button>
-							<button type="button" class="btn btn-outline-danger" id="fails-delete-button">
-								<i class="btn-fa fas fa-trash-alt"></i>
-							</button>
-						</div>
-					</div>
+			<div class="dee-toolbar mt-3">
+				<h2 class="h5 mb-0 mr-auto">Fails</h2>
+				<div class="btn-group" role="group">
+					<button type="button" class="btn btn-outline-success" id="correct-fail-button" aria-label="Mark selected submissions correct" title="Mark selected submissions correct">
+						<i class="btn-fa fas fa-check"></i>
+					</button>
+					<button type="button" class="btn btn-outline-danger" id="fails-delete-button" aria-label="Delete selected failures" title="Delete selected failures">
+						<i class="btn-fa fas fa-trash-alt"></i>
+					</button>
 				</div>
 			</div>
 			<div class="row">
 				<div class="col-md-12 table-responsive">
-					<table class="table table-striped border">
+					<table class="table dee-table">
 						<thead>
 							<tr>
-								<th class="border-right" data-checkbox>
+								<th class="text-center" data-checkbox>
 									<div class="form-check text-center">
-										<input type="checkbox" class="form-check-input" autocomplete="off" data-checkbox-all>&nbsp;
+										<input type="checkbox" aria-label="Select all rows" class="form-check-input" autocomplete="off" data-checkbox-all>&nbsp;
 									</div>
 								</th>
-								<th class="sort-col text-center"><b>Challenge</b></th>
-								<th class="sort-col text-center"><b>User</b></th>
-								<th class="sort-col text-center"><b>Submitted</b></th>
-								<th class="sort-col text-center"><b>Time</b></th>
+								<th class="sort-col">Challenge</th>
+								<th class="sort-col">User</th>
+								<th class="sort-col">Submitted</th>
+								<th class="sort-col text-center">Time</th>
 							</tr>
 						</thead>
 						<tbody>
 						{% for fail in fails %}
 							<tr class="chal-wrong" data-href="{{ url_for('admin.challenges_detail', challenge_id=fail.challenge_id) }}">
-								<td class="border-right" data-checkbox>
+								<td class="text-center" data-checkbox>
 									<div class="form-check text-center">
-										<input type="checkbox" class="form-check-input" value="{{ fail.id }}" autocomplete="off"
+										<input type="checkbox" aria-label="Select row" class="form-check-input" value="{{ fail.id }}" autocomplete="off"
 										data-submission-id="{{ fail.id }}"
 										data-submission-type="{{ fail.type }}"
 										data-submission-challenge="{{ fail.challenge.name }}">&nbsp;
 									</div>
 								</td>
-								<td class="text-center chal" id="{{ fail.challenge_id }}">
+								<td class="chal" id="{{ fail.challenge_id }}">
 									<a href="{{ url_for("admin.challenges_detail", challenge_id=fail.challenge_id) }}">
 										{{ fail.challenge.name }}
 									</a>
@@ -456,46 +427,42 @@
 		</div>
 
 		<div class="tab-pane fade" id="nav-awards" role="tabpanel" aria-labelledby="nav-awards-tab">
-			<h3 class="text-center pt-5 d-block">Awards</h3>
-			<div class="row">
-				<div class="col-md-12">
-					<div class="float-right pb-3">
-						<div class="btn-group" role="group">
-							<button type="button" class="btn btn-outline-danger" id="awards-delete-button">
-								<i class="btn-fa fas fa-trash-alt"></i>
-							</button>
-						</div>
-					</div>
+			<div class="dee-toolbar mt-3">
+				<h2 class="h5 mb-0 mr-auto">Awards</h2>
+				<div class="btn-group" role="group">
+					<button type="button" class="btn btn-outline-danger" id="awards-delete-button" aria-label="Delete selected awards" title="Delete selected awards">
+						<i class="btn-fa fas fa-trash-alt"></i>
+					</button>
 				</div>
 			</div>
 			<div class="row">
 				<div class="col-md-12 table-responsive">
-					<table class="table table-striped border">
+					<table class="table dee-table">
 						<thead>
 						<tr>
-							<th class="border-right" data-checkbox>
+							<th class="text-center" data-checkbox>
 								<div class="form-check text-center">
-									<input type="checkbox" class="form-check-input" autocomplete="off" data-checkbox-all>&nbsp;
+									<input type="checkbox" aria-label="Select all rows" class="form-check-input" autocomplete="off" data-checkbox-all>&nbsp;
 								</div>
 							</th>
-							<th class="sort-col text-center"><b>Name</b></th>
-							<th class="sort-col text-center"><b>User</b></th>
-							<th class="sort-col text-center"><b>Description</b></th>
-							<th class="sort-col text-center"><b>Date</b></th>
-							<th class="sort-col text-center"><b>Value</b></th>
-							<th class="sort-col text-center"><b>Category</b></th>
-							<th class="sort-col text-center"><b>Icon</b></th>
+							<th class="sort-col">Name</th>
+							<th class="sort-col">User</th>
+							<th class="sort-col">Description</th>
+							<th class="sort-col text-center">Date</th>
+							<th class="sort-col num">Value</th>
+							<th class="sort-col">Category</th>
+							<th class="sort-col text-center">Icon</th>
 						</tr>
 						</thead>
 						<tbody id="awards-body">
 						{% for award in awards %}
 							<tr class="award-row">
-								<td class="border-right" data-checkbox>
+								<td class="text-center" data-checkbox>
 									<div class="form-check text-center">
-										<input type="checkbox" class="form-check-input" value="{{ award.id }}" autocomplete="off" data-award-id="{{ award.id }}" data-award-name="{{ award.name }}">&nbsp;
+										<input type="checkbox" aria-label="Select row" class="form-check-input" value="{{ award.id }}" autocomplete="off" data-award-id="{{ award.id }}" data-award-name="{{ award.name }}">&nbsp;
 									</div>
 								</td>
-								<td class="text-center chal" id="{{ award.id }}">{{ award.name }}</td>
+								<td class="chal" id="{{ award.id }}">{{ award.name }}</td>
 								<td class="text-center">
 									<a href="{{ url_for("admin.users_detail", user_id=award.user_id) }}">
 										{{ award.user.name }}
@@ -505,8 +472,8 @@
 								<td class="text-center solve-time">
 									<span data-time="{{ award.date | isoformat }}"></span>
 								</td>
-								<td class="text-center">{{ award.value }}</td>
-								<td class="text-center">{{ award.category }}</td>
+								<td class="num">{{ award.value }}</td>
+								<td>{{ award.category }}</td>
 								<td class="text-center"><i class="award-icon award-{{ award.icon }}"></i> {{ award.icon }}</td>
 							</tr>
 						{% endfor %}
@@ -517,49 +484,45 @@
 		</div>
 
 		<div class="tab-pane fade" id="nav-missing" role="tabpanel" aria-labelledby="nav-missing-tab">
-			<h3 class="text-center pt-5 d-block">Missing</h3>
-			<div class="row">
-				<div class="col-md-12">
-					<div class="float-right pb-3">
-						<div class="btn-group" role="group">
-							<button type="button" class="btn btn-outline-success" id="missing-solve-button">
-								<i class="btn-fa fas fa-check"></i>
-							</button>
-						</div>
-					</div>
+			<div class="dee-toolbar mt-3">
+				<h2 class="h5 mb-0 mr-auto">Missing</h2>
+				<div class="btn-group" role="group">
+					<button type="button" class="btn btn-outline-success" id="missing-solve-button" aria-label="Mark selected challenges solved" title="Mark selected challenges solved">
+						<i class="btn-fa fas fa-check"></i>
+					</button>
 				</div>
 			</div>
 			<div class="row">
 				<div class="col-md-12 table-responsive">
-					<table class="table table-striped border">
+					<table class="table dee-table">
 					<thead>
 						<tr>
-							<th class="border-right" data-checkbox>
+							<th class="text-center" data-checkbox>
 								<div class="form-check text-center">
-									<input type="checkbox" class="form-check-input" autocomplete="off" data-checkbox-all>&nbsp;
+									<input type="checkbox" aria-label="Select all rows" class="form-check-input" autocomplete="off" data-checkbox-all>&nbsp;
 								</div>
 							</th>
-							<th class="sort-col text-center"><b>Challenge</b></th>
-							<th class="sort-col text-center"><b>Category</b></th>
-							<th class="sort-col text-center"><b>Value</b></th>
+							<th class="sort-col">Challenge</th>
+							<th class="sort-col">Category</th>
+							<th class="sort-col num">Value</th>
 						</tr>
 					</thead>
 					<tbody>
 					{% for challenge in missing %}
 						<tr class="chal-solve" data-href="{{ url_for("admin.challenges_detail", challenge_id=challenge.id) }}">
-							<td class="border-right" data-checkbox>
+							<td class="text-center" data-checkbox>
 								<div class="form-check text-center">
-									<input type="checkbox" class="form-check-input" value="{{ challenge.id }}" autocomplete="off" data-missing-challenge-id="{{ challenge.id }}"
+									<input type="checkbox" aria-label="Select row" class="form-check-input" value="{{ challenge.id }}" autocomplete="off" data-missing-challenge-id="{{ challenge.id }}"
 									data-missing-challenge-name="{{ challenge.name }}">&nbsp;
 								</div>
 							</td>
-							<td class="text-center chal" id="{{ challenge.id }}">
+							<td class="chal" id="{{ challenge.id }}">
 								<a href="{{ url_for("admin.challenges_detail", challenge_id=challenge.id) }}">
 									{{ challenge.name }}
 								</a>
 							</td>
-							<td class="text-center">{{ challenge.category }}</td>
-							<td class="text-center">{{ challenge.value }}</td>
+							<td>{{ challenge.category }}</td>
+							<td class="num">{{ challenge.value }}</td>
 						</tr>
 					{% endfor %}
 					</tbody>

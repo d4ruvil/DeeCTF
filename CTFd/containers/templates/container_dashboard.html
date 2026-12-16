@@ -15,21 +15,21 @@
 		</button>
 	</div>
 	<div class="collapse mt-2" id="dashboardHelp">
-		<div class="card card-body bg-light border-0 small">
+		<div class="card card-body small">
 			<div class="row">
 				<div class="col-md-6 border-right">
 					<h6 class="font-weight-bold text-uppercase text-muted mb-2">Statuses</h6>
 					<ul class="list-unstyled mb-0">
-						<li class="mb-1"><span class="badge badge-success">Running</span> Container is active and
+						<li class="mb-1"><span class="dee-badge is-success">Running</span> Container is active and
 							accessible.
 						</li>
-						<li class="mb-1"><span class="badge badge-warning">Provisioning</span> Container is starting up.
+						<li class="mb-1"><span class="dee-badge is-warning">Provisioning</span> Container is starting up.
 						</li>
-						<li class="mb-1"><span class="badge badge-secondary">Stopped</span> Container expired or stopped
+						<li class="mb-1"><span class="dee-badge is-muted">Stopped</span> Container expired or stopped
 							manually.</li>
-						<li class="mb-1"><span class="badge badge-danger">Error</span> Startup failed or runtime error.
+						<li class="mb-1"><span class="dee-badge is-danger">Error</span> Startup failed or runtime error.
 						</li>
-						<li><span class="badge badge-info">Solved</span> User submitted flag (auto-stopped).</li>
+						<li><span class="dee-badge is-accent">Solved</span> User submitted flag (auto-stopped).</li>
 					</ul>
 				</div>
 				<div class="col-md-6 pl-md-4">
@@ -49,48 +49,6 @@
 </div>
 
 <style>
-	.badge-pulsing i {
-		animation: pulsing 1.5s infinite;
-	}
-
-	@keyframes pulsing {
-		0% {
-			transform: scale(1);
-			opacity: 1;
-		}
-
-		50% {
-			transform: scale(1.2);
-			opacity: 0.6;
-		}
-
-		100% {
-			transform: scale(1);
-			opacity: 1;
-		}
-	}
-
-	.port-tag {
-		background: #f8f9fa;
-		color: #6c757d;
-		border: 1px solid #dee2e6;
-		border-radius: 4px;
-		padding: 2px 6px;
-		font-family: monospace;
-		font-size: 0.85rem;
-		margin: 2px;
-		display: inline-flex;
-		align-items: center;
-		gap: 5px;
-	}
-
-	.filter-card {
-		background: #fff;
-		border: 1px solid #dfdfdf;
-		border-radius: 4px;
-		padding: 15px;
-	}
-
 	#challenge-dropdown .dropdown-toggle {
 		text-overflow: ellipsis;
 		overflow: hidden;
@@ -102,11 +60,10 @@
 		position: absolute;
 		z-index: 1080;
 		max-width: 320px;
-		background: #fff;
-		color: #212529;
-		border: 1px solid #dee2e6;
+		background: var(--dee-surface);
+		color: var(--dee-text);
+		border: 1px solid var(--dee-border);
 		border-radius: 6px;
-		box-shadow: 0 6px 24px rgba(0, 0, 0, .18);
 		padding: 12px 14px;
 	}
 
@@ -122,11 +79,11 @@
 	}
 </style>
 
-<div class="filter-card mb-4">
-	<form method="GET" class="form-row align-items-end">
+<div class="filter-card dee-card dee-card-body mb-3">
+	<form method="GET" class="dee-toolbar align-items-end py-0">
 		<div class="col-lg-3 col-md-4 mb-3 mb-md-0">
 			<label class="small text-muted font-weight-bold">SEARCH</label>
-			<input type="text" name="q" class="form-control" placeholder="Search Team/User" value="{{ filters.q }}">
+			<input aria-label="Search" type="text" name="q" class="form-control" placeholder="Search Team/User" value="{{ filters.q }}">
 		</div>
 
 		<div class="col-lg-3 col-md-4 mb-3 mb-md-0">
@@ -135,13 +92,13 @@
 				<button
 					class="btn btn-outline-secondary dropdown-toggle w-100 text-left d-flex justify-content-between align-items-center"
 					type="button" id="challengeDropdownBtn" data-toggle="dropdown" aria-haspopup="true"
-					aria-expanded="false" style="background: white; border-color: #ced4da;">
+					aria-expanded="false">
 					<span id="selected-challenge-text">All Challenges</span>
 				</button>
 				<div class="dropdown-menu w-100 p-0 shadow-sm" aria-labelledby="challengeDropdownBtn"
 					style="max-height: 300px; overflow-y: auto;">
-					<div class="p-2 sticky-top bg-white border-bottom">
-						<input type="text" class="form-control form-control-sm" id="challenge-search-input"
+					<div class="p-2 border-bottom">
+						<input aria-label="Filter challenges" type="text" class="form-control form-control-sm" id="challenge-search-input"
 							placeholder="Type to filter..." autocomplete="off">
 					</div>
 					<div id="challenge-list-container">
@@ -158,7 +115,7 @@
 
 		<div class="col-lg-2 col-md-4 mb-3 mb-md-0">
 			<label class="small text-muted font-weight-bold">STATUS</label>
-			<select name="status" class="form-control custom-select">
+			<select aria-label="Status" name="status" class="form-control custom-select">
 				<option value="" {{ 'selected' if filters.status=='' }}>All Statuses</option>
 				<option value="running" {{ 'selected' if filters.status=='running' }}>Running</option>
 				<option value="provisioning" {{ 'selected' if filters.status=='provisioning' }}>Provisioning</option>
@@ -179,19 +136,19 @@
 	</form>
 </div>
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="dee-toolbar justify-content-between">
 	<div>
 		<h4 class="mb-1">Container Instances</h4>
 		<p class="text-muted mb-0 small">Showing {{ instances.total }} results</p>
 	</div>
-	<div class="btn-group">
-		<button type="button" class="btn btn-outline-secondary btn-sm" onclick="location.reload()">
+	<div class="d-flex flex-wrap">
+		<button type="button" class="btn btn-outline-secondary btn-sm mr-2 mb-1" onclick="location.reload()">
 			<i class="fas fa-sync-alt"></i> Refresh
 		</button>
-		<button type="button" class="btn btn-outline-danger btn-sm" onclick="bulkDeleteContainers()">
+		<button type="button" class="btn btn-outline-danger btn-sm mr-2 mb-1" onclick="bulkDeleteContainers()">
 			<i class="fas fa-trash-alt"></i> Delete Selected
 		</button>
-		<button type="button" class="btn btn-danger btn-sm" onclick="emergencyStop()">
+		<button type="button" class="btn btn-danger btn-sm mb-1" onclick="emergencyStop()">
 			<i class="fas fa-power-off"></i> Emergency Stop
 		</button>
 		<!-- <div class="btn-group">
@@ -212,125 +169,122 @@
 </div>
 
 <div class="card">
-	<table class="table table-striped mb-0">
-		<thead>
-			<tr>
-				<th width="40" class="text-center pl-4">
-					<input type="checkbox" id="select-all" style="cursor: pointer;">
-				</th>
-				<th>Challenge</th>
-				<th>Container ID</th>
-				<th>User / Team</th>
-				<th class="text-center">Status</th>
-				<th>Time</th>
-				<th class="text-center">Ports</th>
-				<th width="60" class="text-center pr-4"></th>
-			</tr>
-		</thead>
-		<tbody>
-			{% if instances and instances.items|length > 0 %}
-			{% for instance in instances.items %}
-			<tr>
-				<td class="text-center pl-4">
-					<input type="checkbox" class="container-checkbox" value="{{ instance.id }}"
-						style="cursor: pointer;">
-				</td>
-				<td>
-					<a href="{{ url_for('admin.challenges_detail', challenge_id=instance.challenge_id) }}">
-						{{ instance.challenge.name }}
-					</a>
-				</td>
-				<td>
-					<div class="badge badge-light border">
-						<code>{{ instance.container_id[:10] if instance.container_id else 'N/A' }}</code>
-					</div>
-				</td>
-				<td>
-					{% if is_teams_mode %}
-					{% set team = instance.account_id | get_team %}
-					{% if team %}
-					<a href="{{ url_for('admin.teams_detail', team_id=team.id) }}">
-						{{ team.name }}
-					</a>
-					{% else %}
-					<span class="text-muted small">Team #{{ instance.account_id }}</span>
-					{% endif %}
-					{% if instance.user_id %}{% set owner = instance.user_id | get_user %}
-					<div class="text-muted small">started by {{ owner.name if owner else 'User #' ~ instance.user_id }}</div>
-					{% endif %}
-					{% else %}
-					{% set user = instance.account_id | get_user %}
-					{% if user %}
-					<a href="{{ url_for('admin.users_detail', user_id=user.id) }}">
-						{{ user.name }}
-					</a>
-					{% else %}
-					<span class="text-muted small">User #{{ instance.account_id }}</span>
-					{% endif %}
-					{% endif %}
-				</td>
-				<td class="text-center">
-					{% set badge_color = 'success' if instance.status == 'running' else 'warning' if instance.status ==
+	<div class="table-responsive mb-3">
+		<table class="table dee-table mb-0">
+			<thead>
+				<tr>
+					<th width="40" class="text-center pl-4">
+						<input aria-label="Select all containers" type="checkbox" id="select-all" style="cursor: pointer;">
+					</th>
+					<th>Challenge</th>
+					<th>Container ID</th>
+					<th>User / Team</th>
+					<th class="text-center">Status</th>
+					<th>Time</th>
+					<th class="text-center">Ports</th>
+					<th width="60" class="text-center pr-4"></th>
+				</tr>
+			</thead>
+			<tbody>
+				{% if instances and instances.items|length > 0 %}
+				{% for instance in instances.items %}
+				<tr>
+					<td class="text-center pl-4">
+						<input aria-label="Select container" type="checkbox" class="container-checkbox" value="{{ instance.id }}"
+							style="cursor: pointer;">
+					</td>
+					<td>
+						<a href="{{ url_for('admin.challenges_detail', challenge_id=instance.challenge_id) }}">
+							{{ instance.challenge.name }}
+						</a>
+					</td>
+					<td>
+						<div class="dee-badge is-muted border">
+							<code>{{ instance.container_id[:10] if instance.container_id else 'N/A' }}</code>
+						</div>
+					</td>
+					<td>
+						{% if is_teams_mode %}
+						{% set team = instance.account_id | get_team %}
+						{% if team %}
+						<a href="{{ url_for('admin.teams_detail', team_id=team.id) }}">
+							{{ team.name }}
+						</a>
+						{% else %}
+						<span class="text-muted small">Team #{{ instance.account_id }}</span>
+						{% endif %}
+						{% if instance.user_id %}{% set owner = instance.user_id | get_user %}
+						<div class="text-muted small">started by {{ owner.name if owner else 'User #' ~ instance.user_id }}</div>
+						{% endif %}
+						{% else %}
+						{% set user = instance.account_id | get_user %}
+						{% if user %}
+						<a href="{{ url_for('admin.users_detail', user_id=user.id) }}">
+							{{ user.name }}
+						</a>
+						{% else %}
+						<span class="text-muted small">User #{{ instance.account_id }}</span>
+						{% endif %}
+						{% endif %}
+					</td>
+					<td class="text-center">
+						{% set badge_color = 'success' if instance.status == 'running' else 'warning' if instance.status ==
 					'provisioning' else 'danger' if instance.status == 'error' else 'info' if instance.status ==
 					'solved' else 'secondary' %}
-					{% set pulsing = 'badge-pulsing' if instance.status == 'provisioning' else '' %}
-					<span class="badge badge-{{ badge_color }} {{ pulsing }}">
-						<!-- {% if instance.status == 'running' %}
-						<i class="fas fa-circle mr-1" style="font-size: 0.5rem; vertical-align: middle;"></i>
-						{% elif instance.status == 'provisioning' %}
-						<i class="fas fa-spinner fa-spin mr-1"></i>
-						{% endif %} -->
-						{{ instance.status | capitalize }}
-					</span>
-				</td>
-				<td>
-					<div class="d-flex flex-column text-muted small">
-						<span><i class="far fa-clock mr-1 opacity-50"></i> <span class="timestamp"
-								data-ts="{{ instance.created_at.timestamp() }}">-</span></span>
-						<span class="text-muted mt-1"><i class="fas fa-hourglass-end mr-1 opacity-50"></i> <span
-								class="timestamp" data-ts="{{ instance.expires_at.timestamp() }}">-</span></span>
-					</div>
-				</td>
-				<td class="text-center">
-					{% if instance.connection_ports and instance.connection_ports|length > 0 %}
-					<div class="d-flex flex-wrap justify-content-center">
-						{% for int_p, ext_p in instance.connection_ports.items() %}
-						<div class="port-tag">
-							{{ int_p }} <i class="fas fa-arrow-right text-muted" style="font-size: 0.7em;"></i>
-							<strong>{{ ext_p }}</strong>
+						{% set pulsing = 'badge-pulsing' if instance.status == 'provisioning' else '' %}
+						<span class="dee-badge is-{{ badge_color }} {{ pulsing }}">
+							<!-- {% if instance.status == 'running' %}
+							<i class="fas fa-circle mr-1" style="font-size: 0.5rem; vertical-align: middle;"></i>
+							{% elif instance.status == 'provisioning' %}
+							<i class="fas fa-spinner fa-spin mr-1"></i>
+							{% endif %} -->
+							{{ instance.status | capitalize }}
+						</span>
+					</td>
+					<td>
+						<div class="d-flex flex-column text-muted small">
+							<span><i class="far fa-clock mr-1 opacity-50"></i> <span class="timestamp"
+									data-ts="{{ instance.created_at.timestamp() }}">-</span></span>
+							<span class="text-muted mt-1"><i class="fas fa-hourglass-end mr-1 opacity-50"></i> <span
+									class="timestamp" data-ts="{{ instance.expires_at.timestamp() }}">-</span></span>
 						</div>
-						{% endfor %}
-					</div>
-					{% else %}
-					<span class="text-muted small">N/A</span>
-					{% endif %}
-				</td>
-				<td class="text-center pr-4">
-					{% if instance.status == 'running' or instance.status == 'provisioning' %}
-					<button class="btn btn-outline-danger btn-sm" onclick="deleteInstance({{ instance.id }})"
-						title="Terminate & Delete">
-						<i class="fas fa-trash-alt"></i>
-					</button>
-					{% else %}
-					<button class="btn btn-outline-secondary btn-sm" disabled title="Already stopped/solved">
-						<i class="fas fa-ban"></i>
-					</button>
-					{% endif %}
-				</td>
-			</tr>
-			{% endfor %}
-			{% else %}
-			<tr>
-				<td colspan="8" class="text-center py-5">
-					<div class="my-3 text-muted opacity-50">
-						<i class="fas fa-database fa-3x mb-2"></i>
-					</div>
-					<h5 class="text-muted font-weight-normal">No instances found</h5>
-				</td>
-			</tr>
-			{% endif %}
-		</tbody>
-	</table>
+					</td>
+					<td class="text-center">
+						{% if instance.connection_ports and instance.connection_ports|length > 0 %}
+						<div class="d-flex flex-wrap justify-content-center">
+							{% for int_p, ext_p in instance.connection_ports.items() %}
+							<div class="port-tag dee-badge is-muted text-monospace m-1">
+								{{ int_p }} <i class="fas fa-arrow-right text-muted" style="font-size: 0.7em;"></i>
+								<strong>{{ ext_p }}</strong>
+							</div>
+							{% endfor %}
+						</div>
+						{% else %}
+						<span class="text-muted small">N/A</span>
+						{% endif %}
+					</td>
+					<td class="text-center pr-4">
+						{% if instance.status == 'running' or instance.status == 'provisioning' %}
+						<button class="btn btn-outline-danger btn-sm" onclick="deleteInstance({{ instance.id }})"
+							title="Terminate & Delete">
+							<i class="fas fa-trash-alt"></i>
+						</button>
+						{% else %}
+						<button class="btn btn-outline-secondary btn-sm" disabled title="Already stopped/solved">
+							<i class="fas fa-ban"></i>
+						</button>
+						{% endif %}
+					</td>
+				</tr>
+				{% endfor %}
+				{% else %}
+				<tr>
+					<td colspan="8" class="dee-empty">No instances found.</td>
+				</tr>
+				{% endif %}
+			</tbody>
+		</table>
+	</div>
 </div>
 
 {% if instances.pages > 1 %}

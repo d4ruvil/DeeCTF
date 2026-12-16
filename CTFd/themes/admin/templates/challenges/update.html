@@ -1,14 +1,14 @@
 {% block header %}
 {% endblock %}
 
-<form method="POST">
+<form class="dee-card dee-card-body clearfix" method="POST">
 	{% block name %}
 	<div class="form-group">
 		<label>
 			Name<br>
 			<small class="form-text text-muted">Challenge Name</small>
 		</label>
-		<input type="text" class="form-control chal-name" name="name" value="{{ challenge.name }}">
+		<input aria-label="Name" type="text" class="form-control chal-name" name="name" value="{{ challenge.name }}">
 	</div>
 	{% endblock %}
 
@@ -18,13 +18,13 @@
 			Category<br>
 			<small class="form-text text-muted">Challenge Category</small>
 		</label>
-		<input type="text" class="form-control chal-category" name="category" value="{{ challenge.category }}">
+		<input aria-label="Category" type="text" class="form-control chal-category" name="category" value="{{ challenge.category }}">
 	</div>
 	{% endblock %}
 
 	{% block message %}
 	<div class="form-group">
-		<label>
+		<label for="desc-editor">
 			Message<br>
 			<small class="form-text text-muted">
 				Use this to give a brief introduction to your challenge.
@@ -42,7 +42,7 @@
 				Attribution for your challenge <small>(supports markdown)</small>
 			</small>
 		</label>
-		<input type="text" class="form-control" name="attribution" value="{{ challenge.attribution }}">
+		<input aria-label="Attribution" type="text" class="form-control" name="attribution" value="{{ challenge.attribution }}">
 	</div>
 	{% endblock %}
 
@@ -54,7 +54,7 @@
 				Use this to specify a link, hostname, or connection instructions for your challenge.
 			</small>
 		</label>
-		<input type="text" class="form-control chal-connection-info" name="connection_info" value="{{ challenge.connection_info | default('', true) }}">
+		<input aria-label="Connection information" type="text" class="form-control chal-connection-info" name="connection_info" value="{{ challenge.connection_info | default('', true) }}">
 	</div>
 	{% endblock %}
 
@@ -66,7 +66,7 @@
 				This is how many points teams will receive once they solve this challenge.
 			</small>
 		</label>
-		<input type="number" class="form-control chal-value" name="value" value="{{ challenge.value }}" required>
+		<input aria-label="Value" type="number" class="form-control chal-value" name="value" value="{{ challenge.value }}" required>
 	</div>
 	{% endblock %}
 
@@ -78,7 +78,7 @@
 				This is used to order the challenge. Lower positions are first. Position 0 goes to the end to be sorted by challenge value.
 			</small>
 		</label>
-		<input type="number" class="form-control chal-position" name="position" value="{{ challenge.position }}" required>
+		<input aria-label="Position" type="number" class="form-control chal-position" name="position" value="{{ challenge.position }}" required>
 	</div>
 	{% endblock %}
 
@@ -90,7 +90,7 @@
 				<span>How the challenge value will be calculated based on the Decay value</span>
 			</small>
 		</label>
-		<select name="function" class="custom-select chal-function">
+		<select aria-label="Scoring function" name="function" class="custom-select chal-function">
 			<option value="static" {% if challenge.function == "static" %}selected{% endif %}>Static</option>
 			<option value="linear" {% if challenge.function == "linear" %}selected{% endif %}>Linear</option>
 			<option value="logarithmic" {% if challenge.function == "logarithmic" %}selected{% endif %}>Logarithmic</option>
@@ -112,7 +112,7 @@
 				This is how many points the challenge was worth initially.
 			</small>
 		</label>
-		<input type="number" class="form-control chal-initial" name="initial" value="{{ challenge.initial }}" required>
+		<input aria-label="Initial points" type="number" class="form-control chal-initial" name="initial" value="{{ challenge.initial }}" required>
 	</div>
 	{% endblock %}
 
@@ -127,7 +127,7 @@
 				</ul>
 			</small>
 		</label>
-		<input type="number" class="form-control chal-decay" min="1" name="decay" value="{{ challenge.decay }}" required>
+		<input aria-label="Decay" type="number" class="form-control chal-decay" min="1" name="decay" value="{{ challenge.decay }}" required>
 	</div>
 	{% endblock %}
 
@@ -138,7 +138,7 @@
 				This is the lowest that the challenge can be worth
 			</small>
 		</label>
-		<input type="number" class="form-control chal-minimum" name="minimum" value="{{ challenge.minimum }}" required>
+		<input aria-label="Minimum" type="number" class="form-control chal-minimum" name="minimum" value="{{ challenge.minimum }}" required>
 	</div>
 	{% endblock %}
 
@@ -149,7 +149,7 @@
 			<small class="form-text text-muted">Determines how this challenge is solved</small>
 		</label>
 
-		<select class="form-control custom-select" name="logic">
+		<select aria-label="Flag requirements" class="form-control custom-select" name="logic">
 			<option value="any" {% if challenge.logic == "any" or not challenge.logic %}selected{% endif %}>Require Any Flag</option>
 			<option value="all" {% if challenge.logic == "all" %}selected{% endif %}>Require All Flags</option>
 			<option value="team" {% if challenge.logic == "team" %}selected{% endif %}>Require Any Flags by All Team Members</option>
@@ -164,7 +164,7 @@
 			<small class="form-text text-muted">Maximum amount of attempts users receive. Leave at 0 for unlimited.</small>
 		</label>
 
-		<input type="number" class="form-control chal-attempts" min="0" name="max_attempts" value="{{ challenge.max_attempts }}">
+		<input aria-label="Maximum attempts" type="number" class="form-control chal-attempts" min="0" name="max_attempts" value="{{ challenge.max_attempts }}">
 	</div>
 	{% endblock %}
 
@@ -175,7 +175,7 @@
 			<small class="form-text text-muted">Optional datetime (in local timezone) when this challenge becomes visible to users. Leave blank to make immediately available if visible.</small>
 		</label>
 
-		<input type="datetime-local" step="1" class="form-control chal-scheduled-at" name="scheduled_at" data-scheduled-at-utc="{{ challenge.scheduled_at.strftime('%Y-%m-%dT%H:%M:%SZ') if challenge.scheduled_at else '' }}">
+		<input aria-label="Scheduled release time" type="datetime-local" step="1" class="form-control chal-scheduled-at" name="scheduled_at" data-scheduled-at-utc="{{ challenge.scheduled_at.strftime('%Y-%m-%dT%H:%M:%SZ') if challenge.scheduled_at else '' }}">
 	</div>
 	{% endblock %}
 
@@ -186,7 +186,7 @@
 			<small class="form-text text-muted">Changes the state of the challenge (e.g. visible, hidden)</small>
 		</label>
 
-		<select class="form-control custom-select" name="state">
+		<select aria-label="State" class="form-control custom-select" name="state">
 			<option value="visible" {% if challenge.state == "visible" %}selected{% endif %}>Visible</option>
 			<option value="hidden" {% if challenge.state == "hidden" %}selected{% endif %}>Hidden</option>
 		</select>

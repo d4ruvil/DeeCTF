@@ -1,10 +1,12 @@
 {% extends "admin/base.html" %}
 
 {% block content %}
-<div class="jumbotron">
-	<div class="container">
-		<h1>First blood</h1>
-		<p class="text-muted mb-0">Bonus awards for the 1st, 2nd and 3rd solver of each challenge, plus announcements.</p>
+<div class="container">
+	<div class="dee-page-header">
+		<div>
+			<h1>First blood</h1>
+			<p class="dee-page-sub">Reward the first three solvers of each challenge and announce their results.</p>
+		</div>
 	</div>
 </div>
 
@@ -12,7 +14,9 @@
 	{% if msg %}<div class="alert alert-success">{{ msg }}</div>{% endif %}
 	{% if err %}<div class="alert alert-danger">{{ err }}</div>{% endif %}
 
-	<form method="POST" class="mb-4">
+	<form method="POST" class="dee-form-section mb-4">
+		<h2>Solve bonuses</h2>
+		<p class="text-muted">Choose which finishes earn bonus points and where to announce them.</p>
 		<input type="hidden" name="nonce" value="{{ Session.nonce }}">
 		<input type="hidden" name="action" value="settings">
 		<div class="custom-control custom-switch mb-3">
@@ -32,7 +36,7 @@
 			{% for i, label in [(1, '1st'), (2, '2nd'), (3, '3rd')] %}
 			<div class="col-2"><div class="input-group">
 				<div class="input-group-prepend"><span class="input-group-text">{{ label }}</span></div>
-				<input type="number" min="0" max="1000" class="form-control" name="pct{{ i }}" value="{{ conf['blood_pct%d' % i] }}">
+				<input aria-label="Bonus percentage" type="number" min="0" max="1000" class="form-control" name="pct{{ i }}" value="{{ conf['blood_pct%d' % i] }}">
 				<div class="input-group-append"><span class="input-group-text">%</span></div>
 			</div></div>
 			{% endfor %}
@@ -77,15 +81,17 @@
 	<p class="text-muted small mt-2">Awards are rebuilt automatically when you save here, delete a submission, user, team or award, or hide/ban an account from the admin panel. Recalculate is a manual fallback (e.g. after direct database edits). Rebuilds never post announcements. When disabled, they remove all blood awards.</p>
 
 	<h4 class="mt-4">Current bloods</h4>
-	<table class="table table-sm table-striped bg-white">
-		<thead><tr><th>Challenge</th><th>Place</th><th>By</th><th>Bonus</th></tr></thead>
-		<tbody>
-		{% for r in rows %}
-			<tr><td>{{ r.chal }}</td><td>{{ r.place }}</td><td>{{ r.who }}</td><td>{{ r.value }}</td></tr>
-		{% else %}
-			<tr><td colspan="4" class="text-muted">None yet.</td></tr>
-		{% endfor %}
-		</tbody>
-	</table>
+	<div class="table-responsive mb-3">
+		<table class="table dee-table table-sm">
+			<thead><tr><th>Challenge</th><th class="num">Place</th><th>By</th><th class="num">Bonus</th></tr></thead>
+			<tbody>
+			{% for r in rows %}
+				<tr><td>{{ r.chal }}</td><td class="num">{{ r.place }}</td><td>{{ r.who }}</td><td class="num">{{ r.value }}</td></tr>
+			{% else %}
+				<tr><td colspan="4" class="dee-empty">None yet.</td></tr>
+			{% endfor %}
+			</tbody>
+		</table>
+	</div>
 </div>
 {% endblock %}

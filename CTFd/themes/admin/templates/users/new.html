@@ -4,17 +4,18 @@
 {% endblock %}
 
 {% block content %}
-	<div class="jumbotron">
-		<div class="container">
-			<h1>
-				Create User
-			</h1>
+	<div class="container">
+		<div class="dee-page-header">
+			<div>
+				<h1>Create User</h1>
+				<p class="dee-page-sub">Set up a player or administrator account.</p>
+			</div>
 		</div>
 	</div>
 
 	<div class="container">
 		<div class="row">
-			<div class="col-md-6 offset-md-3">
+			<div class="col-lg-8 dee-card dee-card-body">
 				{% include "admin/modals/users/create.html" %}
 			</div>
 		</div>

@@ -1,10 +1,12 @@
 {% extends "admin/base.html" %}
 
 {% block content %}
-<div class="jumbotron">
-	<div class="container">
-		<h1>Tracks</h1>
-		<p class="text-muted mb-0">Optional. Each track sees its own challenges and has its own scoreboard. No tracks = everyone sees everything.</p>
+<div class="container">
+	<div class="dee-page-header">
+		<div>
+			<h1>Tracks</h1>
+			<p class="dee-page-sub">Give each group its own challenges and scoreboard.</p>
+		</div>
 	</div>
 </div>
 
@@ -13,58 +15,63 @@
 	{% if err %}<div class="alert alert-danger">{{ err }}</div>{% endif %}
 
 	<h4>Your tracks</h4>
-	<table class="table table-striped bg-white">
-		<thead><tr><th>Track</th><th>{{ who }}</th><th>Challenges</th><th>{% if mode == 'list' %}Emails in list{% endif %}</th><th style="width:380px"></th></tr></thead>
-		<tbody>
-		{% for r in rows %}
-			<tr>
-				<td><b>{{ r.name }}</b>{% if not r.complete %} <span class="badge badge-warning" title="Missing audience or module with this name: delete and add it again">incomplete</span>{% endif %}</td>
-				<td>{{ r.teams }}</td>
-				<td>{{ r.challenges }}</td>
-				<td>{% if mode == 'list' %}{{ per_track.get(r.name.lower(), 0) }}{% endif %}</td>
-				<td>
-					<form method="POST" class="form-inline d-inline">
-						<input type="hidden" name="nonce" value="{{ Session.nonce }}">
-						<input type="hidden" name="action" value="rename"><input type="hidden" name="name" value="{{ r.name }}">
-						<input name="new" class="form-control form-control-sm mr-1" placeholder="New name" required maxlength="80">
-						<button class="btn btn-sm btn-outline-secondary">Rename</button>
-					</form>
-					<form method="POST" class="d-inline" onsubmit="return confirm('Delete this track?')">
-						<input type="hidden" name="nonce" value="{{ Session.nonce }}">
-						<input type="hidden" name="action" value="delete"><input type="hidden" name="name" value="{{ r.name }}">
-						<button class="btn btn-sm btn-outline-danger">Delete</button>
-					</form>
-				</td>
-			</tr>
-		{% else %}
-			<tr><td colspan="5" class="text-muted">No tracks: this is a normal CTF, every team sees every challenge.</td></tr>
-		{% endfor %}
-		</tbody>
-	</table>
-	<form method="POST" class="form-inline mb-5">
+	<div class="table-responsive mb-3">
+		<table class="table dee-table">
+			<thead><tr><th>Track</th><th class="num">{{ who }}</th><th class="num">Challenges</th><th class="num">{% if mode == 'list' %}Emails in list{% endif %}</th><th style="width:380px"></th></tr></thead>
+			<tbody>
+			{% for r in rows %}
+				<tr>
+					<td>{{ r.name }}{% if not r.complete %} <span class="dee-badge is-warning" title="Missing audience or module with this name: delete and add it again">incomplete</span>{% endif %}</td>
+					<td class="num">{{ r.teams }}</td>
+					<td class="num">{{ r.challenges }}</td>
+					<td class="num">{% if mode == 'list' %}{{ per_track.get(r.name.lower(), 0) }}{% endif %}</td>
+					<td>
+						<form method="POST" class="form-inline d-inline">
+							<input type="hidden" name="nonce" value="{{ Session.nonce }}">
+							<input type="hidden" name="action" value="rename"><input type="hidden" name="name" value="{{ r.name }}">
+							<input aria-label="New track name" name="new" class="form-control form-control-sm mr-1" placeholder="New name" required maxlength="80">
+							<button class="btn btn-sm btn-outline-secondary">Rename</button>
+						</form>
+						<form method="POST" class="d-inline" onsubmit="return confirm('Delete this track?')">
+							<input type="hidden" name="nonce" value="{{ Session.nonce }}">
+							<input type="hidden" name="action" value="delete"><input type="hidden" name="name" value="{{ r.name }}">
+							<button class="btn btn-sm btn-outline-danger">Delete</button>
+						</form>
+					</td>
+				</tr>
+			{% else %}
+				<tr><td colspan="5" class="dee-empty">All teams see every challenge until you add a track.</td></tr>
+			{% endfor %}
+			</tbody>
+		</table>
+	</div>
+	<form method="POST" class="dee-toolbar form-inline mb-5">
 		<input type="hidden" name="nonce" value="{{ Session.nonce }}">
 		<input type="hidden" name="action" value="add">
-		<input name="name" class="form-control mr-2" placeholder="Track name, e.g. Beginner" required maxlength="80">
+		<input aria-label="Track name" name="name" class="form-control mr-2" placeholder="Track name, e.g. Beginner" required maxlength="80">
 		<button class="btn btn-primary"><i class="fas fa-plus"></i> Add track</button>
 	</form>
 
 	{% if rows %}
-	<h4>Without a track <span class="badge badge-secondary">{{ without_count }}</span></h4>
+	<h4>Without a track <span class="dee-badge is-muted">{{ without_count }}</span></h4>
 	<p class="text-muted">These see only challenges that are in no track.{% if without_count > without|length %} Showing the first {{ without|length }}.{% endif %}</p>
-	<table class="table table-sm table-striped bg-white mb-5">
-		<thead><tr><th>{{ who[:-1] }}</th><th>Why</th></tr></thead>
-		<tbody>
-		{% for name, why in without %}
-			<tr><td>{{ name }}</td><td>{{ why }}</td></tr>
-		{% else %}
-			<tr><td colspan="2" class="text-muted">Everyone has a track.</td></tr>
-		{% endfor %}
-		</tbody>
-	</table>
+	<div class="table-responsive mb-3">
+		<table class="table dee-table table-sm mb-5">
+			<thead><tr><th>{{ who[:-1] }}</th><th>Why</th></tr></thead>
+			<tbody>
+			{% for name, why in without %}
+				<tr><td>{{ name }}</td><td>{{ why }}</td></tr>
+			{% else %}
+				<tr><td colspan="2" class="dee-empty">Everyone has a track.</td></tr>
+			{% endfor %}
+			</tbody>
+		</table>
+	</div>
 	{% endif %}
 
-	<h4>Who decides a team's track?</h4>
-	<form method="POST">
+	<form method="POST" class="dee-form-section">
+		<h2>Track assignment</h2>
+		<p class="text-muted">Choose whether teams pick a track or receive one from an email list.</p>
 		<input type="hidden" name="nonce" value="{{ Session.nonce }}">
 		<input type="hidden" name="action" value="settings">
 		<div class="custom-control custom-radio">
@@ -76,9 +83,9 @@
 			<label class="custom-control-label" for="m-list"><b>My email list</b>: a team gets a track only if every member's email is on the list with that track (their own pick is ignored)</label>
 		</div>
 
-		<label class="mb-1">Email list <small class="text-muted">(one <code>email,track</code> per line; used only with "My email list")</small></label>
+		<label for="tr-list" class="mb-1">Email list <small class="text-muted">(one <code>email,track</code> per line; used only with "My email list")</small></label>
 		<textarea id="tr-list" name="list" class="form-control text-monospace" rows="10" placeholder="alice@example.com,Beginner&#10;bob@example.com,Advanced">{{ list_text }}</textarea>
-		<div class="d-flex align-items-center mt-2">
+		<div class="dee-toolbar mt-2">
 			<label class="btn btn-sm btn-outline-secondary mb-0 mr-2">Load CSV file… <input id="tr-csv" type="file" accept=".csv,.txt" hidden></label>
 			<small class="text-muted mr-auto">{{ list_text.splitlines()|length }} lines{% if unknown %} · <span class="text-danger">unknown track(s): {{ unknown|join(', ') }}</span>{% endif %}</small>
 			<button class="btn btn-success">Save &amp; re-sync all teams</button>

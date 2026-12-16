@@ -4,7 +4,7 @@
 			<p>{{ description }}</p>
 		</div>
 
-		<div class="form-group col-md-12">
+		<div class="form-group col-md-6">
 			<label for="{{ place }}-datetime">Date and Time:</label>
 			<input class="form-control {{ place }}-date" id="{{ place }}-datetime" type="datetime-local" step="1">
 			<small class="form-text text-muted">
@@ -14,12 +14,12 @@
 
 		{{ caller() }}
 
-		<div class="form-group col-md-12">
+		<div class="form-group col-md-6">
 			<label for="{{ place }}-local">Local Time:</label>
 			<input class="form-control" id="{{ place }}-local" type="text" readonly>
 		</div>
 
-		<div class="form-group col-md-12">
+		<div class="form-group col-md-6">
 			<label for="{{ place }}-timezone">Timezone:</label>
 			<select class="form-control custom-select {{ place }}-date" id="{{ place }}-timezone">
 			</select>
@@ -28,12 +28,12 @@
 			</small>
 		</div>
 
-		<div class="form-group col-md-12">
+		<div class="form-group col-md-6">
 			<label for="{{ place }}-zonetime">Timezone Preview:</label>
 			<input class="form-control" id="{{ place }}-zonetime" type="text" readonly>
 		</div>
 
-		<div class="form-group col-md-12">
+		<div class="form-group col-md-6">
 			<label for="{{ place }}">UTC Timestamp:</label>
 			<input class="form-control" id="{{ place }}" name="{{ place }}" type="number"
 				{% if timestamp is defined and timestamp != None %}value="{{ timestamp }}"{% endif %} readonly>
@@ -41,7 +41,9 @@
 	</div>
 {% endmacro %}
 
-<div role="tabpanel" class="tab-pane config-section" id="ctftime">
+<div role="tabpanel" class="tab-pane config-section dee-form-section clearfix" id="ctftime">
+	<h2>Event schedule</h2>
+	<p class="text-muted">Set start, end and scoreboard freeze times.</p>
 	<form method="POST" autocomplete="off" class="w-100">
 		<p>
 			Enter timings using your browser's local timezone. Use the Timezone dropdown to preview
@@ -74,7 +76,7 @@
 
 			<div role="tabpanel" class="tab-pane" id="end-date">
 				{% call render_time_config("end", "This is the time when the competition will end. Challenges will automatically close and users won't be able to submit answers.", end) %}
-					<div class="form-group col-md-12">
+					<div class="form-group col-md-6">
 						<div class="form-check pl-0">
 							<label>
 								<input id="view_after_ctf" name="view_after_ctf" type="checkbox" {% if view_after_ctf %}checked{% endif %}>

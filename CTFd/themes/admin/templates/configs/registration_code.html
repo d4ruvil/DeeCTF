@@ -1,11 +1,10 @@
-<div role="tabpanel" class="tab-pane config-section" id="registration_code">
+<div role="tabpanel" class="tab-pane config-section dee-form-section clearfix" id="registration_code">
+	<h2>Registration code</h2>
+	<p class="text-muted">Require a code for new accounts. Single sign-on is exempt.</p>
 	<form method="POST" autocomplete="off" class="w-100">
 		<div class="form-group">
-			<label for="ctf_name">
-				Registration Code
-				<small class="form-text text-muted">Registration Code required for account registration (SSO excluded)</small>
-			</label>
-			<input class="form-control" id='registration_code' name='registration_code' type='text' placeholder="Registration Code"
+			<label for="registration_code">Code</label>
+			<input class="form-control" aria-label="Registration code" id='registration_code' name='registration_code' type='text' placeholder="Registration Code"
 				{% if registration_code is defined and registration_code != None %}value="{{ registration_code }}"{% endif %}>
 		</div>
 

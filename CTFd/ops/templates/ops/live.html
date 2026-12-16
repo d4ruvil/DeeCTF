@@ -1,36 +1,50 @@
 {% extends "admin/base.html" %}
 
 {% block content %}
-<div class="jumbotron">
-	<div class="container">
-		<h1>Live ops</h1>
-		<p class="text-muted mb-0">Refreshes every 10 s. <span id="ops-updated"></span></p>
+<div class="container-fluid">
+	<div class="dee-page-header">
+		<div>
+			<h1>Live ops</h1>
+			<p class="dee-page-sub">Refreshes every 10 s. <span id="ops-updated"></span></p>
+		</div>
 	</div>
 </div>
 
-<div class="container-fluid px-5 pb-5">
+<div class="container-fluid pb-5">
 	<div id="ops-warnings"></div>
 	<div id="ops-error" class="alert alert-secondary d-none"></div>
 
 	<div class="row">
-		<div class="col-md-4">
+		<div class="col-xl-4 col-md-6">
 			<h4>Players and activity</h4>
-			<table class="table table-sm bg-white"><tbody id="ops-activity"></tbody></table>
+			<div class="table-responsive mb-3">
+				<table class="table dee-table table-sm"><tbody id="ops-activity"></tbody></table>
+			</div>
 			<h4>Infrastructure</h4>
-			<table class="table table-sm bg-white"><tbody id="ops-infra"></tbody></table>
-			<h4>Host <small class="text-muted">(ctfd container view)</small></h4>
-			<table class="table table-sm bg-white"><tbody id="ops-host"></tbody></table>
+			<div class="table-responsive mb-3">
+				<table class="table dee-table table-sm"><tbody id="ops-infra"></tbody></table>
+			</div>
+			<h4>Host <small class="text-muted">(application container)</small></h4>
+			<div class="table-responsive mb-3">
+				<table class="table dee-table table-sm"><tbody id="ops-host"></tbody></table>
+			</div>
 			<h4>Docker</h4>
-			<table class="table table-sm bg-white"><tbody id="ops-docker"></tbody></table>
+			<div class="table-responsive mb-3">
+				<table class="table dee-table table-sm"><tbody id="ops-docker"></tbody></table>
+			</div>
 		</div>
-		<div class="col-md-4">
+		<div class="col-xl-4 col-md-6">
 			<h4>Instances</h4>
-			<table class="table table-sm bg-white"><tbody id="ops-inst"></tbody></table>
-			<table class="table table-sm table-striped bg-white">
-				<thead><tr><th>Challenge</th><th>Running</th><th>Starting</th></tr></thead>
-				<tbody id="ops-inst-per"></tbody>
-			</table>
-			<form method="POST" class="form-inline mb-3">
+			<div class="table-responsive mb-3">
+				<table class="table dee-table table-sm"><tbody id="ops-inst"></tbody></table>
+			</div>
+			<div class="table-responsive mb-3">
+				<table class="table dee-table table-sm">
+					<thead><tr><th>Challenge</th><th>Running</th><th>Starting</th></tr></thead>
+					<tbody id="ops-inst-per"></tbody>
+				</table>
+			</div>
+			<form method="POST" class="dee-toolbar form-inline mb-3">
 				<input type="hidden" name="nonce" value="{{ Session.nonce }}">
 				<label class="mr-2" for="max_starts">Max concurrent instance starts (0 = no cap)</label>
 				<input id="max_starts" name="max_starts" type="number" min="0" value="{{ max_starts }}" class="form-control form-control-sm mr-2" style="width:6em">
@@ -38,16 +52,22 @@
 				{% if msg %}<span class="ml-2 text-muted">{{ msg }}</span>{% endif %}
 			</form>
 		</div>
-		<div class="col-md-4">
+		<div class="col-xl-4 col-md-6">
 			<h4>Errors</h4>
-			<table class="table table-sm bg-white"><tbody id="ops-errors"></tbody></table>
+			<div class="table-responsive mb-3">
+				<table class="table dee-table table-sm"><tbody id="ops-errors"></tbody></table>
+			</div>
 			<h5>Slowest endpoints (p95, last 10 min)</h5>
-			<table class="table table-sm table-striped bg-white">
-				<thead><tr><th>Endpoint</th><th>p95 &le;</th><th>Requests</th></tr></thead>
-				<tbody id="ops-slow"></tbody>
-			</table>
+			<div class="table-responsive mb-3">
+				<table class="table dee-table table-sm">
+					<thead><tr><th>Endpoint</th><th>p95 &le;</th><th>Requests</th></tr></thead>
+					<tbody id="ops-slow"></tbody>
+				</table>
+			</div>
 			<h5>Recent 5xx</h5>
-			<table class="table table-sm table-striped bg-white"><tbody id="ops-5xx"></tbody></table>
+			<div class="table-responsive mb-3">
+				<table class="table dee-table table-sm"><tbody id="ops-5xx"></tbody></table>
+			</div>
 		</div>
 	</div>
 </div>

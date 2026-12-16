@@ -5,9 +5,12 @@
 
 {% block content %}
 
-<div class="jumbotron">
-	<div class="container">
-		<h1>{% if type %}{{ type|title }} {% endif %}Submissions</h1>
+<div class="container">
+	<div class="dee-page-header">
+		<div>
+			<h1>{% if type %}{{ type|title }} {% endif %}Submissions</h1>
+			<p class="dee-page-sub">Search submitted flags and review how they were scored.</p>
+		</div>
 	</div>
 </div>
 
@@ -16,94 +19,85 @@
 	<div class="row">
 		<div class="col-md-12">
 			{% if q and field %}
-			<h5 class="text-muted text-center">
-				Searching for submissions with <strong>{{ field }}</strong> matching <strong>{{ q }}</strong>
-			</h5>
-			<h6 class="text-muted text-center pb-3">
-				Page {{ submissions.page }} of {{ submissions.total }} results
-			</h6>
+			<p class="small text-muted mb-0">
+				<strong>{{ field }}</strong> matches <strong>{{ q }}</strong> · Page {{ submissions.page }} · {{ submissions.total }} results
+			</p>
 			{% endif %}
 
-			{% with form = Forms.submissions.SubmissionSearchForm(field=field, q=q) %}
-			<form method="GET" class="form-inline">
-				<div class="form-group col-md-2 pr-0">
-					{{ form.field(class="form-control custom-select w-100") }}
-				</div>
-				<div class="form-group col-md-8">
-					{{ form.q(class="form-control w-100", placeholder="Search for matching submission") }}
-				</div>
-				<div class="form-group col-md-2">
-					<button type="submit" class="btn btn-primary w-100">
-						<i class="fas fa-search" aria-hidden="true"></i>
-					</button>
-				</div>
-			</form>
-			{% endwith %}
-		</div>
-	</div>
-
-	<hr>
-
-	<div class="row">
-		<div class="col-md-12">
-			<div class="float-right pb-3">
+			<div class="dee-toolbar">
+				{% with form = Forms.submissions.SubmissionSearchForm(field=field, q=q) %}
+				<form method="GET" class="form-inline flex-grow-1" role="search">
+					<div class="form-group">
+						<label class="sr-only" for="field">Search field</label>
+						{{ form.field(class="form-control custom-select w-100") }}
+					</div>
+					<div class="form-group flex-grow-1">
+						<label class="sr-only" for="q">Search term</label>
+						{{ form.q(class="form-control w-100", placeholder="Search for matching submission") }}
+					</div>
+					<div class="form-group mb-0">
+						<button type="submit" class="btn btn-primary w-100">Search</button>
+					</div>
+				</form>
+				{% endwith %}
 				<div class="btn-group" role="group">
 					{% if type == "incorrect" %}
-					<button type="button" class="btn btn-outline-success" data-toggle="tooltip" title="Mark submissions correct" id="correct-flags-button">
+					<button type="button" class="btn btn-outline-success" data-toggle="tooltip" title="Mark submissions correct" aria-label="Mark submissions correct" id="correct-flags-button">
 						<i class="btn-fa fas fa-check"></i>
 					</button>
 					{% elif type == "correct" %}
-					<button type="button" class="btn btn-outline-danger" data-toggle="tooltip" title="Mark submissions incorrect" id="incorrect-flags-button">
+					<button type="button" class="btn btn-outline-danger" data-toggle="tooltip" title="Mark submissions incorrect" aria-label="Mark submissions incorrect" id="incorrect-flags-button">
 						<i class="btn-fa fas fa-times"></i>
 					</button>
 					{% endif %}
 					{% if request.args.get("full") %}
-					<button type="button" class="btn btn-outline-primary" data-toggle="tooltip" title="Show truncated flags" id="show-short-flags-button">
+					<button type="button" class="btn btn-outline-primary" data-toggle="tooltip" title="Show truncated flags" aria-label="Show truncated flags" id="show-short-flags-button">
 						<i class="btn-fa far fa-flag"></i>
 					</button>
 					{% else %}
-					<button type="button" class="btn btn-outline-primary" data-toggle="tooltip" title="Show full flags" id="show-full-flags-button">
+					<button type="button" class="btn btn-outline-primary" data-toggle="tooltip" title="Show full flags" aria-label="Show full flags" id="show-full-flags-button">
 						<i class="btn-fa fas fa-flag"></i>
 					</button>
 					{% endif %}
-					<button type="button" class="btn btn-outline-danger" data-toggle="tooltip" title="Delete selected submissions" id="submission-delete-button">
+					<button type="button" class="btn btn-outline-danger" data-toggle="tooltip" title="Delete selected submissions" aria-label="Delete selected submissions" id="submission-delete-button">
 						<i class="btn-fa fas fa-trash-alt"></i>
 					</button>
 				</div>
 			</div>
 		</div>
 	</div>
+
 	<div class="row">
 		<div class="col-md-12 table-responsive">
 			{% set mode = Configs.user_mode %}
-			<table id="teamsboard" class="table table-striped border">
+			<table id="teamsboard" class="table dee-table">
 				<thead>
 					<tr>
-						<th class="border-right" data-checkbox>
+						<th class="text-center" data-checkbox>
 							<div class="form-check text-center">
-								<input type="checkbox" class="form-check-input" autocomplete="off" data-checkbox-all>&nbsp;
+								<input type="checkbox" aria-label="Select all rows" class="form-check-input" autocomplete="off" data-checkbox-all>&nbsp;
 							</div>
 						</th>
-						<th class="text-center sort-col"><b>ID</b></th>
+						<th class="num sort-col">ID</th>
 						{% if mode == UserModeTypes.TEAMS %}
-						<th class="sort-col"><b>User</b></th>
+						<th class="sort-col">User</th>
 						{% endif %}
-						<th class="sort-col"><b>{{ get_mode_as_word(capitalize=True) }}</b></th>
-						<th class="sort-col"><b>Challenge</b></th>
-						<th class="sort-col"><b>Type</b></th>
-						<th class="sort-col"><b>Provided</b></th>
-						<th class="text-center sort-col"><b>Date</b></th>
+						<th class="sort-col">{{ get_mode_as_word(capitalize=True) }}</th>
+						<th class="sort-col">Challenge</th>
+						<th class="sort-col">Type</th>
+						<th class="sort-col">Provided</th>
+						<th class="text-center sort-col">Date</th>
 					</tr>
 				</thead>
 				<tbody>
 					{% for sub in submissions.items %}
 					<tr>
-						<td class="border-right" data-checkbox>
+						<td class="text-center" data-checkbox>
 							<div class="form-check text-center">
-								<input type="checkbox" class="form-check-input" value="{{ sub.id }}" data-submission-id="{{ sub.id }}" autocomplete="off">&nbsp;
+								<input type="checkbox" aria-label="Select row" class="form-check-input" value="{{ sub.id }}" data-submission-id="{{ sub.id }}" autocomplete="off">&nbsp;
 							</div>
 						</td>
-						<td class="text-center" id="{{ sub.id }}">
+						<td class="num" id="{{ sub.id }}">
 							{{ sub.id }}
 						</td>
 						{% if mode == UserModeTypes.TEAMS %}
@@ -127,7 +121,7 @@
 							{{ sub.type }}
 						</td>
 						<td class="flag" id="{{ sub.id }}">
-							<button class="btn btn-link p-0 float-left copy-flag" type="button">
+							<button aria-label="Copy flag" class="btn btn-link p-0 float-left copy-flag" type="button">
 								<i class="fas fa-clipboard"></i>
 							</button>
 							{% if request.args.get('full') %}
@@ -135,7 +129,7 @@
 							{% else %}
 								<pre class="mb-0 pl-2 float-left" title="{{ sub.provided }}">{{ sub.provided | truncate(45, True) }}</pre>
 								{% if sub.provided | length > 50 %}
-									<button class="btn btn-link p-0 pl-1 float-left show-flag">
+									<button aria-label="Toggle full flag" class="btn btn-link p-0 pl-1 float-left show-flag">
 										<i class="fas fa-eye"></i>
 									</button>
 								{% endif %}
@@ -149,18 +143,17 @@
 				</tbody>
 			</table>
 			{% if submissions.pages > 1 %}
-			<div class="text-center">Page
-				<br>
+			<div class="d-flex justify-content-center align-items-center py-3">
 				{% if submissions.page != 1 %}
-					<a href="{{ prev_page }}">&lt;&lt;&lt;</a>
+					<a href="{{ prev_page }}">Previous</a>
 				{% endif %}
-				<select class="page-select">
+				<select class="page-select custom-select w-auto mx-2" aria-label="Page">
 					{% for page in range(1, submissions.pages + 1) %}
 					<option {% if submissions.page == page %}selected{% endif %}>{{ page }}</option>
 					{% endfor %}
 				</select>
 				{% if submissions.next_num %}
-					<a href="{{ next_page }}">&gt;&gt;&gt;</a>
+					<a href="{{ next_page }}">Next</a>
 				{% endif %}
 			</div>
 			{% endif %}

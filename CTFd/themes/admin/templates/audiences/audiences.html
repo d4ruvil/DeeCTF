@@ -1,32 +1,36 @@
 {% extends "admin/base.html" %}
 
 {% block content %}
-<div class="jumbotron">
-	<div class="container">
-		<h1>Audiences
-			<a class="no-decoration" href="{{ url_for('admin.audiences_new') }}">
-				<span role="button" data-toggle="tooltip" title="Create Audience">
-					<i class="btn-fa fas fa-plus-circle"></i>
+<div class="container">
+	<div class="dee-page-header">
+		<div>
+			<h1>Audiences</h1>
+			<p class="dee-page-sub">Group participants to control which modules they can access.</p>
+		</div>
+		<div class="dee-page-actions">
+			<a class="no-decoration btn btn-primary" href="{{ url_for('admin.audiences_new') }}">
+				<span data-toggle="tooltip" title="Create Audience">
+					Create audience
 				</span>
 			</a>
-		</h1>
+		</div>
 	</div>
 </div>
 <div class="container">
 	<div class="row">
 		<div class="col-md-12 table-responsive">
-			<table id="audiences" class="table table-striped border">
+			<table id="audiences" class="table dee-table">
 				<thead>
 				<tr>
-					<th class="text-center"><b>ID</b></th>
-					<th><b>Name</b></th>
-					<th><b>Description</b></th>
+					<th class="num">ID</th>
+					<th>Name</th>
+					<th>Description</th>
 				</tr>
 				</thead>
 				<tbody>
 				{% for audience in audiences %}
 					<tr data-href="{{ url_for('admin.audiences_detail', audience_id=audience.id) }}">
-						<td class="text-center">{{ audience.id }}</td>
+						<td class="num">{{ audience.id }}</td>
 						<td><a href="{{ url_for('admin.audiences_detail', audience_id=audience.id) }}">{{ audience.name }}</a></td>
 						<td>{{ audience.description or '' }}</td>
 					</tr>

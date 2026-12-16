@@ -5,154 +5,157 @@
 {% endblock %}
 
 {% block content %}
-<div class="jumbotron">
-	<div class="container">
-		<h1>Configuration</h1>
+<div class="container">
+	<div class="dee-page-header">
+		<div>
+			<h1>Configuration</h1>
+			<p class="dee-page-sub">Manage event settings, access and integrations.</p>
+		</div>
 	</div>
 </div>
 <div class="container">
 	<div class="row">
-		<div class="col-md-3">
+		<div class="col-lg-3 mb-3">
 			<ul id="config-sidebar" class="nav nav-pills flex-column">
 
 				<li class="nav-item">
-					<a class="nav-link rounded-0 py-1 active" href="#general" role="tab" data-toggle="tab">
-						<i class="fa fa-gear action-icon"></i>General
+					<a class="nav-link py-1 active" href="#general" role="tab" data-toggle="tab">
+						General
 					</a>
 				</li>
 				<!-- Appearance -->
-				<small class="section-title">Appearance</small>
+				<li class="section-title small text-muted mt-3">Appearance</li>
 				<li class="nav-item">
-					<a class="nav-link rounded-0 py-1" href="#logo" role="tab" data-toggle="tab">
-						<i class="fa fa-signature action-icon"></i>Logo
+					<a class="nav-link py-1" href="#logo" role="tab" data-toggle="tab">
+						Logo
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link rounded-0 py-1" href="#theme" role="tab" data-toggle="tab">
-						<i class="fa fa-brush action-icon"></i>Theme
+					<a class="nav-link py-1" href="#theme" role="tab" data-toggle="tab">
+						Theme
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link rounded-0 py-1" href="#localization" role="tab" data-toggle="tab">
-						<i class="fa fa-language action-icon"></i>Localization
+					<a class="nav-link py-1" href="#localization" role="tab" data-toggle="tab">
+						Localization
 					</a>
 				</li>
 				<!-- Access -->
-				<small class="section-title">Access</small>
+				<li class="section-title small text-muted mt-3">Access</li>
 				<li class="nav-item">
-					<a class="nav-link rounded-0 py-1" href="#visibility" role="tab" data-toggle="tab">
-						<i class="fa fa-eye action-icon"></i>Visibility
+					<a class="nav-link py-1" href="#visibility" role="tab" data-toggle="tab">
+						Visibility
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link rounded-0 py-1" href="#ctftime" role="tab" data-toggle="tab">
-						<i class="fa fa-stopwatch action-icon"></i>Start and End Time
+					<a class="nav-link py-1" href="#ctftime" role="tab" data-toggle="tab">
+						Start and End Time
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link rounded-0 py-1" href="#pause" role="tab" data-toggle="tab">
-						<i class="fa fa-pause action-icon"></i>Pause
+					<a class="nav-link py-1" href="#pause" role="tab" data-toggle="tab">
+						Pause
 					</a>
 				</li>
 
 				<!-- Users -->
-				<small class="section-title">Users</small>
+				<li class="section-title small text-muted mt-3">Users</li>
 				<li class="nav-item">
-					<a class="nav-link rounded-0 py-1" href="#accounts" role="tab" data-toggle="tab">
-						<i class="fa fa-users action-icon"></i>Accounts
+					<a class="nav-link py-1" href="#accounts" role="tab" data-toggle="tab">
+						Accounts
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link rounded-0 py-1" href="#brackets" role="tab" data-toggle="tab">
-						<i class="fa fa-chart-line action-icon"></i>Scoreboard Brackets
+					<a class="nav-link py-1" href="#brackets" role="tab" data-toggle="tab">
+						Scoreboard Brackets
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link rounded-0 py-1" href="#fields" role="tab" data-toggle="tab">
-						<i class="fa fa-fingerprint action-icon"></i>Custom Fields
+					<a class="nav-link py-1" href="#fields" role="tab" data-toggle="tab">
+						Custom Fields
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link rounded-0 py-1" href="#registration_code" role="tab" data-toggle="tab">
-						<i class="fa fa-user-lock action-icon"></i>Registration Code
+					<a class="nav-link py-1" href="#registration_code" role="tab" data-toggle="tab">
+						Registration Code
 					</a>
 				</li>
 
 				<!-- Challenges -->
-				<small class="section-title">Challenges</small>
+				<li class="section-title small text-muted mt-3">Challenges</li>
 				<li class="nav-item">
-					<a class="nav-link rounded-0 py-1" href="#challenges" role="tab" data-toggle="tab">
-						<i class="fa fa-users action-icon"></i>Challenges
+					<a class="nav-link py-1" href="#challenges" role="tab" data-toggle="tab">
+						Challenges
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link rounded-0 py-1" href="#repository" role="tab" data-toggle="tab">
-						<i class="fa fa-code-branch action-icon"></i>Challenge Repository
+					<a class="nav-link py-1" href="#repository" role="tab" data-toggle="tab">
+						Challenge Repository
 					</a>
 				</li>
 
 				<!-- Backup -->
-				<small class="section-title">Backup</small>
+				<li class="section-title small text-muted mt-3">Backup</li>
 				<li class="nav-item">
-					<a class="nav-link rounded-0 py-1" href="#backup" role="tab" data-toggle="tab">
-						<i class="fa fa-file-import action-icon"></i>Import & Export
+					<a class="nav-link py-1" href="#backup" role="tab" data-toggle="tab">
+						Import & Export
 					</a>
 				</li>
 
 				<!-- Security -->
-				<small class="section-title">Security</small>
+				<li class="section-title small text-muted mt-3">Security</li>
 				<li class="nav-item">
-					<a class="nav-link rounded-0 py-1" href="#sanitize" role="tab" data-toggle="tab">
-						<i class="fa fa-shield-halved action-icon"></i>Sanitize
+					<a class="nav-link py-1" href="#sanitize" role="tab" data-toggle="tab">
+						Sanitize
 					</a>
 				</li>
 
 				<!-- Pages -->
-				<small class="section-title">Pages</small>
+				<li class="section-title small text-muted mt-3">Pages</li>
 				<li class="nav-item">
-					<a class="nav-link rounded-0 py-1" href="#legal" role="tab" data-toggle="tab">
-						<i class="fa fa-scale-balanced action-icon"></i>Legal
+					<a class="nav-link py-1" href="#legal" role="tab" data-toggle="tab">
+						Legal
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link rounded-0 py-1" href="#robots" role="tab" data-toggle="tab">
-						<i class="fa fa-robot action-icon"></i>Robots.txt
+					<a class="nav-link py-1" href="#robots" role="tab" data-toggle="tab">
+						Robots.txt
 					</a>
 				</li>
 				
 				<!-- Integrations -->
-				<small class="section-title">Integrations</small>
+				<li class="section-title small text-muted mt-3">Integrations</li>
 				<li class="nav-item">
-					<a class="nav-link rounded-0 py-1" href="#email" role="tab" data-toggle="tab">
-						<i class="fa fa-envelope action-icon"></i>Email Notifications
+					<a class="nav-link py-1" href="#email" role="tab" data-toggle="tab">
+						Email Notifications
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link rounded-0 py-1" href="#social" role="tab" data-toggle="tab">
-						<i class="fa fa-share-nodes action-icon"></i>Social Sharing
+					<a class="nav-link py-1" href="#social" role="tab" data-toggle="tab">
+						Social Sharing
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link rounded-0 py-1s" href="#mlc" role="tab" data-toggle="tab">
-						<i class="fa fa-network-wired action-icon"></i>MajorLeagueCyber
+					<a class="nav-link py-1" href="#mlc" role="tab" data-toggle="tab">
+						MajorLeagueCyber
 					</a>
 				</li>
 
 				<!-- Plugins -->
 				{% set plugins = get_configurable_plugins() %}
 				{% if plugins %}
-					<small class="section-title">Plugins</small>
+					<li class="section-title small text-muted mt-3">Plugins</li>
 					{% for plugin in plugins %}
 						{% if plugin.config %}
 							<li class="nav-item">
-								<a class="nav-link rounded-0 py-1" href="#plugin_{{loop.index}}" role="tab" data-toggle="tab">
-									<i class="fa-solid fa-puzzle-piece action-icon"></i>{{ plugin.name }}
+								<a class="nav-link py-1" href="#plugin_{{loop.index}}" role="tab" data-toggle="tab">
+									{{ plugin.name }}
 								</a>
 							</li>
 						{% elif plugin.route %}
 							<li class="nav-item">
-								<a class="nav-link rounded-0 py-1" href="{{ plugin.route }}" target="_blank">
-									<i class="fa-solid fa-puzzle-piece action-icon"></i>{{ plugin.name }} <i class="fa-solid fa-arrow-up-right-from-square fa-xs"></i>
+								<a class="nav-link py-1" href="{{ plugin.route }}" target="_blank">
+									{{ plugin.name }} <i class="fa-solid fa-arrow-up-right-from-square fa-xs"></i>
 								</a>
 							</li>
 						{% endif %}
@@ -160,20 +163,20 @@
 				{% endif %}
 
 				<!-- Reset -->
-				<small class="section-title">Danger zone</small>
+				<li class="section-title small text-muted mt-3">Danger zone</li>
 				<li class="nav-item">
-					<a class="nav-link rounded-0 py-1" href="#usermode" role="tab" data-toggle="tab">
-						<i class="fa fa-people-arrows action-icon"></i>User Mode
+					<a class="nav-link py-1" href="#usermode" role="tab" data-toggle="tab">
+						User Mode
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link rounded-0 py-1" href="{{ url_for('admin.reset') }}" role="tab">
-						<i class="fa fa-trash-can action-icon"></i>Reset
+					<a class="nav-link py-1" href="{{ url_for('admin.reset') }}" role="tab">
+						Reset
 					</a>
 				</li>
 			</ul>
 		</div>
-		<div class="col-md-9">
+		<div class="col-lg-9">
 			{% for error in errors %}
 				<div class="alert alert-danger alert-dismissable" role="alert">
 					<span class="sr-only">Error:</span>
@@ -246,7 +249,7 @@
 				{% if plugins %}
 					{% for plugin in plugins %}
 						{% if plugin.config %}
-							<div role="tabpanel" class="tab-pane config-section" id="plugin_{{loop.index}}">
+							<div role="tabpanel" class="tab-pane config-section dee-form-section clearfix" id="plugin_{{loop.index}}">
 								{% include plugin.config %}
 							</div>
 						{% endif %}

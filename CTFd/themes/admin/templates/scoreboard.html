@@ -1,23 +1,20 @@
 {% extends "admin/base.html" %}
 
 {% block content %}
-<div class="jumbotron">
-	<div class="container">
-		<h1>Scoreboard</h1>
+<div class="container">
+	<div class="dee-page-header">
+		<div>
+			<h1>Scoreboard</h1>
+			<p class="dee-page-sub">Review standings and choose which accounts appear publicly.</p>
+		</div>
+		<div class="dee-page-actions dee-toolbar py-0">
+			<button type="button" class="btn btn-outline-secondary" id="scoreboard-edit-button" data-toggle="tooltip" title="Hide/Unhide Accounts">
+				Change visibility
+			</button>
+		</div>
 	</div>
 </div>
 <div class="container">
-	<div class="row">
-		<div class="col-md-12">
-			<div class="float-right pb-3">
-				<div class="btn-group" role="group">
-					<button type="button" class="btn btn-outline-secondary" id="scoreboard-edit-button" data-toggle="tooltip" title="Hide/Unhide Accounts">
-						<i class="btn-fa fas fa-eye"></i>
-					</button>
-				</div>
-			</div>
-		</div>
-	</div>
 
 	{% if Configs.user_mode == UserModeTypes.TEAMS %}
 	<div class="row pb-4">

@@ -1,4 +1,4 @@
-<div role="tabpanel" class="tab-pane config-section" id="email">
+<div role="tabpanel" class="tab-pane config-section dee-form-section clearfix" id="email">
 	{% set mailfrom_addr = mailfrom_addr if mailfrom_addr is defined and mailfrom_addr != None else "" %}
 	{% set mail_server = mail_server if mail_server is defined and mail_server != None else "" %}
 	{% set mail_port = mail_port if mail_port is defined and mail_port != None else "" %}
@@ -48,9 +48,9 @@
 		password_change_alert_body=password_change_alert_body,
 	) %}
 	<form method="POST" autocomplete="off" class="w-100">
-		<h5>Email notifications</h5>
+		<h2>Email notifications</h2>
 		<small class="form-text text-muted">
-			Customize the emails that DeeCTF sends your users with custom content using <a href="{{ url_for('admin.help_page', _anchor='emails') }}" target="_blank">predefined variables</a>, mail servers, and addresses.
+			Configure delivery and edit email templates using <a href="{{ url_for('admin.help_page', _anchor='emails') }}" target="_blank">predefined variables</a>.
 		</small>
 		<ul class="nav nav-tabs mt-3" role="tablist">
 			<li class="nav-item active">

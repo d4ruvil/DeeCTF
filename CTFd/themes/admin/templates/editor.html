@@ -10,12 +10,20 @@
 
 {% block content %}
 <div class="container">
-	<div class="row pt-5">
+	<div class="dee-page-header">
+		<div>
+			<h1>Page editor</h1>
+			<p class="dee-page-sub">Edit the page content, route and publishing settings.</p>
+		</div>
+	</div>
+</div>
+<div class="container">
+	<div class="row">
 		<div class="col-md-12">
 			<div class="row">
 				{% for error in errors %}
-					<div class="large-12 large-centered columns">
-						<div data-alert class="alert-box alert centered text-center">
+					<div class="col-12">
+						<div data-alert class="alert-box alert alert-danger">
 							<span>{{ error }}</span>
 							<a href="#" class="close">×</a>
 						</div>
@@ -26,7 +34,7 @@
 			{% set content = page.content if page is defined else "" %}
 			{% set format = page.format if page is defined %}
 			{% with form = Forms.pages.PageEditForm(content=content, format=format) %}
-			<form id="page-edit" method="POST">
+			<form class="dee-card dee-card-body clearfix" id="page-edit" method="POST">
 				<div class="form-group">
 					<div class="row">
 						<div class="col-md-12">
@@ -72,8 +80,6 @@
 					</div>
 				</div>
 
-				<hr>
-
 				<div class="form-group">
 					<div class="row">
 						<div class="col-md-12">
@@ -82,8 +88,8 @@
 							<small class="text-muted">This is the HTML content of your page</small>
 
 							<ul class="nav nav-tabs" role="tablist" id="content-edit">
-								<li class="nav-item" role="presentation" class="active">
-									<a class="nav-link active" href="#content-write" aria-controls="home" role="tab"
+								<li class="nav-item active" role="presentation">
+									<a class="nav-link active" href="#content-write" aria-controls="content-write" role="tab"
 									data-toggle="tab">Write</a>
 								</li>
 								<li class="nav-item" role="presentation">
@@ -92,10 +98,10 @@
 							</ul>
 
 							<div class="tab-content">
-								<div role="tabpanel" class="tab-pane active" id="content-write" style="height:600px">
+								<div role="tabpanel" class="tab-pane active" id="content-write">
 									<br>
 
-									<div class="form-inline">
+									<div class="dee-toolbar form-inline">
 										<div class="btn-group btn-group-sm">
 											<div class="btn-group">
 												<button type="button" class="btn btn-primary" id="media-button">
@@ -105,7 +111,7 @@
 											</div>
 										</div>
 
-										<span class="nav-link d-none d-md-block d-lg-block">|</span>
+
 
 										<div class="form-group pr-3">
 											{% set draft = page is defined and page.draft == True %}
@@ -133,7 +139,8 @@
 										<i class="far fa-question-circle pr-2"></i>
 									</small>
 
-									<div class="form-group h-100">
+									<div class="form-group" style="height:600px">
+										<label class="sr-only" for="admin-pages-editor">Page content</label>
 										{{ form.content(id="admin-pages-editor", class="d-none") }}
 									</div>
 
@@ -156,9 +163,9 @@
 	</div>
 
 	{% if page is defined %}
-	<div class="row min-vh-25 pt-5">
-		<div class="col-md-10 offset-md-1">
-			<h3 class="text-center py-3 d-block">
+	<div class="row mt-3">
+		<div class="col-md-12">
+			<h3 class="h5 py-3 mb-0">
 				Comments
 			</h3>
 			<div id="comment-box">

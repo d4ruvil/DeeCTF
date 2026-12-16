@@ -1,4 +1,6 @@
-<div role="tabpanel" class="tab-pane config-section" id="legal">
+<div role="tabpanel" class="tab-pane config-section dee-form-section clearfix" id="legal">
+	<h2>Legal pages</h2>
+	<p class="text-muted">Provide terms of service and a privacy policy for participants.</p>
 
 	{% with form = Forms.config.LegalSettingsForm(tos_url=tos_url, tos_text=tos_text, privacy_url=privacy_url, privacy_text=privacy_text) %}
 	<form method="POST" autocomplete="off" class="w-100">

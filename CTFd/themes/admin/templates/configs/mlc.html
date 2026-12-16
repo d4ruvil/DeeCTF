@@ -1,19 +1,18 @@
-<div role="tabpanel" class="tab-pane config-section" id="mlc">
+<div role="tabpanel" class="tab-pane config-section dee-form-section clearfix" id="mlc">
 	<form method="POST" autocomplete="off" class="w-100">
-		<div style="display:flex; justify-content:space-between;">
-			<h6>
+		<div class="d-flex justify-content-between">
+			<h2>
 				MajorLeagueCyber integration
-			</h6>
+			</h2>
 			<span data-toggle="tooltip" data-placement="top" title="MLC is a CTF stats tracker that provides event scheduling, team tracking, and SSO." aria-hidden="true">
 				<i class="fas fa-question-circle"></i>
 			</span>
 		</div>
-		<small>
+		<p class="text-muted">
 			Begin by registering your event with <a href="https://www.majorleaguecyber.org/">MajorLeagueCyber</a> to get your OAuth Client ID and Client Secret. Need more help? Check out the <a href="{{ url_for('admin.help_page', _anchor='mlc') }}" target="_blank">documentation</a>.
-		</small>
-		<br>
+		</p>
 		<div class="form-group">
-			<label>
+			<label for="oauth_client_id">
 				Client ID
 			</label>
 			<input class="form-control" id='oauth_client_id' name='oauth_client_id' type='text' placeholder=""
@@ -21,7 +20,7 @@
 		</div>
 
 		<div class="form-group">
-			<label>
+			<label for="oauth_client_secret">
 				Client Secret
 			</label>
 			<input class="form-control" id='oauth_client_secret' name='oauth_client_secret' type='text' placeholder=""

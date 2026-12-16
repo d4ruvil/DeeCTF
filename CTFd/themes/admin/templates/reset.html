@@ -4,14 +4,17 @@
 {% endblock %}
 
 {% block content %}
-	<div class="jumbotron">
-		<div class="container">
-			<h1>Reset</h1>
+	<div class="container">
+		<div class="dee-page-header">
+			<div>
+				<h1>Reset</h1>
+				<p class="dee-page-sub">Choose which event data to permanently delete.</p>
+			</div>
 		</div>
 	</div>
 	<div class="container">
 		<div class="row">
-			<div class="col-md-6 offset-md-3">
+			<div class="col-lg-8 dee-card dee-card-body">
 				{% with form = Forms.config.ResetInstanceForm() %}
 				<form method="POST" id="reset-ctf-form">
 					<div class="alert alert-danger" role="alert">
@@ -34,8 +37,6 @@
 							</strong>
 						</span>
 					</div>
-
-					<hr>
 
 					<div class="form-group pb-2">
 						<div class="form-check">

@@ -4,9 +4,12 @@
 {% endblock %}
 
 {% block content %}
-<div class="jumbotron">
-	<div class="container">
-		<h1>Create Challenge</h1>
+<div class="container-fluid">
+	<div class="dee-page-header">
+		<div>
+			<h1>Create Challenge</h1>
+			<p class="dee-page-sub">Choose a challenge type and enter the details players will see.</p>
+		</div>
 	</div>
 </div>
 
@@ -15,7 +18,7 @@
 		<div class="modal-content">
 			<div class="modal-header">
 				<h5 class="modal-title">Options</h5>
-				<button type="button" class="close" data-dismiss="modal">
+				<button type="button" class="close" aria-label="Close" data-dismiss="modal">
 					<span>&times;</span>
 				</button>
 			</div>
@@ -28,14 +31,14 @@
 									Flag:<br>
 									<small class="form-text text-muted">Static flag for your challenge</small>
 								</label>
-								<input type="text" class="form-control" name="flag">
+								<input aria-label="Flag" type="text" class="form-control" name="flag">
 							</div>
 							<div class="col-md-4">
 								<label>
-									&nbsp;
-									<small class="form-text text-muted">&nbsp;</small>
+									Flag matching
+									<small class="form-text text-muted">Choose case sensitivity</small>
 								</label>
-								<select class="form-control custom-select w-100" name="flag_data">
+								<select aria-label="Flag case sensitivity" class="form-control custom-select w-100" name="flag_data">
 									<option value="">Case Sensitive</option>
 									<option value="case_insensitive">Case Insensitive</option>
 								</select>
@@ -49,7 +52,7 @@
 								Files:
 								<small class="form-text text-muted">Files distributed along with your challenge</small>
 							</label>
-							<input class="form-control-file" type="file" name="file" multiple="multiple">
+							<input aria-label="Challenge files" class="form-control-file" type="file" name="file" multiple="multiple">
 							<sub class="text-muted">Attach multiple files using Control+Click or Cmd+Click</sub>
 						</div>
 					</div>
@@ -58,7 +61,7 @@
 							State<br>
 							<small class="form-text text-muted">Should the challenge be visible to users</small>
 						</label>
-						<select class="form-control custom-select" name="state">
+						<select aria-label="State" class="form-control custom-select" name="state">
 							<option value="visible">Visible</option>
 							<option value="hidden" selected>Hidden</option>
 						</select>
@@ -75,15 +78,15 @@
 
 <div class="container-fluid">
 	<div class="row">
-		<div class="col-md-3 offset-md-1">
-			<h5 class="text-center pb-3">
+		<div class="col-lg-3 mb-3">
+			<h5 class="mb-3">
 				Challenge Types
 			</h5>
 			<div id="create-chals-select">
 				{% for type in types %}
 				<label class="w-100">
 					<input type="radio" name="type" class="card-radio d-none" value="{{ type }}" {% if type == "standard" %}checked{% endif %}/>
-					<div class="card rounded-0">
+					<div class="card">
 						<div class="card-body">
 							<span class="card-title">
 								<div class="form-check">
@@ -97,7 +100,7 @@
 				{% endfor %}
 			</div>
 		</div>
-		<div class="col-md-7">
+		<div class="col-lg-9">
 			<div id="create-chal-entry-div">
 			</div>
 		</div>

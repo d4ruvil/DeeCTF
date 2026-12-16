@@ -1,14 +1,17 @@
 {% extends "admin/base.html" %}
 
 {% block content %}
-<div class="jumbotron">
-	<div class="container">
-		<h1>Import Status</h1>
+<div class="container">
+	<div class="dee-page-header">
+		<div>
+			<h1>Import Status</h1>
+			<p class="dee-page-sub">Follow the progress of your data import.</p>
+		</div>
 	</div>
 </div>
 <div class="container">
 	<div class="row">
-		<div class="col-md-6 offset-md-3">
+		<div class="col-lg-8 dee-card dee-card-body">
 			<p>
 				<b>Start Time:</b> <span id="start-time">{{ start_time }}</span>
 			</p>

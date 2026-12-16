@@ -1,14 +1,16 @@
-<div role="tabpanel" class="tab-pane config-section" id="sanitize">
+<div role="tabpanel" class="tab-pane config-section dee-form-section clearfix" id="sanitize">
+	<h2>HTML sanitization</h2>
+	<p class="text-muted">Control how DeeCTF filters HTML in site content.</p>
 	{% set html_sanitization = "true" if html_sanitization == True else "false" %}
 	<form method="POST" autocomplete="off" class="w-100">
 		<div class="form-group">
 			<label for="html_sanitization">
 				HTML Sanitization
 				<small class="form-text text-muted">
-					Whether DeeCTF will attempt to sanitize HTML content from content.
+					Enable filtering to remove unsafe markup.
 				</small>
 			</label>
-			<select class="form-control custom-select" name="html_sanitization">
+			<select aria-label="HTML sanitization" class="form-control custom-select" name="html_sanitization">
 				{% if force_html_sanitization %}
 				<option>
 					Required (Disable in config.ini)

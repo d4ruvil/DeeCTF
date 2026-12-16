@@ -1,16 +1,19 @@
 {% extends "admin/base.html" %}
 
 {% block content %}
-	<div class="jumbotron">
-		<div class="container">
-			<h1>Notifications</h1>
+	<div class="container">
+		<div class="dee-page-header">
+			<div>
+				<h1>Notifications</h1>
+				<p class="dee-page-sub">Send an announcement and review earlier messages.</p>
+			</div>
 		</div>
 	</div>
 	<div class="container">
 		<div class="row">
 			<div class="col-md-12">
 				{% with form = Forms.notifications.NotificationForm() %}
-				<form method="POST" id="notifications_form" autocomplete="off">
+				<form class="dee-card dee-card-body clearfix mb-4" method="POST" id="notifications_form" autocomplete="off">
 					<div class="form-group">
 						<b>{{ form.title.label }}</b>
 						{{ form.title(class="form-control") }}
@@ -53,7 +56,7 @@
 							</small>
 						</div>
 					</div>
-					<div class="float-right">
+					<div class="float-right mt-3">
 						{{ form.submit(class="btn btn-success text-center") }}
 					</div>
 				</form>
@@ -65,16 +68,16 @@
 	<div class="container">
 		<div class="row">
 			<div class="col-md-12">
-				<hr>
+				<h2 class="h5">Sent notifications</h2>
 				<div id="notifications-list">
 				{% for notification in notifications %}
-					<div class="card bg-light mb-4">
+					<div class="card dee-card mb-3">
 						<button type="button" data-notif-id="{{ notification.id }}" class="delete-notification close position-absolute p-3" style="right:0;" data-dismiss="alert" aria-label="Close">
 							<span aria-hidden="true">&times;</span>
 						</button>
 						<div class="card-body">
-							<h3 class="card-title">{{ notification.title }}</h3>
-							<blockquote class="blockquote mb-0">
+							<h3 class="card-title h5 pr-4">{{ notification.title }}</h3>
+							<blockquote class="mb-0">
 								<p>{{ notification.html }}</p>
 								<small class="text-muted"><span data-time="{{ notification.date | isoformat }}"></span></small>
 							</blockquote>

@@ -1,6 +1,6 @@
 {% with form = Forms.users.UserEditForm(obj=user) %}
 {% from "admin/macros/forms.html" import render_extra_fields %}
-<form id="user-info-edit-form">
+<form class="clearfix" id="user-info-edit-form">
 	<div class="form-group">
 		{{ form.name.label }}
 		{{ form.name(class="form-control", autocomplete="off") }}
@@ -32,8 +32,9 @@
 
 	{{ render_extra_fields(form.extra) }}
 
-	<div class="form-group">
+	<div class="form-group d-flex flex-wrap align-items-center">
 		<div class="form-check form-check-inline">
+			<label class="sr-only" for="type-select">Account type</label>
 			{{ form.type(class="form-control form-inline custom-select", id="type-select") }}
 		</div>
 		<div class="form-check form-check-inline">
@@ -49,13 +50,13 @@
 			{{ form.banned.label(class="form-check-label") }}
 		</div>
 	</div>
-	<div class="form-group">
+	<div class="form-group d-flex flex-wrap align-items-center">
 		<div class="form-check form-check-inline">
 			{{ form.change_password(class="form-check-input", autocomplete="off") }}
 			{{ form.change_password.label(class="form-check-label") }}
 		</div>
 	</div>
-	<div id="results">
+	<div id="results" role="status">
 	</div>
 	{{ form.submit(class="btn btn-primary btn-outlined float-right modal-action") }}
 </form>

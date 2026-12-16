@@ -15,7 +15,7 @@
 		</button>
 	</div>
 	<div class="collapse mt-2" id="settingsHelp">
-		<div class="card card-body bg-light border-0 small">
+		<div class="card card-body small">
 			<div class="row">
 				<div class="col-md-6 border-right">
 					<h6 class="font-weight-bold text-uppercase text-muted mb-2">Docker Configuration</h6>
@@ -61,9 +61,9 @@
 </div>
 
 <form id="settings-form">
-	<div class="card">
+	<div class="card dee-form-section py-0">
 		<div class="card-header">
-			<h5>Docker Configuration</h5>
+			<h2 class="mb-0">Docker Configuration</h2>
 		</div>
 		<div class="card-body">
 			<div class="form-group">
@@ -89,7 +89,6 @@
 
 			<!-- SSH Configuration -->
 			<div id="ssh-config-section" style="display: none;">
-				<hr>
 				<h6><i class="fas fa-key"></i> SSH Configuration</h6>
 
 				<div class="form-row">
@@ -160,7 +159,7 @@
 
 			<div class="form-group">
 				<label for="container_max_concurrent_count">Max Concurrent Containers (per User/Team)</label>
-				<input class="form-control" type="number" name="container_max_concurrent_count"
+				<input aria-label="Container max concurrent count" class="form-control" type="number" name="container_max_concurrent_count"
 					id="container_max_concurrent_count" placeholder="3"
 					value="{{ settings.container_max_concurrent_count }}">
 				<small class="form-text text-muted">
@@ -172,7 +171,7 @@
 			{% if is_teams_mode %}
 			<div class="form-group">
 				<label for="instances_per_team">Instances per team per challenge</label>
-				<input class="form-control" type="number" min="1" max="{{ slot_limit }}" name="instances_per_team"
+				<input aria-label="Instances per team" class="form-control" type="number" min="1" max="{{ slot_limit }}" name="instances_per_team"
 					id="instances_per_team" data-teams="{{ team_count }}" value="{{ settings.instances_per_team }}">
 				<small class="form-text text-muted">
 					1 (default) = one shared instance per team, any member controls it.
@@ -185,7 +184,7 @@
 
 			<div class="form-group">
 				<label for="container_discord_webhook_url">Discord Webhook URL</label>
-				<input class="form-control" type="text" name="container_discord_webhook_url"
+				<input aria-label="Container discord webhook url" class="form-control" type="text" name="container_discord_webhook_url"
 					id="container_discord_webhook_url" placeholder="https://discord.com/api/webhooks/..."
 					value="{{ settings.container_discord_webhook_url }}">
 				<small class="form-text text-muted">
@@ -225,7 +224,7 @@
 
 			<div class="form-group">
 				<label for="renew_extension_minutes">Renewal Extension (minutes)</label>
-				<input class="form-control" type="number" name="renew_extension_minutes"
+				<input aria-label="Renew extension minutes" class="form-control" type="number" name="renew_extension_minutes"
 					id="renew_extension_minutes" placeholder="5" value="{{ settings.renew_extension_minutes }}">
 				<small class="form-text text-muted">
 					How much time each "Extend" click adds to the current expiry
@@ -234,14 +233,14 @@
 		</div>
 	</div>
 
-	<div class="card mt-3">
+	<div class="card dee-form-section py-0 mt-3">
 		<div class="card-header">
-			<h5><i class="fas fa-user-secret"></i> Anti-Cheat &amp; Retention</h5>
+			<h2 class="mb-0">Anti-Cheat &amp; Retention</h2>
 		</div>
 		<div class="card-body">
 			<div class="form-group">
 				<label for="anticheat_autoban_threshold">Auto-ban Threshold (flag reuse detections)</label>
-				<input class="form-control" type="number" name="anticheat_autoban_threshold"
+				<input aria-label="Anticheat autoban threshold" class="form-control" type="number" name="anticheat_autoban_threshold"
 					id="anticheat_autoban_threshold" placeholder="0"
 					value="{{ settings.anticheat_autoban_threshold }}">
 				<small class="form-text text-muted">
@@ -254,7 +253,7 @@
 
 			<div class="form-group">
 				<div class="form-check">
-					<input class="form-check-input" type="checkbox" name="anticheat_log_all_attempts"
+					<input aria-label="Anticheat log all attempts" class="form-check-input" type="checkbox" name="anticheat_log_all_attempts"
 						id="anticheat_log_all_attempts" value="true"
 						{{ 'checked' if settings.anticheat_log_all_attempts != 'false' else '' }}>
 					<label class="form-check-label" for="anticheat_log_all_attempts">
@@ -277,9 +276,9 @@
 		</div>
 	</div>
 
-	<div class="card mt-3">
+	<div class="card dee-form-section py-0 mt-3">
 		<div class="card-header">
-			<h5>Port Configuration</h5>
+			<h2 class="mb-0">Port Configuration</h2>
 		</div>
 		<div class="card-body">
 			<div class="form-row">
@@ -320,9 +319,9 @@
 		</div>
 	</div>
 
-	<div class="card mt-3">
+	<div class="card dee-form-section py-0 mt-3">
 		<div class="card-header">
-			<h5><i class="fas fa-globe"></i> Subdomain Routing (Traefik)</h5>
+			<h2 class="mb-0">Subdomain Routing (Traefik)</h2>
 		</div>
 		<div class="card-body">
 			<div class="alert alert-info">
@@ -346,7 +345,6 @@
 			</div>
 
 			<div id="subdomain-config-section" style="display: none;">
-				<hr>
 				<div class="form-group">
 					<label for="subdomain_base_domain">Base Domain</label>
 					<input class="form-control" type="text" name="subdomain_base_domain" id="subdomain_base_domain"

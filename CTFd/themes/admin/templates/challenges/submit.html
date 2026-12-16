@@ -8,16 +8,18 @@
 	{{ Assets.css("assets/css/main.scss", theme="admin") }}
 	{{ Assets.css("assets/css/fonts.scss", theme="admin") }}
 	<style>
-		body { background: #f5f7f9; }
-		.bu-form { background: #fff; border: 1px solid #e3e7eb; border-radius: 10px; padding: 24px; }
-		.bu-form h5 { margin-top: 20px; font-size: 1rem; color: #52606d; border-bottom: 1px solid #eef1f4; padding-bottom: 4px; }
 		.bu-hidden { display: none !important; }
 	</style>
 </head>
 <body>
 <div class="container py-4" style="max-width: 900px">
-	<h2>Submit a challenge</h2>
-	<p class="text-muted">For <b>{{ Configs.ctf_name }}</b>. Fill every field marked *, attach your files, and press Submit.
+	<div class="dee-page-header mb-3">
+		<div>
+			<h1>Submit a challenge</h1>
+			<p class="dee-page-sub text-muted">For <b>{{ Configs.ctf_name }}</b></p>
+		</div>
+	</div>
+	<p>Fill every field marked *, attach your files, and press Submit.
 		The organizers review it before it goes live. Submitting the same challenge name again replaces your earlier version.
 		Max 500 MB per upload (500 MB unzipped).</p>
 
@@ -31,41 +33,41 @@
 		<li class="nav-item"><a class="nav-link" href="#" data-mode="many">Upload zip / challenge.yml</a></li>
 	</ul>
 
-	<form id="many" class="bu-form bu-hidden" novalidate>
+	<form id="many" class="card card-body bu-form bu-hidden" novalidate>
 		<input type="hidden" name="nonce" value="{{ Session.nonce }}">
 		<p class="mb-2">Either <b>one zip</b> with all your challenge folders (each folder needs a <code>challenge.yml</code>
 			plus its <code>Dockerfile</code> / <code>dist/</code> files; every folder becomes its own submission),
 			or <b>one <code>challenge.yml</code></b> with its player files selected together (they go to <code>dist/</code>; list them in <code>files:</code> as <code>dist/&lt;name&gt;</code>).
 			Not sure about the format? Use the sample and format file above.</p>
-		<div class="form-group"><input name="zip" type="file" accept=".zip,.yml,.yaml,*" multiple class="form-control-file" required></div>
-		<div class="form-group"><label>Your email or phone</label><input name="contact" class="form-control" maxlength="200"></div>
-		<div id="many-prog" class="progress mb-3 bu-hidden"><div class="progress-bar progress-bar-striped progress-bar-animated" style="width:0%"></div></div>
+		<div class="form-group"><input aria-label="Challenge archive or manifest and files" name="zip" type="file" accept=".zip,.yml,.yaml,*" multiple class="form-control-file" required></div>
+		<div class="form-group"><label>Your email or phone</label><input aria-label="Email or phone" name="contact" class="form-control" maxlength="200"></div>
+		<div id="many-prog" class="progress mb-3 bu-hidden"><div class="progress-bar" style="width:0%"></div></div>
 		<div id="many-out"></div>
 		<button id="many-go" class="btn btn-success btn-lg" type="submit">Upload</button>
 	</form>
 
-	<form id="f" class="bu-form" novalidate>
+	<form id="f" class="card card-body bu-form" novalidate>
 		<input type="hidden" name="nonce" value="{{ Session.nonce }}">
 		{% include "admin/challenges/bulk_fields.html" %}
 
-		<h5>Files</h5>
+		<h5 class="mt-3">Files</h5>
 		<div class="form-group">
 			<label>Source code (.zip) <span data-kind="container">*</span>
 				<small class="text-muted">Container: a zip of your challenge folder with the <code>Dockerfile</code> at its top
 					(files for players go in <code>dist/</code> inside it). Others: not needed.</small></label>
-			<input name="source" type="file" accept=".zip" class="form-control-file">
+			<input aria-label="Source code archive" name="source" type="file" accept=".zip" class="form-control-file">
 		</div>
 		<div class="form-group">
 			<label>Files for players <small class="text-muted">(optional: what players download, e.g. a pcap or binary; select several at once)</small></label>
-			<input name="files" type="file" multiple class="form-control-file">
+			<input aria-label="Files for players" name="files" type="file" multiple class="form-control-file">
 		</div>
 		<div class="form-group"><label>Your email or phone <small class="text-muted">(so we can reach you about this challenge)</small></label>
-			<input name="contact" class="form-control" maxlength="200"></div>
+			<input aria-label="Email or phone" name="contact" class="form-control" maxlength="200"></div>
 		<div class="form-group"><label>Notes for the organizers <small class="text-muted">(optional, players never see this)</small></label>
-			<textarea name="notes" rows="2" class="form-control"></textarea></div>
+			<textarea aria-label="Notes for organizers" name="notes" rows="2" class="form-control"></textarea></div>
 
 		<div id="err" class="alert alert-danger bu-hidden"></div>
-		<div id="prog" class="progress mb-3 bu-hidden"><div class="progress-bar progress-bar-striped progress-bar-animated" style="width:0%"></div></div>
+		<div id="prog" class="progress mb-3 bu-hidden"><div class="progress-bar" style="width:0%"></div></div>
 		<button id="go" class="btn btn-success btn-lg" type="submit">Submit</button>
 	</form>
 </div>

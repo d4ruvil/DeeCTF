@@ -1,13 +1,16 @@
 {% extends "admin/base.html" %}
 
 {% block content %}
-<div class="jumbotron">
-	<div class="container">
-		<h1>New Module</h1>
+<div class="container">
+	<div class="dee-page-header">
+		<div>
+			<h1>New Module</h1>
+			<p class="dee-page-sub">Create a set of challenges to share with selected audiences.</p>
+		</div>
 	</div>
 </div>
 <div class="container">
-	<form id="module-create-form">
+	<form class="dee-card dee-card-body" id="module-create-form">
 		<div class="form-group">
 			<label for="name">Name</label>
 			<input class="form-control" id="name" name="name" type="text" required>

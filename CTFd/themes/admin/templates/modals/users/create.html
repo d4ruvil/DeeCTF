@@ -1,6 +1,6 @@
 {% with form = Forms.users.UserCreateForm() %}
 {% from "admin/macros/forms.html" import render_extra_fields %}
-<form id="user-info-create-form" method="POST">
+<form class="clearfix" id="user-info-create-form" method="POST">
 	<div class="form-group">
 		{{ form.name.label }}
 		{{ form.name(class="form-control", autocomplete="off") }}
@@ -15,24 +15,25 @@
 	</div>
 	<div class="form-group">
 		{{ form.website.label }}
-		<small class="float-right text-muted align-text-bottom">Optional</small>
+		<small class="dee-badge is-muted ml-1">Optional</small>
 		{{ form.website(class="form-control", autocomplete="off") }}
 	</div>
 	<div class="form-group">
 		{{ form.affiliation.label }}
-		<small class="float-right text-muted align-text-bottom">Optional</small>
+		<small class="dee-badge is-muted ml-1">Optional</small>
 		{{ form.affiliation(class="form-control", autocomplete="off") }}
 	</div>
 	<div class="form-group">
 		{{ form.country.label }}
-		<small class="float-right text-muted align-text-bottom">Optional</small>
+		<small class="dee-badge is-muted ml-1">Optional</small>
 		{{ form.country(class="form-control custom-select", autocomplete="off") }}
 	</div>
 
 	{{ render_extra_fields(form.extra) }}
 
-	<div class="form-group">
+	<div class="form-group d-flex flex-wrap align-items-center">
 		<div class="form-check form-check-inline">
+			<label class="sr-only" for="type-select">Account type</label>
 			{{ form.type(class="form-control form-inline custom-select", id="type-select") }}
 		</div>
 		<div class="form-check form-check-inline">
@@ -49,7 +50,7 @@
 		</div>
 	</div>
 
-	<div class="form-group">
+	<div class="form-group d-flex flex-wrap align-items-center">
 		<div class="form-check form-check-inline">
 			{{ form.change_password(class="form-check-input", autocomplete="off") }}
 			{{ form.change_password.label(class="form-check-label") }}
@@ -57,7 +58,7 @@
 	</div>
 
 	{% if can_send_mail() %}
-	<div class="form-group">
+	<div class="form-group d-flex flex-wrap align-items-center">
 		<div class="form-check form-check-inline">
 			{{ form.notify(class="form-check-input", id="notify", autocomplete="off") }}
 			{{ form.notify.label(class="form-check-label") }}
@@ -65,7 +66,7 @@
 	</div>
 	{% endif %}
 
-	<div id="results">
+	<div id="results" role="status">
 	</div>
 
 	{{ form.submit(id="update-user", class="btn btn-primary btn-outlined float-right modal-action") }}

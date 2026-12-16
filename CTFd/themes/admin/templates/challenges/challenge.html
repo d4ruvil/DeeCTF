@@ -10,7 +10,7 @@
 		<div class="modal-dialog modal-xl">
 			<div class="modal-content">
 				<div class="modal-header">
-					<h3 class="text-center w-100 p-0 m-0">Challenge Preview</h3>
+					<h3 class="h5 mb-0">Challenge Preview</h3>
 					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 						<span aria-hidden="true">&times;</span>
 					</button>
@@ -30,7 +30,7 @@
 		<div class="modal-dialog modal-lg">
 			<div class="modal-content">
 				<div class="modal-header">
-					<h2 class="modal-title text-center w-100">Ratings</h2>
+					<h2 class="modal-title h5">Ratings</h2>
 					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 						<span aria-hidden="true">&times;</span>
 					</button>
@@ -51,7 +51,7 @@
 		<div class="modal-dialog modal-lg">
 			<div class="modal-content">
 				<div class="modal-header">
-					<h2 class="modal-title text-center w-100">Comments</h2>
+					<h2 class="modal-title h5">Comments</h2>
 					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 						<span aria-hidden="true">&times;</span>
 					</button>
@@ -68,41 +68,33 @@
 		</div>
 	</div>
 
-	<div class="jumbotron">
-		<div class="container">
-			<h1 class="text-center">{{ challenge.name }}</h1>
-			<h2 class="text-center">{{ challenge.category }}</h2>
-			<h2 class="text-center">{{ challenge.type }}</h2>
-			<h5>
-				{{ challenge_state_badge(challenge, classes="challenge-state") }}
-			</h5>
-			<h3 class="text-center">{{ challenge.value }} points</h3>
-			<div class="pt-3">
-				<a class="preview-challenge">
-					<i class="btn-fa fas fa-file-alt fa-2x px-2" data-toggle="tooltip" data-placement="top"
-					   title="Preview Challenge"></i>
+	<div class="container-fluid">
+		<div class="dee-page-header">
+			<div>
+				<h1>{{ challenge.name }}</h1>
+				<p class="dee-page-sub">{{ challenge.category }} · {{ challenge.type }} · {{ challenge_state_badge(challenge, classes="challenge-state") }} · {{ challenge.value }} points</p>
+			</div>
+			<div class="dee-page-actions">
+				<button type="button" class="btn btn-primary preview-challenge" aria-label="Preview Challenge">
+					<i class="btn-fa fas fa-file-alt" data-toggle="tooltip" data-placement="top" title="Preview Challenge" aria-hidden="true"></i> Preview
+				</button>
+				<a class="btn btn-outline-secondary no-decoration" href="{{ url_for('admin.submissions_listing', submission_type='correct', field='challenge_id', q=challenge.id) }}" aria-label="Correct Submissions">
+					<i class="btn-fa fas fa-tasks" data-toggle="tooltip" data-placement="top" title="Correct Submissions" aria-hidden="true"></i>
 				</a>
-				<a class="no-decoration" href="{{ url_for('admin.submissions_listing', submission_type='correct', field='challenge_id', q=challenge.id) }}">
-					<i class="btn-fa fas fa-tasks fa-2x px-2" data-toggle="tooltip" data-placement="top"
-					   title="Correct Submissions"></i>
-				</a>
-				<a class="ratings-challenge" id="ratings-viewer-load">
-					<i class="btn-fa fa-regular fa-star fa-2x px-2" data-toggle="tooltip" data-placement="top"
-					   title="Challenge Ratings"></i>
-				</a>
-				<a class="comments-challenge">
-					<i class="btn-fa fas fa-comments fa-2x px-2" data-toggle="tooltip" data-placement="top"
-					   title="Comments"></i>
-				</a>
-				<a class="delete-challenge">
-					<i class="btn-fa fas fa-trash-alt fa-2x px-2" data-toggle="tooltip" data-placement="top"
-					   title="Delete Challenge"></i>
-				</a>
+				<button type="button" class="btn btn-outline-secondary ratings-challenge" id="ratings-viewer-load" aria-label="Challenge Ratings">
+					<i class="btn-fa fa-regular fa-star" data-toggle="tooltip" data-placement="top" title="Challenge Ratings" aria-hidden="true"></i>
+				</button>
+				<button type="button" class="btn btn-outline-secondary comments-challenge" aria-label="Comments">
+					<i class="btn-fa fas fa-comments" data-toggle="tooltip" data-placement="top" title="Comments" aria-hidden="true"></i>
+				</button>
+				<button type="button" class="btn btn-outline-danger delete-challenge" aria-label="Delete Challenge">
+					<i class="btn-fa fas fa-trash-alt" data-toggle="tooltip" data-placement="top" title="Delete Challenge" aria-hidden="true"></i>
+				</button>
 			</div>
 		</div>
 	</div>
 
-	<div class="container-fluid" style="width: 90%;">
+	<div class="container-fluid">
 		<div class="row">
 			<div class="col-md-6">
 				<nav class="nav nav-tabs nav-fill" id="challenge-properties" role="tablist">
@@ -117,11 +109,11 @@
 					<a class="nav-item nav-link small" data-toggle="tab" href="#module" role="tab">Module</a>
 				</nav>
 
-				<div class="tab-content" id="nav-tabContent">
+				<div class="tab-content dee-card px-3 pb-3 mb-3" id="nav-tabContent">
 					<div class="tab-pane fade show active" id="files" role="tabpanel">
 						<div class="row">
 							<div class="col-md-12">
-								<h3 class="text-center py-3 d-block">Files</h3>
+								<h3 class="h5 py-3 mb-0">Files</h3>
 								{% include "admin/modals/challenges/files.html" %}
 							</div>
 						</div>
@@ -129,7 +121,7 @@
 					<div class="tab-pane fade" id="flags" role="tabpanel">
 						<div class="row">
 							<div class="col-md-12">
-								<h3 class="text-center py-3 d-block">Flags</h3>
+								<h3 class="h5 py-3 mb-0">Flags</h3>
 								{% include "admin/modals/challenges/flags.html" %}
 							</div>
 						</div>
@@ -137,7 +129,7 @@
 					<div class="tab-pane fade" id="solution" role="tabpanel">
 						<div class="row">
 							<div class="col-md-12">
-								<h3 class="text-center py-3 d-block">Solution</h3>
+								<h3 class="h5 py-3 mb-0">Solution</h3>
 								{% include "admin/modals/challenges/solution.html" %}
 							</div>
 						</div>
@@ -145,7 +137,7 @@
 					<div class="tab-pane fade" id="topics" role="tabpanel">
 						<div class="row">
 							<div class="col-md-12">
-								<h3 class="text-center py-3 d-block">Topics</h3>
+								<h3 class="h5 py-3 mb-0">Topics</h3>
 								{% include "admin/modals/challenges/topics.html" %}
 							</div>
 						</div>
@@ -153,7 +145,7 @@
 					<div class="tab-pane fade" id="tags" role="tabpanel">
 						<div class="row">
 							<div class="col-md-12">
-								<h3 class="text-center py-3 d-block">Tags</h3>
+								<h3 class="h5 py-3 mb-0">Tags</h3>
 								{% include "admin/modals/challenges/tags.html" %}
 							</div>
 						</div>
@@ -161,7 +153,7 @@
 					<div class="tab-pane fade" id="hints" role="tabpanel">
 						<div class="row">
 							<div class="col-md-12">
-								<h3 class="text-center py-3 d-block">Hints</h3>
+								<h3 class="h5 py-3 mb-0">Hints</h3>
 								{% include "admin/modals/challenges/hints.html" %}
 							</div>
 						</div>
@@ -169,7 +161,7 @@
 					<div class="tab-pane fade" id="requirements" role="tabpanel">
 						<div class="row">
 							<div class="col-md-12">
-								<h3 class="text-center py-3 d-block">Requirements</h3>
+								<h3 class="h5 py-3 mb-0">Requirements</h3>
 								{% include "admin/modals/challenges/requirements.html" %}
 							</div>
 						</div>
@@ -177,7 +169,7 @@
 					<div class="tab-pane fade" id="next" role="tabpanel">
 						<div class="row">
 							<div class="col-md-12">
-								<h3 class="text-center py-3 d-block">Next Challenge</h3>
+								<h3 class="h5 py-3 mb-0">Next Challenge</h3>
 								{% include "admin/modals/challenges/next.html" %}
 							</div>
 						</div>
@@ -185,7 +177,7 @@
 					<div class="tab-pane fade" id="module" role="tabpanel">
 						<div class="row">
 							<div class="col-md-12">
-								<h3 class="text-center py-3 d-block">Module</h3>
+								<h3 class="h5 py-3 mb-0">Module</h3>
 								{% include "admin/modals/challenges/module.html" %}
 							</div>
 						</div>

@@ -8,7 +8,7 @@
 
             {% if show_optionals %}
                 {% if field.flags.required is false %}
-                    <small class="float-right text-muted">Optional</small>
+                    <small class="dee-badge is-muted ml-1">Optional</small>
                 {% endif %}
             {% endif %}
 
@@ -28,7 +28,7 @@
 
                 {% if show_optionals %}
                     {% if field.flags.required is false %}
-                        <sup class="text-muted">Optional</sup>
+                        <small class="dee-badge is-muted ml-1">Optional</small>
                     {% endif %}
                 {% endif %}
             </div>
@@ -46,7 +46,7 @@
                 <b>{{ field.label(class="form-label") }}</b>
                 {% if show_optionals %}
                     {% if field.flags.required is false %}
-                        <small class="ml-1 text-muted">
+                        <small class="dee-badge is-muted ml-1">
                         {% trans %}(Optional){% endtrans %}
                         </small>
                     {% endif %}

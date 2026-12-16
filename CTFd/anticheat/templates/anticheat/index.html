@@ -1,116 +1,123 @@
 {% extends "admin/base.html" %}
 
 {% block content %}
-<div class="jumbotron">
-	<div class="container">
-		<h1>Anti-cheat</h1>
-		<p class="text-muted mb-0">Signals, not proof. Nothing is banned automatically: confirm or dismiss each incident yourself.</p>
+<div class="container-fluid">
+	<div class="dee-page-header">
+		<div>
+			<h1>Anti-cheat</h1>
+			<p class="dee-page-sub">Review each incident before making a decision. No account is banned automatically.</p>
+		</div>
+		<div class="dee-page-actions">
+			<a class="btn btn-primary btn-sm" href="{{ url_for('anticheat.index', scan=1, **args) }}">Scan now</a>
+			<a class="btn btn-outline-secondary btn-sm" href="{{ url_for('anticheat.export', **args) }}">Export CSV</a>
+			<a class="btn btn-outline-secondary btn-sm" href="{{ url_for('anticheat.compare') }}">Compare two accounts</a>
+		</div>
 	</div>
 </div>
 
-<div class="container-fluid px-4 pb-5">
+<div class="container-fluid pb-5">
 	<div class="mb-3">
-		<a class="btn btn-primary btn-sm" href="{{ url_for('anticheat.index', scan=1, **args) }}">Scan now</a>
-		<a class="btn btn-outline-secondary btn-sm" href="{{ url_for('anticheat.export', **args) }}">Export CSV</a>
-		<a class="btn btn-outline-secondary btn-sm" href="{{ url_for('anticheat.compare') }}">Compare two accounts</a>
-		<span class="text-muted small ml-2">Results are cached for a minute; Scan re-runs every detector.</span>
+		<span class="text-muted small">Results are cached for one minute. Scan now runs every detector again.</span>
 	</div>
 
-	<div class="mb-3">
-		<a class="badge badge-{{ 'dark' if not args.get('type') else 'light' }} p-2" href="{{ url_for('anticheat.index', status=args.get('status', '')) }}">All {{ total }}</a>
+	<div class="dee-toolbar">
+		<a class="dee-badge badge-{{ 'dark' if not args.get('type') else 'light' }} p-2" href="{{ url_for('anticheat.index', status=args.get('status', '')) }}">All {{ total }}</a>
 		{% for t, label in types.items() %}
-		<a class="badge badge-{{ 'dark' if args.get('type') == t else 'light' }} p-2" href="{{ url_for('anticheat.index', type=t, status=args.get('status', '')) }}">{{ label }} {{ counts.get(t, 0) }}</a>
+		<a class="dee-badge badge-{{ 'dark' if args.get('type') == t else 'light' }} p-2" href="{{ url_for('anticheat.index', type=t, status=args.get('status', '')) }}">{{ label }} {{ counts.get(t, 0) }}</a>
 		{% endfor %}
 	</div>
 
-	<form method="GET" class="form-inline mb-3">
-		<select name="status" class="form-control form-control-sm mr-2">
+	<form method="GET" class="dee-toolbar form-inline mb-3">
+		<select aria-label="Status" name="status" class="form-control form-control-sm mr-2">
 			<option value="">any status</option>
 			{% for s in ['pending', 'confirmed', 'dismissed'] %}<option {% if args.get('status') == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
 		</select>
-		<select name="type" class="form-control form-control-sm mr-2">
+		<select aria-label="Type" name="type" class="form-control form-control-sm mr-2">
 			<option value="">any type</option>
 			{% for t, label in types.items() %}<option value="{{ t }}" {% if args.get('type') == t %}selected{% endif %}>{{ label }}</option>{% endfor %}
 		</select>
-		<select name="severity" class="form-control form-control-sm mr-2">
+		<select aria-label="Severity" name="severity" class="form-control form-control-sm mr-2">
 			<option value="">any severity</option>
 			{% for s in ['high', 'med', 'low'] %}<option {% if args.get('severity') == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
 		</select>
-		<select name="sort" class="form-control form-control-sm mr-2">
+		<select aria-label="Sort by" name="sort" class="form-control form-control-sm mr-2">
 			{% for s in ['time', 'severity', 'type'] %}<option {% if args.get('sort') == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
 		</select>
 		<button class="btn btn-sm btn-outline-primary">Filter</button>
 	</form>
 
-	<table class="table table-sm table-striped bg-white">
-		<thead><tr><th>Time (UTC)</th><th>Type</th><th>Sev.</th><th>Accounts</th><th>Evidence</th><th>Status</th><th style="width:330px">Decision</th></tr></thead>
-		<tbody>
-		{% for i in rows %}
-			<tr>
-				<td class="text-nowrap small">{{ i.time.strftime('%Y-%m-%d %H:%M:%S') if i.time else '' }}</td>
-				<td class="small">{{ types[i.type] }}</td>
-				<td><span class="badge badge-{{ {'high': 'danger', 'med': 'warning', 'low': 'secondary'}[i.severity] }}">{{ i.severity }}</span></td>
-				<td class="small">{% for id, name in i.accounts %}<a href="{{ url_for('anticheat.account', acc=id) }}">{{ name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</td>
-				<td class="small">{{ i.text }}<br>{% for label, url in i.links %}<a href="{{ url }}">{{ label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</td>
-				<td><span class="badge badge-{{ {'pending': 'info', 'confirmed': 'danger', 'dismissed': 'secondary'}[i.status] }}">{{ i.status }}</span></td>
-				<td>
-					<form method="POST" class="form-inline">
-						<input type="hidden" name="nonce" value="{{ Session.nonce }}">
-						<input type="hidden" name="action" value="case"><input type="hidden" name="key" value="{{ i.key }}">
-						<input name="note" value="{{ i.note }}" class="form-control form-control-sm mr-1" placeholder="note" maxlength="5000" style="width:120px">
-						<button name="status" value="confirmed" class="btn btn-sm btn-outline-danger mr-1">Confirm</button>
-						<button name="status" value="dismissed" class="btn btn-sm btn-outline-secondary mr-1">Dismiss</button>
-						<button name="status" value="{{ i.status }}" class="btn btn-sm btn-outline-primary">Save</button>
-					</form>
-				</td>
-			</tr>
-		{% else %}
-			<tr><td colspan="7" class="text-muted">No incidents.</td></tr>
-		{% endfor %}
-		</tbody>
-	</table>
+	<div class="table-responsive mb-3">
+		<table class="table dee-table table-sm">
+			<thead><tr><th>Time (UTC)</th><th>Type</th><th>Sev.</th><th>Accounts</th><th>Evidence</th><th>Status</th><th style="width:330px">Decision</th></tr></thead>
+			<tbody>
+			{% for i in rows %}
+				<tr>
+					<td class="text-nowrap small">{{ i.time.strftime('%Y-%m-%d %H:%M:%S') if i.time else '' }}</td>
+					<td class="small">{{ types[i.type] }}</td>
+					<td><span class="dee-badge is-{{ {'high': 'danger', 'med': 'warning', 'low': 'secondary'}[i.severity] }}">{{ i.severity }}</span></td>
+					<td class="small">{% for id, name in i.accounts %}<a href="{{ url_for('anticheat.account', acc=id) }}">{{ name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</td>
+					<td class="small">{{ i.text }}<br>{% for label, url in i.links %}<a href="{{ url }}">{{ label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</td>
+					<td><span class="dee-badge is-{{ {'pending': 'info', 'confirmed': 'danger', 'dismissed': 'secondary'}[i.status] }}">{{ i.status }}</span></td>
+					<td>
+						<form method="POST" class="form-inline">
+							<input type="hidden" name="nonce" value="{{ Session.nonce }}">
+							<input type="hidden" name="action" value="case"><input type="hidden" name="key" value="{{ i.key }}">
+							<input aria-label="Review note" name="note" value="{{ i.note }}" class="form-control form-control-sm mr-1" placeholder="note" maxlength="5000" style="width:120px">
+							<button name="status" value="confirmed" class="btn btn-sm btn-outline-danger mr-1">Confirm</button>
+							<button name="status" value="dismissed" class="btn btn-sm btn-outline-secondary mr-1">Dismiss</button>
+							<button name="status" value="{{ i.status }}" class="btn btn-sm btn-outline-primary">Save</button>
+						</form>
+					</td>
+				</tr>
+			{% else %}
+				<tr><td colspan="7" class="dee-empty">No incidents.</td></tr>
+			{% endfor %}
+			</tbody>
+		</table>
+	</div>
 
-	<h4 class="mt-5">Settings</h4>
-	<form method="POST" class="bg-white p-3 border">
+	<form method="POST" class="dee-form-section mb-4">
+		<h2>Detection settings</h2>
+		<p class="text-muted">Set thresholds for incidents and exclude shared networks.</p>
 		<input type="hidden" name="nonce" value="{{ Session.nonce }}">
 		<input type="hidden" name="action" value="settings">
 		<div class="form-row">
 			<div class="form-group col-md-3">
 				<label>Too-fast solve (seconds)</label>
-				<input name="fast_seconds" type="number" min="1" value="{{ cfg.fast_seconds }}" class="form-control">
+				<input aria-label="Fast solve threshold in seconds" name="fast_seconds" type="number" min="1" value="{{ cfg.fast_seconds }}" class="form-control">
 				<small class="text-muted">For a challenge worth the median points; scaled by its value. Below-median challenges are ignored.</small>
 			</div>
 			<div class="form-group col-md-3">
 				<label>Shared IP: min accounts</label>
-				<input name="ip_min" type="number" min="2" value="{{ cfg.ip_min }}" class="form-control">
+				<input aria-label="Minimum accounts per shared IP" name="ip_min" type="number" min="2" value="{{ cfg.ip_min }}" class="form-control">
 			</div>
 			<div class="form-group col-md-6">
 				<label>Ignore IPs</label>
-				<textarea name="ignore_ips" rows="2" class="form-control" placeholder="203.0.113.7 10.0.0.0/8">{{ cfg.ignore_ips }}</textarea>
+				<textarea aria-label="IPs to ignore" name="ignore_ips" rows="2" class="form-control" placeholder="203.0.113.7 10.0.0.0/8">{{ cfg.ignore_ips }}</textarea>
 				<small class="text-muted">IPs or CIDR ranges (e.g. the college NAT), space, comma or newline separated.</small>
 			</div>
 		</div>
 		<div class="form-row">
 			<div class="form-group col-md-2">
 				<label>Hint farming: unlocks</label>
-				<input name="hint_min" type="number" min="2" value="{{ cfg.hint_min }}" class="form-control">
+				<input aria-label="Minimum hint unlocks" name="hint_min" type="number" min="2" value="{{ cfg.hint_min }}" class="form-control">
 			</div>
 			<div class="form-group col-md-2">
 				<label>... within minutes</label>
-				<input name="hint_minutes" type="number" min="1" value="{{ cfg.hint_minutes }}" class="form-control">
+				<input aria-label="Hint unlock interval in minutes" name="hint_minutes" type="number" min="1" value="{{ cfg.hint_minutes }}" class="form-control">
 			</div>
 			<div class="form-group col-md-3">
 				<label>Same wrong flag: min length</label>
-				<input name="wrong_min_len" type="number" min="1" value="{{ cfg.wrong_min_len }}" class="form-control">
+				<input aria-label="Minimum incorrect flag length" name="wrong_min_len" type="number" min="1" value="{{ cfg.wrong_min_len }}" class="form-control">
 				<small class="text-muted">Shorter answers are typos or "test".</small>
 			</div>
 			<div class="form-group col-md-2">
 				<label>... min accounts</label>
-				<input name="wrong_min_accs" type="number" min="2" value="{{ cfg.wrong_min_accs }}" class="form-control">
+				<input aria-label="Minimum accounts with the same incorrect flag" name="wrong_min_accs" type="number" min="2" value="{{ cfg.wrong_min_accs }}" class="form-control">
 			</div>
 			<div class="form-group col-md-2">
 				<label>... max accounts</label>
-				<input name="wrong_max_accs" type="number" min="2" value="{{ cfg.wrong_max_accs }}" class="form-control">
+				<input aria-label="Maximum accounts with the same incorrect flag" name="wrong_max_accs" type="number" min="2" value="{{ cfg.wrong_max_accs }}" class="form-control">
 				<small class="text-muted">More = a common mistake.</small>
 			</div>
 		</div>

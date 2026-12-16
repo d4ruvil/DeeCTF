@@ -1,13 +1,19 @@
 {% extends "admin/base.html" %}
 
 {% block content %}
-<div class="jumbotron"><div class="container">
-  <h1>Archive</h1>
-  <p class="text-muted mb-0">After the event: a zip of a static HTML site (scoreboard, challenges, solves timeline) that anyone can open offline. No flags, emails, IPs, hidden or banned accounts.</p>
-</div></div>
+<div class="container">
+  <div class="dee-page-header">
+    <div>
+      <h1>Archive</h1>
+      <p class="dee-page-sub">Build an offline copy of the scoreboard, challenges and solve history.</p>
+    </div>
+  </div>
+</div>
 
 <div class="container pb-5">
-  <form method="POST" class="mb-3">
+  <form method="POST" class="dee-form-section mb-3">
+    <h2>Archive contents</h2>
+    <p class="text-muted">The archive excludes flags, emails, IP addresses and hidden or banned accounts.</p>
     <input type="hidden" name="nonce" value="{{ Session.nonce }}">
     <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="writeups" id="a-w" checked><label class="form-check-label" for="a-w">Include accepted writeups (text only)</label></div>
     <button class="btn btn-primary"><i class="fas fa-file-archive"></i> Build static archive</button>
@@ -17,24 +23,26 @@
     The archive's scoreboard and timeline use the same freeze cut as the public scoreboard.</p>
 
   <div id="a-job" class="mb-4" {% if not job %}hidden{% endif %}>
-    <h5>Build <span id="a-state" class="badge badge-info">running</span></h5>
-    <pre id="a-log" class="bg-light p-2" style="max-height:300px;overflow:auto"></pre>
+    <h5>Build <span id="a-state" class="dee-badge is-accent">running</span></h5>
+    <pre id="a-log" class="dee-card p-2" style="max-height:300px;overflow:auto"></pre>
   </div>
 
   <h4>Archives</h4>
-  <table class="table table-striped bg-white">
-    <thead><tr><th>File</th><th>Size</th><th>Built</th><th></th></tr></thead>
-    <tbody>
-    {% for name, size, when in files %}
-      <tr><td><a href="{{ url_for('archive.download', name=name) }}">{{ name }}</a></td><td>{{ (size / 1048576) | round(2) }} MB</td><td>{{ when }}</td>
-        <td><form method="POST" onsubmit="return confirm('Delete this archive?')">
-          <input type="hidden" name="nonce" value="{{ Session.nonce }}"><input type="hidden" name="action" value="delete"><input type="hidden" name="name" value="{{ name }}">
-          <button class="btn btn-sm btn-outline-danger">Delete</button></form></td></tr>
-    {% else %}
-      <tr><td colspan="4" class="text-muted">No archives yet.</td></tr>
-    {% endfor %}
-    </tbody>
-  </table>
+  <div class="table-responsive mb-3">
+    <table class="table dee-table">
+      <thead><tr><th>File</th><th class="num">Size</th><th>Built</th><th></th></tr></thead>
+      <tbody>
+      {% for name, size, when in files %}
+        <tr><td><a href="{{ url_for('archive.download', name=name) }}">{{ name }}</a></td><td class="num">{{ (size / 1048576) | round(2) }} MB</td><td>{{ when }}</td>
+          <td><form method="POST" onsubmit="return confirm('Delete this archive?')">
+            <input type="hidden" name="nonce" value="{{ Session.nonce }}"><input type="hidden" name="action" value="delete"><input type="hidden" name="name" value="{{ name }}">
+            <button class="btn btn-sm btn-outline-danger">Delete</button></form></td></tr>
+      {% else %}
+        <tr><td colspan="4" class="dee-empty">No archives yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 {% endblock %}
 

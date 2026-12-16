@@ -1,5 +1,5 @@
-<div role="tabpanel" class="tab-pane config-section" id="repository">
-	<h4>Challenge Repository</h4>
+<div role="tabpanel" class="tab-pane config-section dee-form-section clearfix" id="repository">
+	<h2>Challenge repository</h2>
 	<p class="text-muted">
 		Connect a GitHub or GitLab repository containing your challenges as a
 		<code>ctfcli</code> project.
@@ -15,7 +15,7 @@
 			<button class="btn btn-sm btn-primary" id="repo-connect-btn" type="button">Change / Reconnect</button>
 			<button class="btn btn-sm btn-danger" id="repo-disconnect-btn" type="button">Disconnect</button>
 		{% else %}
-			<div class="alert alert-secondary mb-2">
+			<div class="dee-empty mb-2">
 				No challenge repository is connected.
 			</div>
 			<button class="btn btn-sm btn-primary" id="repo-connect-btn" type="button">Connect</button>
@@ -26,10 +26,10 @@
 
 	<div id="repo-flow" class="d-none">
 		<div id="repo-providers">
-			<button class="btn btn-dark" type="button" data-provider="github">
+			<button class="btn btn-outline-secondary" type="button" data-provider="github">
 				<i class="fab fa-github"></i> Connect GitHub
 			</button>
-			<button class="btn btn-warning" type="button" data-provider="gitlab">
+			<button class="btn btn-outline-secondary" type="button" data-provider="gitlab">
 				<i class="fab fa-gitlab"></i> Connect GitLab
 			</button>
 		</div>
@@ -39,7 +39,7 @@
 				<button class="btn btn-primary d-none" id="repo-device-btn" type="button"></button>
 			</div>
 			<div class="input-group" style="max-width: 480px;">
-				<input type="password" class="form-control" id="repo-pat" placeholder="Personal access token" autocomplete="off">
+				<input aria-label="Personal access token" type="password" class="form-control" id="repo-pat" placeholder="Personal access token" autocomplete="off">
 				<div class="input-group-append">
 					<button class="btn btn-primary" id="repo-pat-btn" type="button">Connect</button>
 				</div>
@@ -62,7 +62,7 @@
 		<div id="repo-pick" class="d-none mt-3">
 			<p class="mb-2">Connected as <b id="repo-user"></b></p>
 			<div class="input-group mb-1" style="max-width: 480px;">
-				<select class="form-control" id="repo-select"></select>
+				<select aria-label="Repository" class="form-control" id="repo-select"></select>
 				<div class="input-group-append">
 					<button class="btn btn-primary" id="repo-link-btn" type="button">Link</button>
 				</div>
@@ -72,7 +72,7 @@
 				A challenge sync pipeline and credentials are configured on link. Or create a new repository:
 			</small>
 			<div class="input-group mb-1" style="max-width: 480px;">
-				<input type="text" class="form-control" id="repo-new-name" placeholder="Repository name">
+				<input aria-label="New repository name" type="text" class="form-control" id="repo-new-name" placeholder="Repository name">
 				<div class="input-group-append">
 					<button class="btn btn-primary" id="repo-create-btn" type="button">Create</button>
 				</div>
