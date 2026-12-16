@@ -1,11 +1,11 @@
 {% macro render_time_config(place, description, timestamp) %}
-	<div class="row" id="{{ place }}-date-fields">
+	<div class="row dee-time-fields" id="{{ place }}-date-fields">
 		<div class="col-md-12">
 			<p>{{ description }}</p>
 		</div>
 
 		<div class="form-group col-md-6">
-			<label for="{{ place }}-datetime">Date and Time:</label>
+			<label for="{{ place }}-datetime">Date and time</label>
 			<input class="form-control {{ place }}-date" id="{{ place }}-datetime" type="datetime-local" step="1">
 			<small class="form-text text-muted">
 				This value is interpreted using your browser's local timezone.
@@ -15,26 +15,26 @@
 		{{ caller() }}
 
 		<div class="form-group col-md-6">
-			<label for="{{ place }}-local">Local Time:</label>
+			<label for="{{ place }}-local">Local time</label>
 			<input class="form-control" id="{{ place }}-local" type="text" readonly>
 		</div>
 
 		<div class="form-group col-md-6">
-			<label for="{{ place }}-timezone">Timezone:</label>
+			<label for="{{ place }}-timezone">Time zone</label>
 			<select class="form-control custom-select {{ place }}-date" id="{{ place }}-timezone">
 			</select>
 			<small class="form-text text-muted">
-				Changing this only updates the preview below.
+				Changing this only updates the preview.
 			</small>
 		</div>
 
 		<div class="form-group col-md-6">
-			<label for="{{ place }}-zonetime">Timezone Preview:</label>
+			<label for="{{ place }}-zonetime">Time in selected zone</label>
 			<input class="form-control" id="{{ place }}-zonetime" type="text" readonly>
 		</div>
 
 		<div class="form-group col-md-6">
-			<label for="{{ place }}">UTC Timestamp:</label>
+			<label for="{{ place }}">UTC timestamp</label>
 			<input class="form-control" id="{{ place }}" name="{{ place }}" type="number"
 				{% if timestamp is defined and timestamp != None %}value="{{ timestamp }}"{% endif %} readonly>
 		</div>
@@ -46,24 +46,23 @@
 	<p class="text-muted">Set start, end and scoreboard freeze times.</p>
 	<form method="POST" autocomplete="off" class="w-100">
 		<p>
-			Enter timings using your browser's local timezone. Use the Timezone dropdown to preview
-			the selected time in another timezone.
+			Enter times in your browser’s local time zone. Choose another zone to preview the conversion.
 		</p>
 
-		<ul class="nav nav-tabs mb-3">
+		<ul class="nav nav-tabs dee-config-tabs mb-3" role="tablist">
 			<li class="nav-item">
 				<a class="nav-link active" href="#start-date" aria-controls="start-date" role="tab" data-toggle="tab">
-					Start Time
+					Start time
 				</a>
 			</li>
 			<li class="nav-item">
 				<a class="nav-link" href="#end-date" aria-controls="end-date" role="tab" data-toggle="tab">
-					End Time
+					End time
 				</a>
 			</li>
 			<li class="nav-item">
 				<a class="nav-link" href="#freeze-date" aria-controls="freeze-date" role="tab" data-toggle="tab">
-					Freeze Time
+					Freeze time
 				</a>
 			</li>
 		</ul>
@@ -76,11 +75,11 @@
 
 			<div role="tabpanel" class="tab-pane" id="end-date">
 				{% call render_time_config("end", "This is the time when the competition will end. Challenges will automatically close and users won't be able to submit answers.", end) %}
-					<div class="form-group col-md-6">
+					<div class="form-group col-md-12 dee-after-event">
 						<div class="form-check pl-0">
 							<label>
 								<input id="view_after_ctf" name="view_after_ctf" type="checkbox" {% if view_after_ctf %}checked{% endif %}>
-								View After CTF
+								Allow viewing after the event
 								<small class="form-text text-muted">
 									Allows challenges to be viewed after the End Time, however no new submissions will be recorded.<br>
 									For participants to be able to submit after End Time but not alter the scoreboard, configure Freeze Time to be your End Time.
@@ -97,6 +96,8 @@
 			</div>
 		</div>
 
-		<button type="submit" class="btn btn-md btn-primary float-right">Update</button>
+		<div class="dee-form-actions">
+			<button type="submit" class="btn btn-md btn-primary float-right">Update</button>
+		</div>
 	</form>
 </div>

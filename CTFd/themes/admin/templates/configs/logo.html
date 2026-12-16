@@ -6,7 +6,7 @@
 			<label for="ctf_logo_file">
 				Logo
 				<small class="form-text text-muted">
-					Logo to use for the website instead of a CTF name.
+					The logo replaces the event name in the navigation bar.
 				</small>
 			</label>
 
@@ -16,12 +16,12 @@
 						 src="{{ url_for('views.files', path=ctf_logo) }}"
 						 height="80">
 					<button type="button" id="remove-logo" class="btn btn-sm btn-danger">
-						Remove Logo
+						Remove logo
 					</button>
 				</div>
 			{% endif %}
 
-			<div class="row">
+			<div class="row dee-upload-row">
 				<div class="col-md-9">
 					<input class="form-control-file" id="ctf_logo_file" name='file' type='file' accept="image/*" placeholder="CTF Logo">
 				</div>
@@ -39,7 +39,7 @@
 	<form id="ctf-small-icon-upload" class="form-upload" method="POST" enctype="multipart/form-data">
 		<div class="form-group">
 			<label for="ctf_small_icon_file">
-				Tab Icon
+				Tab icon
 				<small class="form-text text-muted">
 					Used as the <a href='https://en.wikipedia.org/wiki/Favicon' target='_blank'>favicon</a>. Only PNGs accepted. Must be 32x32px.
 				</small>
@@ -51,12 +51,12 @@
 						 src="{{ url_for('views.files', path=ctf_small_icon) }}"
 						 height="32">
 					<button type="button" id="remove-small-icon" class="btn btn-sm btn-danger">
-						Remove Icon
+						Remove icon
 					</button>
 				</div>
 			{% endif %}
 
-			<div class="row">
+			<div class="row dee-upload-row">
 				<div class="col-md-9">
 					<input class="form-control-file" id="ctf_small_icon_file" name='file' type='file' accept=".png" placeholder="Small Icon">
 				</div>

@@ -11,6 +11,7 @@
 		<p class="text-muted">
 			Begin by registering your event with <a href="https://www.majorleaguecyber.org/">MajorLeagueCyber</a> to get your OAuth Client ID and Client Secret. Need more help? Check out the <a href="{{ url_for('admin.help_page', _anchor='mlc') }}" target="_blank">documentation</a>.
 		</p>
+		<div class="dee-settings-grid">
 		<div class="form-group">
 			<label for="oauth_client_id">
 				Client ID
@@ -27,6 +28,9 @@
 				{% if oauth_client_secret is defined and oauth_client_secret != None %}value="{{ oauth_client_secret }}"{% endif %}>
 		</div>
 
-		<button type="submit" class="btn btn-md btn-primary float-right">Update</button>
+		</div>
+		<div class="dee-form-actions">
+			<button type="submit" class="btn btn-md btn-primary float-right">Update</button>
+		</div>
 	</form>
 </div>

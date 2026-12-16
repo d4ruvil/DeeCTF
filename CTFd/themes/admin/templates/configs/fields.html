@@ -2,11 +2,9 @@
 	<form method="POST" autocomplete="off" class="w-100">
 		<h2>Custom fields</h2>
 
-		<small class="form-text text-muted">
-			Collect additional information from participants.
-		</small>
+		<p class="text-muted">Collect additional information from participants.</p>
 
-		<ul class="nav nav-tabs mt-3" role="tablist">
+		<ul class="nav nav-tabs dee-config-tabs mt-3" role="tablist">
 			<li class="nav-item active">
 				<a class="nav-link active" href="#user-fields" role="tab" data-toggle="tab">
 					Users
@@ -21,19 +19,19 @@
 
 		<div class="tab-content">
 			<div role="tabpanel" class="tab-pane active" id="user-fields">
-				<div class="col-md-12 py-3">
+				<div class="text-muted mb-3">
 					<small>Custom user fields are shown during registration. Users can optionally edit these fields in their profile.</small>
 				</div>
 
-				<div id="user-field-list" class="pt-3">
+				<div id="user-field-list" class="dee-record-list">
 				</div>
 			</div>
 			<div role="tabpanel" class="tab-pane" id="team-fields">
-				<div class="col-md-12 py-3">
+				<div class="text-muted mb-3">
 					<small>Custom team fields are shown during team creation. Team captains can optionally edit these fields in the team profile.</small>
 				</div>
 
-				<div id="team-field-list" class="pt-3">
+				<div id="team-field-list" class="dee-record-list">
 				</div>
 			</div>
 		</div>

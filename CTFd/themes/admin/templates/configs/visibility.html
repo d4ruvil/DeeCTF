@@ -10,6 +10,7 @@
 		) 
 	%}
 	<form method="POST" autocomplete="off" class="w-100">
+		<div class="dee-settings-grid">
 		<div class="form-group">
 			{{ form.challenge_visibility.label }}
 			{{ form.challenge_visibility(class="form-control custom-select") }}
@@ -33,9 +34,7 @@
 				{{ form.score_visibility.description }}
 			</small>
 			<small class="form-text text-muted py-2">
-				Score Visibility is a subset of Account Visibility. 
-				This means that if accounts are visible to a user then score visibility will control whether they can see the score of that user. 
-				If accounts are not visibile then score visibility has no effect.
+				Players can only see scores for accounts they can view.
 			</small>
 		</div>
 
@@ -47,7 +46,10 @@
 			</small>
 		</div>
 
-		<button type="submit" class="btn btn-md btn-primary float-right">Update</button>
+		</div>
+		<div class="dee-form-actions">
+			<button type="submit" class="btn btn-md btn-primary float-right">Update</button>
+		</div>
 	</form>
 	{% endwith %}
 </div>

@@ -3,14 +3,16 @@
 	<p class="text-muted">Players can still view challenges while submissions are paused.</p>
 	<form method="POST" autocomplete="off" class="w-100">
 		<div class="form-group">
-			<div class="form-check pl-0">
+			<div class="form-check pl-0 dee-pause-option">
 				<label>
 					<input id="paused" name="paused" type="checkbox" {% if paused %}checked{% endif %}>
-					Pause CTF
+					Pause flag submissions
 				</label>
 			</div>
 		</div>
 
-		<button type="submit" class="btn btn-md btn-primary float-right">Update</button>
+		<div class="dee-form-actions">
+			<button type="submit" class="btn btn-md btn-primary float-right">Update</button>
+		</div>
 	</form>
 </div>

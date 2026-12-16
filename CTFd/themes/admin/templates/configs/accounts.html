@@ -7,22 +7,22 @@
 	{% set team_creation = "false" if team_creation == False else "true" %}
 	{% with form = Forms.config.AccountSettingsForm(verify_emails=verify_emails, name_changes=name_changes, team_disbanding=team_disbanding, team_creation=team_creation) %}
 	<form method="POST" autocomplete="off" class="w-100">
-		<ul class="nav nav-tabs mb-3">
+		<ul class="nav nav-tabs dee-config-tabs mb-3" role="tablist">
 			<li class="nav-item">
 				<a class="nav-link active" href="#user-accounts" aria-controls="user-accounts" role="tab" data-toggle="tab">
-					User Accounts
+					User accounts
 				</a>
 			</li>
 			<li class="nav-item">
 				<a class="nav-link" href="#team-accounts" aria-controls="team-accounts" role="tab" data-toggle="tab">
-					Team Accounts
+					Team accounts
 				</a>
 			</li>
 		</ul>
 
 		<div class="tab-content">
 			<div role="tabpanel" class="tab-pane active" id="user-accounts">
-				<div id="user-accounts">
+				<div id="user-accounts" class="dee-settings-grid">
 					<div class="form-group">
 						{{ form.domain_whitelist.label }}
 						{{ form.domain_whitelist(class="form-control", value=domain_whitelist or "") }}
@@ -81,7 +81,7 @@
 				</div>
 			</div>
 			<div role="tabpanel" class="tab-pane" id="team-accounts">
-				<div id="team-accounts">
+				<div id="team-accounts" class="dee-settings-grid">
 					<div class="form-group">
 						{{ form.team_creation.label }}
 						{{ form.team_creation(class="form-control", value=team_creation) }}
@@ -117,7 +117,9 @@
 			</div>
 		</div>
 
-		{{ form.submit(class="btn btn-md btn-primary float-right") }}
+		<div class="dee-form-actions">
+			{{ form.submit(class="btn btn-md btn-primary float-right") }}
+		</div>
 	</form>
 	{% endwith %}
 </div>

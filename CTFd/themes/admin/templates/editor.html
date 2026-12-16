@@ -1,11 +1,6 @@
 {% extends "admin/base.html" %}
 
 {% block stylesheets %}
-<style>
-.CodeMirror {
-	height: 100%;
-}
-</style>
 {% endblock %}
 
 {% block content %}
@@ -25,7 +20,7 @@
 					<div class="col-12">
 						<div data-alert class="alert-box alert alert-danger">
 							<span>{{ error }}</span>
-							<a href="#" class="close">×</a>
+							<a href="#" class="close" aria-label="Dismiss error">×</a>
 						</div>
 					</div>
 				{% endfor %}
@@ -34,14 +29,14 @@
 			{% set content = page.content if page is defined else "" %}
 			{% set format = page.format if page is defined %}
 			{% with form = Forms.pages.PageEditForm(content=content, format=format) %}
-			<form class="dee-card dee-card-body clearfix" id="page-edit" method="POST">
+			<form class="dee-card dee-card-body clearfix dee-page-form" id="page-edit" method="POST">
 				<div class="form-group">
 					<div class="row">
 						<div class="col-md-12">
 							{% set title = page.title if page is defined %}
-							<b>{{ form.title.label }}</b>
-							{{ form.title(class="form-control radius", id="route", placeholder="Title", value=title or "") }}
-							<small class="text-muted">
+							<b inert>{{ form.title.label }}</b>
+							<label class="d-block mb-0"><span class="sr-only">Title</span>{{ form.title(class="form-control radius", id="route", placeholder="Title", value=title or "") }}</label>
+							<small class="form-text text-muted">
 								{{ form.title.description }}
 							</small>
 						</div>
@@ -52,9 +47,9 @@
 					<div class="row">
 						<div class="col-md-12">
 							{% set route = page.route if page is defined %}
-							<b>{{ form.route.label }}</b>
-							{{ form.route(class="form-control radius", placeholder="Route", value=route) }}
-							<small class="text-muted">
+							<b inert>{{ form.route.label }}</b>
+							<label class="d-block mb-0"><span class="sr-only">Route</span>{{ form.route(class="form-control radius", placeholder="Route", value=route) }}</label>
+							<small class="form-text text-muted">
 								{{ form.route.description }}
 							</small>
 						</div>
@@ -66,14 +61,14 @@
 						<div class="col-md-6">
 							<b>{{ form.format.label }}</b>
 							{{ form.format(class="form-control custom-select", value=format) }}
-							<small class="text-muted">
+							<small class="form-text text-muted">
 								{{ form.format.description }}
 							</small>
 						</div>
 						<div class="col-md-6">
 							<b>{{ form.link_target.label }}</b>
 							{{ form.link_target(class="form-control custom-select", placeholder="Target", value=format) }}
-							<small class="text-muted">
+							<small class="form-text text-muted">
 								{{ form.link_target.description }}
 							</small>
 						</div>
@@ -84,10 +79,10 @@
 					<div class="row">
 						<div class="col-md-12">
 
-							<h3>Content</h3>
-							<small class="text-muted">This is the HTML content of your page</small>
+							<h2 class="h5">Content</h2>
+							<small class="form-text text-muted">Write the page in the selected format. Preview opens in a new tab.</small>
 
-							<ul class="nav nav-tabs" role="tablist" id="content-edit">
+							<ul class="nav nav-tabs dee-tabs" role="tablist" id="content-edit">
 								<li class="nav-item active" role="presentation">
 									<a class="nav-link active" href="#content-write" aria-controls="content-write" role="tab"
 									data-toggle="tab">Write</a>
@@ -99,55 +94,50 @@
 
 							<div class="tab-content">
 								<div role="tabpanel" class="tab-pane active" id="content-write">
-									<br>
 
-									<div class="dee-toolbar form-inline">
+									<div class="dee-toolbar dee-publish-options">
 										<div class="btn-group btn-group-sm">
 											<div class="btn-group">
-												<button type="button" class="btn btn-primary" id="media-button">
+												<button type="button" class="btn btn-outline-secondary" id="media-button">
 													<i class="fas fa-camera-retro"></i>
-													Media Library
+													Media library
 												</button>
 											</div>
 										</div>
 
-
-
-										<div class="form-group pr-3">
+										<div class="form-group form-check form-check-inline">
 											{% set draft = page is defined and page.draft == True %}
 											{{ form.draft(class="form-check-input", checked=draft) }}
 											{{ form.draft.label(class="form-check-label") }}
 										</div>
 
-										<div class="form-group pr-3">
+										<div class="form-group form-check form-check-inline">
 											{% set hidden = page is defined and page.hidden == True %}
 											{{ form.hidden(class="form-check-input", checked=hidden) }}
 											{{ form.hidden.label(class="form-check-label") }}
 										</div>
 
-										<div class="form-group pr-3">
+										<div class="form-group form-check form-check-inline">
 											{% set auth_required = page is defined and page.auth_required == True %}
 											{{ form.auth_required(class="form-check-input", checked=auth_required) }}
 											{{ form.auth_required.label(class="form-check-label") }}
 										</div>
 									</div>
 
-									<br>
-
 									<small class="form-text text-muted text-right">
 										<a href="{{ url_for('admin.help_page', _anchor='variables') }}" target="_blank">DeeCTF page variables</a>
 										<i class="far fa-question-circle pr-2"></i>
 									</small>
 
-									<div class="form-group" style="height:600px">
+									<div class="form-group dee-code-editor">
 										<label class="sr-only" for="admin-pages-editor">Page content</label>
 										{{ form.content(id="admin-pages-editor", class="d-none") }}
 									</div>
 
-									<div class="form-group float-right pt-3">
+									<div class="dee-form-actions">
 										{{ form.nonce() }}
 										<button class="btn btn-primary" id="save-page">
-											Save
+											Save page
 										</button>
 									</div>
 								</div>
@@ -165,9 +155,7 @@
 	{% if page is defined %}
 	<div class="row mt-3">
 		<div class="col-md-12">
-			<h3 class="h5 py-3 mb-0">
-				Comments
-			</h3>
+			<h2 class="h5"><label for="comment-input">Comments</label></h2>
 			<div id="comment-box">
 			</div>
 		</div>

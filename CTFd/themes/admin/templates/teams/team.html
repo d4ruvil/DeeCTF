@@ -155,7 +155,6 @@
 	<div class="dee-page-header dee-profile-header">
 		<div>
 			<h1 id="team-id">{{ team.name }}</h1>
-			<p class="dee-page-sub">Team details and activity</p>
 			<div class="dee-profile-meta">
 			<div class="mt-2 mb-1">
 				{% if team.verified %}
@@ -176,11 +175,11 @@
 			{% endif %}
 
 			{% if team.affiliation %}
-				<span class="dee-badge is-accent">{{ team.affiliation }}</span>
+				<span class="dee-badge is-muted">{{ team.affiliation }}</span>
 			{% endif %}
 
 			{% if team.country %}
-				<span class="dee-badge is-accent">
+				<span class="dee-badge is-muted">
 						<i class="flag-{{ team.country.lower() }}"></i>
 						{{ lookup_country_code(team.country) }}
 					</span>
@@ -205,7 +204,7 @@
 			<span id="team-score">{% if score %}<span class="dee-badge is-accent">{{ score }} points</span>{% endif %}</span>
 			</div>
 		</div>
-		<div class="dee-page-actions">
+		<div class="dee-page-actions" role="group" aria-label="Team actions">
 			<button type="button" class="btn btn-primary edit-team" aria-label="Edit Team">
 				<i class="btn-fa fas fa-pencil-alt" data-toggle="tooltip" data-placement="top" title="Edit Team" aria-hidden="true"></i> Edit
 			</button>
@@ -221,10 +220,6 @@
 			<button type="button" class="btn btn-outline-secondary award-team" aria-label="Award Team Member">
 				<i class="btn-fa fas fa-trophy" data-toggle="tooltip" data-placement="top" title="Award Team Member" aria-hidden="true"></i>
 			</button>
-			<button type="button" class="btn btn-outline-danger delete-team" aria-label="Delete Team">
-				<i class="btn-fa fas fa-trash-alt" data-toggle="tooltip" data-placement="top" title="Delete Team" aria-hidden="true"></i>
-			</button>
-
 			<button type="button" class="btn btn-outline-secondary statistics-team" aria-label="Team Statistics">
 				<i class="btn-fa fas fa-chart-pie" data-toggle="tooltip" data-placement="top" title="Team Statistics" aria-hidden="true"></i>
 			</button>
@@ -236,22 +231,25 @@
 				<i class="btn-fa fas fa-external-link-alt" data-toggle="tooltip" data-placement="top" title="{{ team.website }}" aria-hidden="true"></i>
 			</a>
 			{% endif %}
+			<button type="button" class="btn btn-outline-danger delete-team" aria-label="Delete Team">
+				<i class="btn-fa fas fa-trash-alt" data-toggle="tooltip" data-placement="top" title="Delete Team" aria-hidden="true"></i>
+			</button>
 		</div>
 	</div>
 </div>
 
 <div class="container">
-	<div class="row mb-4">
-		<div class="col-md-12 table-responsive dee-table-scroll" tabindex="0" role="region" aria-label="Scrollable records">
-			<h2 class="h5">Team members</h2>
+	<div class="row">
+		<div class="col-md-12 table-responsive dee-table-scroll" tabindex="0" role="region" aria-label="Team members">
+			<h2 class="dee-card-header h5 mb-0">Team members</h2>
 			<table class="table dee-table">
 				<thead>
 				<tr>
-					<th class="text-center"></th>
+					<th class="text-center">Role</th>
 					<th>User name</th>
 					<th>Email</th>
 					<th class="num">Score</th>
-					<th class="text-center"></th>
+					<th class="text-center"><span class="sr-only">Actions</span></th>
 				</tr>
 				</thead>
 				<tbody>
@@ -270,7 +268,7 @@
 								{{ member.name }}
 							</a>
 						</td>
-						<td data-href="{{ url_for('admin.users_detail', user_id=member.id) }}">
+						<td class="team-email" data-href="{{ url_for('admin.users_detail', user_id=member.id) }}">
 							<a href="mailto:{{ member.email }}" target="_blank">
 								{{ member.email }}
 							</a>
@@ -289,11 +287,12 @@
 				{% endfor %}
 				</tbody>
 			</table>
-			<p class="dee-empty dee-table-empty">No records to display.</p>
+			<p class="dee-empty dee-table-empty">This team has no members.</p>
 		</div>
 	</div>
 
-	<nav class="nav nav-tabs nav-fill dee-tabs" id="myTab" role="tablist">
+	<section class="dee-activity">
+	<nav class="nav nav-tabs nav-fill dee-tabs" id="myTab" aria-label="Activity" role="tablist">
 		<a class="nav-item nav-link active" id="nav-solves-tab" data-toggle="tab" href="#nav-solves" role="tab"
 		   aria-controls="nav-solves" aria-selected="true">Solves</a>
 
@@ -307,18 +306,18 @@
 		   aria-controls="nav-missing" aria-selected="false">Missing</a>
 	</nav>
 
-	<div class="tab-content min-vh-50 pb-5" id="nav-tabContent">
+	<div class="tab-content" id="nav-tabContent">
 		<div class="tab-pane fade show active" id="nav-solves" role="tabpanel" aria-labelledby="nav-solves-tab">
-			<div class="dee-toolbar mt-3">
-				<h2 class="h5 mb-0 mr-auto">Solves</h2>
+			<div class="dee-toolbar">
+				<h2 class="sr-only">Solves</h2>
 				<div class="btn-group" role="group">
 					<button type="button" class="btn btn-outline-danger" id="solves-delete-button" aria-label="Delete selected solves" title="Delete selected solves">
-						<i class="btn-fa fas fa-trash-alt"></i>
+						<i class="btn-fa fas fa-trash-alt" aria-hidden="true"></i> Delete selected
 					</button>
 				</div>
 			</div>
 			<div class="row">
-				<div class="col-md-12 table-responsive dee-table-scroll" tabindex="0" role="region" aria-label="Scrollable records">
+				<div class="col-md-12 table-responsive dee-table-scroll" tabindex="0" role="region" aria-label="Solves">
 					<table class="table dee-table">
 						<thead>
 							<tr>
@@ -366,25 +365,25 @@
 						{% endfor %}
 						</tbody>
 					</table>
-			<p class="dee-empty dee-table-empty">No records to display.</p>
+			<p class="dee-empty dee-table-empty">No challenges solved yet.</p>
 				</div>
 			</div>
 		</div>
 
 		<div class="tab-pane fade" id="nav-wrong" role="tabpanel" aria-labelledby="nav-wrong-tab">
-			<div class="dee-toolbar mt-3">
-				<h2 class="h5 mb-0 mr-auto">Fails</h2>
+			<div class="dee-toolbar">
+				<h2 class="sr-only">Fails</h2>
 				<div class="btn-group" role="group">
 					<button type="button" class="btn btn-outline-success" id="correct-fail-button" aria-label="Mark selected submissions correct" title="Mark selected submissions correct">
-						<i class="btn-fa fas fa-check"></i>
+						<i class="btn-fa fas fa-check" aria-hidden="true"></i> Mark correct
 					</button>
 					<button type="button" class="btn btn-outline-danger" id="fails-delete-button" aria-label="Delete selected failures" title="Delete selected failures">
-						<i class="btn-fa fas fa-trash-alt"></i>
+						<i class="btn-fa fas fa-trash-alt" aria-hidden="true"></i> Delete selected
 					</button>
 				</div>
 			</div>
 			<div class="row">
-				<div class="col-md-12 table-responsive dee-table-scroll" tabindex="0" role="region" aria-label="Scrollable records">
+				<div class="col-md-12 table-responsive dee-table-scroll" tabindex="0" role="region" aria-label="Incorrect submissions">
 					<table class="table dee-table">
 						<thead>
 							<tr>
@@ -428,22 +427,22 @@
 						{% endfor %}
 						</tbody>
 					</table>
-			<p class="dee-empty dee-table-empty">No records to display.</p>
+			<p class="dee-empty dee-table-empty">No incorrect submissions.</p>
 				</div>
 			</div>
 		</div>
 
 		<div class="tab-pane fade" id="nav-awards" role="tabpanel" aria-labelledby="nav-awards-tab">
-			<div class="dee-toolbar mt-3">
-				<h2 class="h5 mb-0 mr-auto">Awards</h2>
+			<div class="dee-toolbar">
+				<h2 class="sr-only">Awards</h2>
 				<div class="btn-group" role="group">
 					<button type="button" class="btn btn-outline-danger" id="awards-delete-button" aria-label="Delete selected awards" title="Delete selected awards">
-						<i class="btn-fa fas fa-trash-alt"></i>
+						<i class="btn-fa fas fa-trash-alt" aria-hidden="true"></i> Delete selected
 					</button>
 				</div>
 			</div>
 			<div class="row">
-				<div class="col-md-12 table-responsive dee-table-scroll" tabindex="0" role="region" aria-label="Scrollable records">
+				<div class="col-md-12 table-responsive dee-table-scroll" tabindex="0" role="region" aria-label="Awards">
 					<table class="table dee-table">
 						<thead>
 						<tr>
@@ -486,22 +485,22 @@
 						{% endfor %}
 						</tbody>
 					</table>
-			<p class="dee-empty dee-table-empty">No records to display.</p>
+			<p class="dee-empty dee-table-empty">No awards yet.</p>
 				</div>
 			</div>
 		</div>
 
 		<div class="tab-pane fade" id="nav-missing" role="tabpanel" aria-labelledby="nav-missing-tab">
-			<div class="dee-toolbar mt-3">
-				<h2 class="h5 mb-0 mr-auto">Missing</h2>
+			<div class="dee-toolbar">
+				<h2 class="sr-only">Missing</h2>
 				<div class="btn-group" role="group">
 					<button type="button" class="btn btn-outline-success" id="missing-solve-button" aria-label="Mark selected challenges solved" title="Mark selected challenges solved">
-						<i class="btn-fa fas fa-check"></i>
+						<i class="btn-fa fas fa-check" aria-hidden="true"></i> Mark solved
 					</button>
 				</div>
 			</div>
 			<div class="row">
-				<div class="col-md-12 table-responsive dee-table-scroll" tabindex="0" role="region" aria-label="Scrollable records">
+				<div class="col-md-12 table-responsive dee-table-scroll" tabindex="0" role="region" aria-label="Unsolved challenges">
 					<table class="table dee-table">
 					<thead>
 						<tr>
@@ -535,14 +534,17 @@
 					{% endfor %}
 					</tbody>
 				</table>
-			<p class="dee-empty dee-table-empty">No records to display.</p>
+			<p class="dee-empty dee-table-empty">No unsolved challenges.</p>
 				</div>
 			</div>
 		</div>
 	</div>
 
-	<div class="row min-vh-25 pt-5">
-		<div class="col-md-10 offset-md-1">
+	</section>
+
+	<div class="row">
+		<div class="col-md-12">
+			<h2 class="h5"><label for="comment-input">Comments</label></h2>
 			<div id="comment-box">
 			</div>
 		</div>

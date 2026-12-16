@@ -7,25 +7,25 @@
 		Reconnecting rotates the sync token stored in the repository CI.
 	</p>
 
-	<div class="mb-3">
+	<div class="dee-repo-status">
 		{% if Git.provider %}
 			<div class="alert alert-secondary mb-2">
 				Connected to <b>{{ Git.provider }}</b> repository <b>{{ Git.repository }}</b>
 			</div>
-			<button class="btn btn-sm btn-primary" id="repo-connect-btn" type="button">Change / Reconnect</button>
+			<button class="btn btn-primary" id="repo-connect-btn" type="button">Change or reconnect</button>
 			<button class="btn btn-sm btn-danger" id="repo-disconnect-btn" type="button">Disconnect</button>
 		{% else %}
-			<div class="dee-empty mb-2">
+			<div class="text-muted">
 				No challenge repository is connected.
 			</div>
-			<button class="btn btn-sm btn-primary" id="repo-connect-btn" type="button">Connect</button>
+			<button class="btn btn-primary" id="repo-connect-btn" type="button">Connect repository</button>
 		{% endif %}
 	</div>
 
 	<div id="repo-error" class="alert alert-danger d-none"></div>
 
 	<div id="repo-flow" class="d-none">
-		<div id="repo-providers">
+		<div id="repo-providers" class="dee-provider-options">
 			<button class="btn btn-outline-secondary" type="button" data-provider="github">
 				<i class="fab fa-github"></i> Connect GitHub
 			</button>

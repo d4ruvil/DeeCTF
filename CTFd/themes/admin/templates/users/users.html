@@ -25,7 +25,7 @@
 	<div class="row">
 		<div class="col-md-12">
 			{% if q and field %}
-			<p class="small text-muted mb-0">
+			<p class="small text-muted mb-2 text-break">
 				<strong>{{ field }}</strong> matches <strong>{{ q }}</strong> · Page {{ users.page }} · {{ users.total }} results
 			</p>
 			{% endif %}
@@ -59,8 +59,8 @@
 	</div>
 
 	<div class="row">
-		<div class="col-md-12 table-responsive dee-table-scroll" tabindex="0" role="region" aria-label="Scrollable records">
-			<table id="teamsboard" class="table dee-table">
+		<div class="col-md-12 table-responsive dee-table-scroll" tabindex="0" role="region" aria-label="Users">
+			<table id="teamsboard" class="table dee-table dee-directory">
 				<thead>
 					<tr>
 						<th class="text-center" data-checkbox>
@@ -109,12 +109,12 @@
 								<span class="d-block text-muted"><small>{{ user.affiliation | truncate(20) }}</small></span>
 							{% endif %}
 						</td>
-						<td class="team-email" value="{{ user.email }}">
+						<td class="team-email dee-optional" value="{{ user.email }}">
 							{% if user.email %}
 								<a href="mailto:{{ user.email }}" target="_blank">{{ user.email | truncate(32) }}</a>
 							{% endif %}
 						</td>
-						<td class="team-country text-center" value="{{ user.country if user.country is not none }}">
+						<td class="team-country dee-optional text-center" value="{{ user.country if user.country is not none }}">
 							<span>
 								{% if user.country %}
 									<i class="flag-{{ user.country.lower() }}"></i>
@@ -122,22 +122,22 @@
 								{% endif %}
 							</span>
 						</td>
-						<td class="team-admin d-md-table-cell d-lg-table-cell text-center" value="{{ user.type }}">
+						<td class="team-admin dee-optional d-md-table-cell d-lg-table-cell text-center" value="{{ user.type }}">
 							{% if user.type == 'admin' %}
 								<span class="dee-badge is-accent">admin</span>
 							{% endif %}
 						</td>
-						<td class="team-verified d-md-table-cell d-lg-table-cell text-center" value="{{ user.verified }}">
+						<td class="team-verified dee-optional d-md-table-cell d-lg-table-cell text-center" value="{{ user.verified }}">
 							{% if user.verified %}
 								<span class="dee-badge is-success">verified</span>
 							{% endif %}
 						</td>
-						<td class="team-hidden d-md-table-cell d-lg-table-cell text-center" value="{{ user.hidden }}">
+						<td class="team-hidden dee-optional d-md-table-cell d-lg-table-cell text-center" value="{{ user.hidden }}">
 							{% if user.hidden %}
 								<span class="dee-badge is-danger">hidden</span>
 							{% endif %}
 						</td>
-						<td class="team-banned d-md-table-cell d-lg-table-cell text-center" value="{{ user.banned }}">
+						<td class="team-banned dee-optional d-md-table-cell d-lg-table-cell text-center" value="{{ user.banned }}">
 							{% if user.banned %}
 								<span class="dee-badge is-danger">banned</span>
 							{% endif %}

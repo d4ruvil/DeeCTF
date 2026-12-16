@@ -1,4 +1,4 @@
-<table id="scoreboard" class="table dee-table">
+<table id="scoreboard" class="table dee-table dee-standings">
 	<thead>
 		<tr>
 			<th class="text-center" data-checkbox>
@@ -38,7 +38,7 @@
 					{% endif %}
 				{% endif %}
 			</td>
-			<td>
+			<td class="dee-optional">
 				<span class="dee-badge is-muted">{{ standing.bracket_name }}</span>
 			</td>
 			<td class="num">{{ standing.score }}</td>
@@ -53,4 +53,4 @@
 	{% endfor %}
 	</tbody>
 </table>
-			<p class="dee-empty dee-table-empty">No records to display.</p>
+<p class="dee-empty dee-table-empty">No scores yet.</p>

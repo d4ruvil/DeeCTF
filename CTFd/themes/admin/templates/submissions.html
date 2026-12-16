@@ -19,7 +19,7 @@
 	<div class="row">
 		<div class="col-md-12">
 			{% if q and field %}
-			<p class="small text-muted mb-0">
+			<p class="small text-muted mb-2 text-break">
 				<strong>{{ field }}</strong> matches <strong>{{ q }}</strong> · Page {{ submissions.page }} · {{ submissions.total }} results
 			</p>
 			{% endif %}
@@ -68,9 +68,9 @@
 	</div>
 
 	<div class="row">
-		<div class="col-md-12 table-responsive dee-table-scroll" tabindex="0" role="region" aria-label="Scrollable records">
+		<div class="col-md-12 table-responsive dee-table-scroll" tabindex="0" role="region" aria-label="Submissions">
 			{% set mode = Configs.user_mode %}
-			<table id="teamsboard" class="table dee-table">
+			<table id="teamsboard" class="table dee-table dee-submissions">
 				<thead>
 					<tr>
 						<th class="text-center" data-checkbox>
@@ -118,9 +118,10 @@
 							</a>
 						</td>
 						<td>
-							{{ sub.type }}
+							<span class="dee-badge is-muted">{{ sub.type }}</span>
 						</td>
 						<td class="flag" id="{{ sub.id }}">
+							<div class="dee-flag-controls">
 							<button aria-label="Copy flag" class="btn btn-link p-0 float-left copy-flag" type="button">
 								<i class="fas fa-clipboard"></i>
 							</button>
@@ -134,6 +135,7 @@
 									</button>
 								{% endif %}
 							{% endif %}
+							</div>
 						</td>
 						<td class="text-center solve-time">
 							<span data-time="{{ sub.date | isoformat }}"></span>

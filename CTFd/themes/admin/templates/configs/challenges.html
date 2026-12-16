@@ -16,6 +16,7 @@
 		) 
 	%}
 	<form method="POST" autocomplete="off" class="w-100">
+		<div class="dee-settings-grid">
 		<div class="form-group">
 			{{ form.view_self_submissions.label }}
 			{{ form.view_self_submissions(class="form-control custom-select") }}
@@ -52,7 +53,10 @@
 			</small>
 		</div>
 
-		<button type="submit" class="btn btn-md btn-primary float-right">Update</button>
+		</div>
+		<div class="dee-form-actions">
+			<button type="submit" class="btn btn-md btn-primary float-right">Update</button>
+		</div>
 	</form>
 	{% endwith %}
 </div>

@@ -24,7 +24,7 @@
 	<div class="row">
 		<div class="col-md-12">
 			{% if q and field %}
-			<p class="small text-muted mb-0">
+			<p class="small text-muted mb-2 text-break">
 				<strong>{{ field }}</strong> matches <strong>{{ q }}</strong> · Page {{ teams.page }} · {{ teams.total }} results
 			</p>
 			{% endif %}
@@ -58,8 +58,8 @@
 	</div>
 
 	<div class="row">
-		<div class="col-md-12 table-responsive dee-table-scroll" tabindex="0" role="region" aria-label="Scrollable records">
-			<table id="teamsboard" class="table dee-table">
+		<div class="col-md-12 table-responsive dee-table-scroll" tabindex="0" role="region" aria-label="Teams">
+			<table id="teamsboard" class="table dee-table dee-directory">
 				<thead>
 					<tr>
 						<th class="text-center" data-checkbox>
@@ -101,15 +101,11 @@
 									   title="{{ team.website }}" aria-hidden="true"></i>
 								</a>
 							{% endif %}
-							<span class="d-block text-muted">
-								<small>
-									{% if team.affiliation %}
-										{{ team.affiliation | truncate(20) }}
-									{% endif %}
-								</small>
-							</span>
+							{% if team.affiliation %}
+								<span class="d-block text-muted"><small>{{ team.affiliation | truncate(20) }}</small></span>
+							{% endif %}
 						</td>
-						<td class="team-country text-center" value="{{ team.country if team.country is not none }}">
+						<td class="team-country dee-optional text-center" value="{{ team.country if team.country is not none }}">
 							<span>
 								{% if team.country %}
 									<i class="flag-{{ team.country.lower() }}"></i>
@@ -118,13 +114,13 @@
 							</span>
 						</td>
 
-						<td class="team-hidden d-md-table-cell d-lg-table-cell text-center" value="{{ team.hidden }}">
+						<td class="team-hidden dee-optional d-md-table-cell d-lg-table-cell text-center" value="{{ team.hidden }}">
 							{% if team.hidden %}
 								<span class="dee-badge is-danger">hidden</span>
 							{% endif %}
 						</td>
 
-						<td class="team-banned d-md-table-cell d-lg-table-cell text-center" value="{{ team.banned }}">
+						<td class="team-banned dee-optional d-md-table-cell d-lg-table-cell text-center" value="{{ team.banned }}">
 							{% if team.banned %}
 								<span class="dee-badge is-danger">banned</span>
 							{% endif %}

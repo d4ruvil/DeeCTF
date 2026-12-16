@@ -25,7 +25,7 @@
 
 <div class="container">
 	<div class="row">
-		<div class="col-md-12 table-responsive">
+		<div class="col-md-12 table-responsive dee-table-scroll" tabindex="0" role="region" aria-label="Site pages">
 			<table id="pages" class="table dee-table">
 				<thead>
 				<tr>
@@ -36,9 +36,9 @@
 					</th>
 					<th class="sort-col">Title</th>
 					<th class="sort-col">Route</th>
-					<th class="sort-col text-center">Authentication</th>
-					<th class="sort-col text-center">Hidden</th>
-					<th class="sort-col text-center">Published</th>
+					<th class="sort-col text-center">Access</th>
+					<th class="sort-col text-center">Navigation</th>
+					<th class="sort-col text-center">Status</th>
 				</tr>
 				</thead>
 				<tbody>
@@ -59,14 +59,16 @@
 						</td>
 						<td class="text-center">
 							{% if page.auth_required %}
-								<span class="dee-badge is-accent">Required</span>
+								<span class="dee-badge is-accent">Sign-in required</span>
 							{% else %}
+								<span class="text-muted">Public</span>
 							{% endif %}
 						</td>
 						<td class="text-center">
 							{% if page.hidden %}
 								<span class="dee-badge is-muted">Hidden</span>
 							{% else %}
+								<span class="text-muted">Visible</span>
 							{% endif %}
 						</td>
 						<td class="text-center">
@@ -80,6 +82,7 @@
 				{% endfor %}
 				</tbody>
 			</table>
+			<p class="dee-empty dee-table-empty">No pages yet. Create a page to add site content.</p>
 		</div>
 	</div>
 </div>

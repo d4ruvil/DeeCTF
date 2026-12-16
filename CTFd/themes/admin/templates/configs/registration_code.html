@@ -3,11 +3,14 @@
 	<p class="text-muted">Require a code for new accounts. Single sign-on is exempt.</p>
 	<form method="POST" autocomplete="off" class="w-100">
 		<div class="form-group">
-			<label for="registration_code">Code</label>
-			<input class="form-control" aria-label="Registration code" id='registration_code' name='registration_code' type='text' placeholder="Registration Code"
+			<label class="d-block">Code
+			<input class="form-control" aria-label="Registration code" id='registration_code' name='registration_code' type='text' placeholder="Registration code"
 				{% if registration_code is defined and registration_code != None %}value="{{ registration_code }}"{% endif %}>
+			</label>
 		</div>
 
-		<button type="submit" class="btn btn-md btn-primary float-right">Update</button>
+		<div class="dee-form-actions">
+			<button type="submit" class="btn btn-md btn-primary float-right">Update</button>
+		</div>
 	</form>
 </div>

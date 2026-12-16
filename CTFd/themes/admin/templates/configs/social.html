@@ -1,6 +1,6 @@
 <div role="tabpanel" class="tab-pane config-section dee-form-section clearfix" id="social">
 	<h2>Social sharing</h2>
-	<p class="text-muted">Choose whether players can share solves and customize the message.</p>
+	<p class="text-muted">Control sharing and edit the message players can post after a solve.</p>
 	{% set social_shares = "false" if social_shares == False else "true" %}
 	{% set social_share_solve_template = social_share_solve_template | default(Forms.config.SocialSettingsForm.social_share_solve_template.kwargs['default']) %}
 	{% with form = Forms.config.SocialSettingsForm(social_shares=social_shares, social_share_solve_template=social_share_solve_template) %}
@@ -19,7 +19,9 @@
 				{{ form.social_share_solve_template.description }}
 			</small>
 		</div>
-		{{ form.submit(class="btn btn-md btn-primary float-right") }}
+		<div class="dee-form-actions">
+			{{ form.submit(class="btn btn-md btn-primary float-right") }}
+		</div>
 	</form>
 	{% endwith %}
 </div>

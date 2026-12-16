@@ -1,9 +1,9 @@
 <div role="tabpanel" class="tab-pane config-section dee-form-section clearfix" id="backup">
 	<h2>Import and export</h2>
 	<p class="text-muted">Back up the event or transfer selected records with CSV files.</p>
-	<ul class="nav nav-tabs mb-3" role="tablist">
+	<ul class="nav nav-tabs dee-config-tabs mb-3" role="tablist">
 		<li class="nav-item">
-			<a class="nav-link active" href="#export-ctf" aria-controls="export-ctf" role="tab" data-toggle="tab">Export</a>
+			<a class="nav-link active" href="#export-ctf" aria-controls="export-ctf" role="tab" data-toggle="tab">Export event</a>
 		</li>
 		<li class="nav-item">
 			<a class="nav-link" href="#import-ctf" aria-controls="import-ctf" role="tab" data-toggle="tab">Import</a>
@@ -18,36 +18,32 @@
 	<div class="tab-content">
 		<div role="tabpanel" class="tab-pane active" id="export-ctf">
 			<div class="form-group">
-				<p>Exports are an archive of your CTF in its current state. They can be re-imported into other DeeCTF
-					instances or used by scripts and third parties to calculate statistics.</p>
-				<p>To download an export click the button below.</p>
+				<p>Download a snapshot of this event to restore it later or move it to another DeeCTF instance.</p>
 			</div>
 			<div class="form-group">
-				<a href="{{ url_for('admin.export_ctf') }}" id="export-button" class="btn btn-primary">Export</a>
+				<a href="{{ url_for('admin.export_ctf') }}" id="export-button" class="btn btn-primary">Export event</a>
 			</div>
 		</div>
 		<div role="tabpanel" class="tab-pane" id="import-ctf">
 			<div class="form-group">
-				<p>You can import saved DeeCTF exports by uploading them below. This will completely wipe your existing
-					DeeCTF instance and all your data will be replaced by the imported data.
-					You should only import data that you trust!</p>
+				<p>Choose a ZIP archive from a trusted DeeCTF instance.</p>
 
-				<div class="alert alert-warning" role="alert">
-					<small class="text-muted text-right">
+				<div class="alert alert-danger" role="alert">
+					<small class="d-block">
 						<i class="fas fa-exclamation pr-2"></i>
-						Importing a DeeCTF export will completely wipe your existing data
+						Importing replaces all existing data. Export a backup first.
 					</small>
 				</div>
 			</div>
 			<div class="form-group">
-				<label for="import-file">Import File</label>
+				<label for="import-file">Import file</label>
 				<input class="form-control-file" type="file" name="backup" id="import-file" accept=".zip">
 			</div>
-			<input id="import-button" type="submit" class="btn btn-warning" value="Import">
+			<input id="import-button" type="submit" class="btn btn-danger" value="Import and replace data">
 		</div>
 		<div role="tabpanel" class="tab-pane" id="save-csv">
 			<div class="alert alert-warning" role="alert">
-				<small class="text-muted text-right">
+				<small class="d-block">
 					<i class="fas fa-exclamation pr-2"></i>
 					CSVs exported from DeeCTF are not guaranteed to import back in via the Import CSV functionality. See <a href="{{ url_for('admin.help_page', _anchor='csv') }}" target="_blank">CSV Importing instructions</a> for details.
 				</small>
@@ -67,7 +63,7 @@
 			<form method="POST" action="{{ url_for('admin.import_csv') }}" enctype="multipart/form-data" id="import-csv-form">
 				<div class="form-group">
 					<div class="alert alert-info" role="alert">
-						<small class="text-muted text-right">
+						<small class="d-block">
 							<a href="{{ url_for('admin.help_page', _anchor='csv') }}" target="_blank">
 								<i class="far fa-question-circle pr-2"></i> CSV import instructions
 							</a>

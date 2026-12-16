@@ -5,12 +5,12 @@
 	<form method="POST" autocomplete="off" class="w-100">
 		<div class="form-group">
 			<label for="html_sanitization">
-				HTML Sanitization
+				HTML sanitization
 				<small class="form-text text-muted">
 					Enable filtering to remove unsafe markup.
 				</small>
 			</label>
-			<select aria-label="HTML sanitization" class="form-control custom-select" name="html_sanitization">
+			<select id="html_sanitization" aria-label="HTML sanitization" class="form-control custom-select" name="html_sanitization">
 				{% if force_html_sanitization %}
 				<option>
 					Required (Disable in config.ini)
@@ -25,6 +25,8 @@
 				{% endif %}
 			</select>
 		</div>
-		<button type="submit" class="btn btn-md btn-primary float-right">Update</button>
+		<div class="dee-form-actions">
+			<button type="submit" class="btn btn-md btn-primary float-right">Update</button>
+		</div>
 	</form>
 </div>

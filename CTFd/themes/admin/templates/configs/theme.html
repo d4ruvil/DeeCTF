@@ -5,7 +5,8 @@
 		<div class="modal-dialog modal-lg">
 			<div class="modal-content">
 				<div class="modal-header">
-					<h5 class="modal-title">Theme Settings</h5>
+					<h5 class="modal-title">Theme settings</h5>
+					<button type="button" class="close" aria-label="Close" data-dismiss="modal">&times;</button>
 				</div>
 				<div class="modal-body">
 				{% include (ctf_theme|string) + "/config.html" ignore missing %}
@@ -19,7 +20,7 @@
 			<label for="ctf_theme">
 				Theme
 				<small class="form-text text-muted">
-					Switch themes to change DeeCTF's aesthetics
+					Choose the theme players see.
 				</small>
 			</label>
 			<select class="form-control custom-select" id="ctf_theme" name="ctf_theme">
@@ -33,14 +34,14 @@
 		<div class="form-group">
 			<div class="d-flex flex-wrap justify-content-between align-items-center">
 				<label for="config-color-picker">
-					Primary Color
+					Primary color
 					<small class="form-text text-muted">
 						Base color used for theme features. Requires theme support.
 					</small>
 				</label>
 				<div>
 					<input type="color" id="config-color-picker" class="custom-color-picker">
-					<button type="button" class="btn btn-sm btn-primary" id="config-color-update">
+					<button type="button" class="btn btn-sm btn-outline-secondary" id="config-color-update">
 						<i class="fas fa-pencil action-icon"></i> Build CSS
 					</button>
 				</div>
@@ -48,7 +49,7 @@
 		</div>
 		<div class="form-group">
 			<label for="theme-header">
-				Theme Header
+				Theme header
 				<small class="form-text text-muted">
 					Theme headers are inserted just before the <code>&lt;/head&gt;</code> tag on all public facing pages.
 					Requires theme support.
@@ -60,7 +61,7 @@
 
 		<div class="form-group">
 			<label for="theme-footer">
-				Theme Footer
+				Theme footer
 				<small class="form-text text-muted">
 					Theme footers are inserted just before the <code>&lt;/body&gt;</code> tag on all public facing pages.
 					Requires theme support.
@@ -73,11 +74,11 @@
 		<div class="form-group">
 			<div class="d-flex flex-wrap justify-content-between">
 				<label for="theme-settings">
-					Theme Settings
+					Theme settings
 				</label>
 				<div class="d-block pb-2">
-					<button type="button" class="btn btn-sm btn-primary" id="theme-settings-button">
-						<i class="fas fa-pencil-alt action-icon"></i> Build
+					<button type="button" class="btn btn-sm btn-outline-secondary" id="theme-settings-button">
+						<i class="fas fa-pencil-alt action-icon"></i> Edit settings
 					</button>
 				</div>
 			</div>
@@ -88,6 +89,8 @@
 			</small>
 		</div>
 
-		<button type="submit" class="btn btn-md btn-primary float-right">Update</button>
+		<div class="dee-form-actions">
+			<button type="submit" class="btn btn-md btn-primary float-right">Update</button>
+		</div>
 	</form>
 </div>

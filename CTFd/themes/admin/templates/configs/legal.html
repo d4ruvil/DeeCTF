@@ -4,15 +4,15 @@
 
 	{% with form = Forms.config.LegalSettingsForm(tos_url=tos_url, tos_text=tos_text, privacy_url=privacy_url, privacy_text=privacy_text) %}
 	<form method="POST" autocomplete="off" class="w-100">
-		<ul class="nav nav-tabs mb-3">
+		<ul class="nav nav-tabs dee-config-tabs mb-3" role="tablist">
 			<li class="nav-item">
 				<a class="nav-link active" href="#tos-config" role="tab" data-toggle="tab">
-					Terms of Service
+					Terms of service
 				</a>
 			</li>
 			<li class="nav-item">
 				<a class="nav-link" href="#privacy-policy-config" role="tab" data-toggle="tab">
-					Privacy Policy
+					Privacy policy
 				</a>
 			</li>
 		</ul>
@@ -52,7 +52,9 @@
 			</div>
 		</div>
 
-		{{ form.submit(class="btn btn-md btn-primary float-right") }}
+		<div class="dee-form-actions">
+			{{ form.submit(class="btn btn-md btn-primary float-right") }}
+		</div>
 	</form>
 	{% endwith %}
 </div>
