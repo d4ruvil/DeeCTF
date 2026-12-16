@@ -1118,7 +1118,7 @@ h3.opacity-50 {
 }
 .dee-board-layout {
   display: grid;
-  grid-template-columns: 208px minmax(0, 1fr);
+  grid-template-columns: 224px minmax(0, 1fr);
   gap: 32px;
   align-items: start;
 }
@@ -3082,7 +3082,7 @@ hr {
 }
 @media (min-width: 768px) and (max-width: 1279px) {
   .dee-board-layout {
-    grid-template-columns: 208px minmax(0, 1fr);
+    grid-template-columns: 224px minmax(0, 1fr);
     gap: 24px;
   }
   .dee-settings-section {
@@ -3270,4 +3270,16 @@ hr {
   .dee-settings-actions .btn {
     width: 100%;
   }
+}
+
+/* Fixes after screenshot review: roomy status filter, visible close icon. */
+.dee-filter-btn {
+  flex: 1 1 auto;
+  padding: 6px 4px;
+  white-space: nowrap;
+}
+#challenge-window .btn-close {
+  background-color: transparent;
+  border: 1px solid var(--dee-border);
+  border-radius: 6px;
 }
