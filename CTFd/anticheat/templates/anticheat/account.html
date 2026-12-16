@@ -4,7 +4,7 @@
 <div class="container">
 	<div class="dee-page-header">
 		<div>
-			<h1>Timeline: {{ name }}</h1>
+			<h1>Timeline for {{ name }}</h1>
 			<p class="dee-page-sub">Review account activity and IP history.</p>
 		</div>
 		<div class="dee-page-actions">
@@ -16,30 +16,34 @@
 </div>
 
 <div class="container pb-5">
-	<p>Members: {% for id, n in users.items() %}<a href="{{ url_for('admin.users_detail', user_id=id) }}">{{ n }}</a>{% if not loop.last %}, {% endif %}{% else %}none{% endfor %}</p>
+	<p class="text-break"><strong>Members</strong> {% for id, n in users.items() %}<a href="{{ url_for('admin.users_detail', user_id=id) }}">{{ n }}</a>{% if not loop.last %}, {% endif %}{% else %}none{% endfor %}</p>
 
-	<h4>IPs</h4>
-	<div class="table-responsive mb-3">
-		<table class="table dee-table table-sm">
-			<thead><tr><th>IP</th><th>First seen</th><th>Last seen</th></tr></thead>
-			<tbody>
-			{% for ip, w in ips %}<tr><td><a href="{{ url_for('admin.users_listing', field='ip', q=ip) }}">{{ ip }}</a></td><td>{{ w[0] }}</td><td>{{ w[1] }}</td></tr>
-			{% else %}<tr><td colspan="3" class="dee-empty">None</td></tr>{% endfor %}
-			</tbody>
-		</table>
-	</div>
+	<section class="dee-card mb-4">
+		<div class="dee-card-header"><h2>IP addresses</h2></div>
+		<div class="table-responsive border-0 mb-0">
+			<table class="table dee-table table-sm text-break">
+				<thead><tr><th>IP</th><th>First seen</th><th>Last seen</th></tr></thead>
+				<tbody>
+				{% for ip, w in ips %}<tr><td><a href="{{ url_for('admin.users_listing', field='ip', q=ip) }}">{{ ip }}</a></td><td>{{ w[0] }}</td><td>{{ w[1] }}</td></tr>
+				{% else %}<tr><td colspan="3" class="dee-empty text-left text-md-center py-3">None</td></tr>{% endfor %}
+				</tbody>
+			</table>
+		</div>
+	</section>
 
-	<h4>Events (UTC)</h4>
-	<div class="table-responsive mb-3">
-		<table class="table dee-table table-sm">
-			<thead><tr><th>Time</th><th>Event</th><th>Detail</th><th>User</th><th>IP</th></tr></thead>
-			<tbody>
-			{% for t, kind, detail, user, ip in events %}
-				<tr><td class="text-nowrap small">{{ t.strftime('%Y-%m-%d %H:%M:%S') if t else '' }}</td><td>{{ kind }}</td><td class="small">{{ detail }}</td><td>{{ user }}</td><td>{{ ip or '' }}</td></tr>
-			{% else %}<tr><td colspan="5" class="dee-empty">No activity</td></tr>{% endfor %}
-			</tbody>
-		</table>
-	</div>
+	<section class="dee-card mb-4">
+		<div class="dee-card-header"><h2>Events (UTC)</h2></div>
+		<div class="table-responsive border-0 mb-0">
+			<table class="table dee-table table-sm text-break">
+				<thead><tr><th>Time</th><th>Event</th><th>Detail</th><th>User</th><th>IP</th></tr></thead>
+				<tbody>
+				{% for t, kind, detail, user, ip in events %}
+					<tr><td class="text-nowrap small">{{ t.strftime('%Y-%m-%d %H:%M:%S') if t else '' }}</td><td>{{ kind }}</td><td class="small text-break">{{ detail }}</td><td>{{ user }}</td><td>{{ ip or '' }}</td></tr>
+				{% else %}<tr><td colspan="5" class="dee-empty text-left text-md-center py-3">No activity</td></tr>{% endfor %}
+				</tbody>
+			</table>
+		</div>
+	</section>
 	<p class="small text-muted">"ip seen" rows carry the last time DeeCTF saw that browser at the IP address. Only the first view of each challenge is recorded.</p>
 </div>
 {% endblock %}

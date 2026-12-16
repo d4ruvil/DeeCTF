@@ -12,84 +12,89 @@
   {% if msg %}<div class="alert alert-success">{{ msg }}</div>{% endif %}
   {% if err %}<div class="alert alert-danger">{{ err }}</div>{% endif %}
 
-  <form method="POST" class="dee-form-section mb-4">
-    <h2>Signup rules</h2>
-    <p class="text-muted">Choose a registration method and set limits for users and teams.</p>
+  <form method="POST" class="dee-card dee-card-body mb-4">
+    <h2 class="h4">Signup rules</h2>
+    <p class="text-muted">Signups above either limit go to the waitlist. Set a limit to 0 for unlimited registration.</p>
     <input type="hidden" name="nonce" value="{{ Session.nonce }}">
     <input type="hidden" name="action" value="settings">
-    <div class="form-row mb-2">
-      <div class="col-md-4"><label class="form-label">Mode</label>
-        <select aria-label="Registration mode" name="mode" class="form-control form-select">
-          <option value="open" {% if mode == 'open' %}selected{% endif %}>Open (anyone can register and play)</option>
-          <option value="approval" {% if mode == 'approval' %}selected{% endif %}>Approval (an admin approves each new account)</option>
+    <div class="form-row">
+      <div class="form-group col-xl-6"><label class="form-label" for="reg-mode">Mode</label>
+        <select aria-label="Registration mode" id="reg-mode" name="mode" class="form-control form-select">
+          <option value="open" {% if mode == 'open' %}selected{% endif %}>Open to everyone</option>
+          <option value="approval" {% if mode == 'approval' %}selected{% endif %}>Approval required</option>
           <option value="invite" {% if mode == 'invite' %}selected{% endif %}>Invite codes only</option>
         </select></div>
-      <div class="col-md-3"><label class="form-label">Max users (0 = no cap; now {{ users }})</label>
-        <input aria-label="Maximum users" name="max_users" type="number" min="0" class="form-control" value="{{ max_users }}"></div>
-      <div class="col-md-3"><label class="form-label">Max teams (0 = no cap; now {{ teams }})</label>
-        <input aria-label="Maximum teams" name="max_teams" type="number" min="0" class="form-control" value="{{ max_teams }}"></div>
+      <div class="form-group col-sm-6 col-xl-3"><label class="form-label" for="reg-max-users">Max users <small class="text-muted">({{ users }} registered)</small></label>
+        <input aria-label="Maximum users" id="reg-max-users" name="max_users" type="number" min="0" class="form-control" value="{{ max_users }}"></div>
+      <div class="form-group col-sm-6 col-xl-3"><label class="form-label" for="reg-max-teams">Max teams <small class="text-muted">({{ teams }} registered)</small></label>
+        <input aria-label="Maximum teams" id="reg-max-teams" name="max_teams" type="number" min="0" class="form-control" value="{{ max_teams }}"></div>
     </div>
-    <div class="form-check mb-2">
+    <div class="form-check mb-3">
       <input class="form-check-input" type="checkbox" id="autopromote" name="autopromote" {% if autopromote %}checked{% endif %}>
-      <label class="form-check-label" for="autopromote">Auto-promote from waitlist (oldest first, when a deleted, banned or hidden account or a raised cap frees room; promoted users are emailed if mail is set up)</label>
+      <label class="form-check-label" for="autopromote">Automatically promote the next person on the waitlist</label>
+      <small class="form-text">The oldest signup moves up when you raise a limit or delete, ban or hide an account. Promoted users receive an email if mail is configured.</small>
     </div>
-    <button class="btn btn-primary">Save</button>
+    <div class="dee-toolbar py-0">
+      <button class="btn btn-primary">Save rules</button>
+      <small class="text-muted">Make registration public in Config &rarr; Visibility. Add questions in <a href="{{ url_for('admin.config') }}#fields">Config &rarr; Custom Fields</a>.</small>
+    </div>
   </form>
-  <p class="text-muted mb-5">Signups over a cap go to the waitlist. Registration must also be public (Config &rarr; Visibility). Extra signup questions: <a href="{{ url_for('admin.config') }}#fields">Config &rarr; Custom Fields</a>.</p>
 
   {% for title, rows, what in [("Pending approval", pending, "pending"), ("Waitlist", waitlist, "waitlist")] %}
-  <h4>{{ title }} ({{ rows|length }})</h4>
-  <form method="POST" class="mb-5">
+  <form method="POST" class="dee-card mb-4">
+    <div class="dee-card-header"><h2>{{ title }} <span class="dee-badge is-muted">{{ rows|length }}</span></h2></div>
     <input type="hidden" name="nonce" value="{{ Session.nonce }}">
-    <div class="table-responsive mb-3">
+    <div class="table-responsive mb-0 border-0">
       <table class="table dee-table">
         <thead><tr><th style="width:30px"><input aria-label="Select all accounts" type="checkbox" onclick="this.closest('table').querySelectorAll('tbody input').forEach(c => c.checked = this.checked)"></th><th>User</th><th>Email</th><th>Reason</th><th>Signed up</th></tr></thead>
         <tbody>
         {% for r, u in rows %}
           <tr><td><input aria-label="Select account" type="checkbox" name="ids" value="{{ u.id }}"></td>
             <td><a href="{{ url_for('admin.users_detail', user_id=u.id) }}">{{ u.name }}</a></td><td>{{ u.email }}</td><td>{{ r.reason }}</td>
-            <td>{{ r.created.strftime('%Y-%m-%d %H:%M') if r.created }}</td></tr>
+            <td class="text-nowrap">{{ r.created.strftime('%Y-%m-%d %H:%M') if r.created }}</td></tr>
         {% else %}
-          <tr><td colspan="5" class="dee-empty">No accounts in this queue.</td></tr>
+          <tr><td colspan="5" class="dee-empty text-left text-md-center py-3">No accounts in this queue.</td></tr>
         {% endfor %}
         </tbody>
       </table>
     </div>
     {% if rows %}
-    <div class="dee-toolbar">
-      <button class="btn btn-success" name="action" value="approve">{{ 'Approve' if what == 'pending' else 'Promote' }} selected</button>
+    <div class="dee-card-footer dee-toolbar py-3 px-3">
+      <button class="btn btn-primary" name="action" value="approve">{{ 'Approve' if what == 'pending' else 'Promote' }} selected</button>
       <button class="btn btn-outline-danger" name="action" value="reject" onclick="return confirm('Delete the selected accounts?')">Reject (delete) selected</button>
     </div>
     {% endif %}
   </form>
   {% endfor %}
 
-  <h4>Invite codes</h4>
-  <div class="table-responsive mb-3">
-    <table class="table dee-table">
-      <thead><tr><th>Code</th><th class="num">Used</th><th>Expires</th><th></th></tr></thead>
-      <tbody>
-      {% for c in codes %}
-        <tr><td><code>{{ c.code }}</code>
-            {% if c.uses >= c.max_uses or (c.expires and c.expires < now) %}<span class="dee-badge is-muted">spent</span>{% endif %}</td>
-          <td class="num">{{ c.uses }} / {{ c.max_uses }}</td><td>{{ c.expires.strftime('%Y-%m-%d %H:%M UTC') if c.expires else 'never' }}</td>
-          <td><form method="POST" class="d-inline"><input type="hidden" name="nonce" value="{{ Session.nonce }}">
-            <input type="hidden" name="action" value="del_code"><input type="hidden" name="id" value="{{ c.id }}">
-            <button class="btn btn-sm btn-outline-danger">Delete</button></form></td></tr>
-      {% else %}
-        <tr><td colspan="4" class="dee-empty">No codes.</td></tr>
-      {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  <form method="POST" class="dee-toolbar form-inline">
-    <input type="hidden" name="nonce" value="{{ Session.nonce }}">
-    <input type="hidden" name="action" value="add_code">
-    <input aria-label="Invite code" name="code" class="form-control mr-2 me-2" placeholder="Code (empty = random)" maxlength="64">
-    <input aria-label="Maximum uses" name="max_uses" type="number" min="1" value="1" class="form-control mr-2 me-2" style="width:110px" title="Max uses">
-    <input aria-label="Expiration date in UTC" name="expires" type="date" class="form-control mr-2 me-2" title="Expires (end of day, UTC)">
-    <button class="btn btn-primary">Create code</button>
-  </form>
-  <p class="text-muted small mt-2">Share a link like <code>{{ url_for('auth.register', invite='CODE', _external=True) }}</code> to pre-fill the code.</p>
+  <section class="dee-card mb-4">
+    <div class="dee-card-header"><h2>Invite codes</h2></div>
+    <div class="table-responsive mb-0 border-0">
+      <table class="table dee-table">
+        <thead><tr><th>Code</th><th class="num">Used</th><th>Expires</th><th></th></tr></thead>
+        <tbody>
+        {% for c in codes %}
+          <tr><td><code>{{ c.code }}</code>
+              {% if c.uses >= c.max_uses or (c.expires and c.expires < now) %}<span class="dee-badge is-muted">spent</span>{% endif %}</td>
+            <td class="num text-nowrap">{{ c.uses }} / {{ c.max_uses }}</td><td>{{ c.expires.strftime('%Y-%m-%d %H:%M UTC') if c.expires else 'never' }}</td>
+            <td class="text-right"><form method="POST" class="d-inline"><input type="hidden" name="nonce" value="{{ Session.nonce }}">
+              <input type="hidden" name="action" value="del_code"><input type="hidden" name="id" value="{{ c.id }}">
+              <button class="btn btn-sm btn-outline-danger">Delete</button></form></td></tr>
+        {% else %}
+          <tr><td colspan="4" class="dee-empty text-left text-md-center py-3">No codes.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <form method="POST" class="dee-card-footer dee-toolbar py-3 align-items-end px-3">
+      <input type="hidden" name="nonce" value="{{ Session.nonce }}">
+      <input type="hidden" name="action" value="add_code">
+      <label class="flex-grow-1 mb-0">Invite code<input aria-label="Invite code" name="code" class="form-control mt-1" placeholder="Code (empty = random)" maxlength="64"></label>
+      <label class="mb-0">Max uses<input aria-label="Maximum uses" name="max_uses" type="number" min="1" value="1" class="form-control mt-1" style="width:110px" title="Max uses"></label>
+      <label class="mb-0">Expires (UTC)<input aria-label="Expiration date in UTC" name="expires" type="date" class="form-control mt-1" title="Expires (end of day, UTC)"></label>
+      <button class="btn btn-primary">Create code</button>
+    </form>
+    <p class="text-muted small px-3 text-break">Share a link like <code>{{ url_for('auth.register', invite='CODE', _external=True) }}</code> to pre-fill the code.</p>
+  </section>
 </div>
 {% endblock %}

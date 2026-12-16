@@ -14,84 +14,97 @@
 	{% if msg %}<div class="alert alert-success">{{ msg }}</div>{% endif %}
 	{% if err %}<div class="alert alert-danger">{{ err }}</div>{% endif %}
 
-	<form method="POST" class="dee-form-section mb-4">
-		<h2>Solve bonuses</h2>
-		<p class="text-muted">Choose which finishes earn bonus points and where to announce them.</p>
-		<input type="hidden" name="nonce" value="{{ Session.nonce }}">
-		<input type="hidden" name="action" value="settings">
-		<div class="custom-control custom-switch mb-3">
-			<input type="checkbox" class="custom-control-input" id="b-en" name="enabled" {% if on(conf.blood_enabled) %}checked{% endif %}>
-			<label class="custom-control-label" for="b-en"><b>Enable first blood</b> (track places, give bonuses, announce)</label>
-		</div>
-		<div class="form-group">
-			<label for="b-base">Bonus based on</label>
-			<select id="b-base" name="base" class="form-control w-auto">
-				<option value="initial" {% if conf.blood_base != 'current' %}selected{% endif %}>Initial value (default)</option>
-				<option value="current" {% if conf.blood_base == 'current' %}selected{% endif %}>Current value at solve time</option>
-			</select>
-			<small class="text-muted">Dynamic challenges: "current" is the decayed value the solver saw, recomputed from the number of earlier counted solves. Static challenges: same either way.</small>
-		</div>
-		<label>Bonus as % of that value <small class="text-muted">(0 = no award, still announced)</small></label>
-		<div class="form-row mb-3">
-			{% for i, label in [(1, '1st'), (2, '2nd'), (3, '3rd')] %}
-			<div class="col-2"><div class="input-group">
-				<div class="input-group-prepend"><span class="input-group-text">{{ label }}</span></div>
-				<input aria-label="Bonus percentage" type="number" min="0" max="1000" class="form-control" name="pct{{ i }}" value="{{ conf['blood_pct%d' % i] }}">
-				<div class="input-group-append"><span class="input-group-text">%</span></div>
-			</div></div>
-			{% endfor %}
-		</div>
-
-		<h5>Announcements</h5>
-		<div class="form-group">
-			<label for="b-dc">Discord webhook URL</label>
-			<input id="b-dc" name="discord" class="form-control" value="{{ conf.blood_discord }}" placeholder="https://discord.com/api/webhooks/...">
-		</div>
-		<div class="form-row">
-			<div class="form-group col-md-8">
-				<label for="b-tt">Telegram bot token</label>
-				<input id="b-tt" name="tg_token" type="password" autocomplete="off" class="form-control" value="{{ conf.blood_tg_token }}">
+	<form method="POST" class="dee-card mb-4">
+		<div class="dee-card-body">
+			<h2 class="h4">Solve bonuses</h2>
+			<p class="text-muted">Choose which finishes earn bonus points and where to announce them.</p>
+			<input type="hidden" name="nonce" value="{{ Session.nonce }}">
+			<input type="hidden" name="action" value="settings">
+			<div class="custom-control custom-switch mb-3">
+				<input type="checkbox" class="custom-control-input" id="b-en" name="enabled" {% if on(conf.blood_enabled) %}checked{% endif %}>
+				<label class="custom-control-label" for="b-en"><b>Enable first blood</b></label>
 			</div>
-			<div class="form-group col-md-4">
-				<label for="b-tc">Telegram chat id</label>
-				<input id="b-tc" name="tg_chat" class="form-control" value="{{ conf.blood_tg_chat }}">
+			<div class="form-row">
+				<div class="form-group col-xl-4">
+					<label for="b-base">Bonus based on</label>
+					<select id="b-base" name="base" class="form-control">
+						<option value="initial" {% if conf.blood_base != 'current' %}selected{% endif %}>Initial value (default)</option>
+						<option value="current" {% if conf.blood_base == 'current' %}selected{% endif %}>Current value at solve time</option>
+					</select>
+				</div>
+				<div class="col-xl-8">
+					<div class="mb-2 font-weight-bold">Bonus by place <small class="text-muted">0% still announces the solve.</small></div>
+					<div class="form-row mb-3">
+						{% for i, label in [(1, '1st'), (2, '2nd'), (3, '3rd')] %}
+						<div class="col-sm-4 mb-2 mb-sm-0"><label class="input-group mb-0">
+							<span class="sr-only">Bonus percentage for</span>
+							<span class="input-group-prepend"><span class="input-group-text">{{ label }}</span></span>
+							<input type="number" min="0" max="1000" class="form-control" name="pct{{ i }}" value="{{ conf['blood_pct%d' % i] }}">
+							<span class="input-group-append"><span class="input-group-text">%</span></span>
+						</label></div>
+						{% endfor %}
+					</div>
+
+				</div>
+			</div>
+			<p class="small text-muted mb-0">For dynamic challenges, the current value reflects earlier counted solves. Static challenges use the same value either way.</p>
+		</div>
+		<div class="dee-card-body border-top">
+			<h2 class="h4 mb-3">Announcements</h2>
+			<div class="form-group">
+				<label for="b-dc">Discord webhook URL</label>
+				<input id="b-dc" name="discord" class="form-control" value="{{ conf.blood_discord }}" placeholder="https://discord.com/api/webhooks/...">
+			</div>
+			<div class="form-row">
+				<div class="form-group col-md-8">
+					<label for="b-tt">Telegram bot token</label>
+					<input id="b-tt" name="tg_token" type="password" autocomplete="off" class="form-control" value="{{ conf.blood_tg_token }}">
+				</div>
+				<div class="form-group col-md-4">
+					<label for="b-tc">Telegram chat id</label>
+					<input id="b-tc" name="tg_chat" class="form-control" value="{{ conf.blood_tg_chat }}">
+				</div>
+			</div>
+			<div class="custom-control custom-checkbox">
+				<input type="checkbox" class="custom-control-input" id="b-all" name="announce_all" {% if on(conf.blood_announce_all) %}checked{% endif %}>
+				<label class="custom-control-label" for="b-all">Also announce 2nd and 3rd blood</label>
+			</div>
+			<div class="custom-control custom-checkbox mt-1">
+				<input type="checkbox" class="custom-control-input" id="b-nt" name="notify" {% if on(conf.blood_notify) %}checked{% endif %}>
+				<label class="custom-control-label" for="b-nt">Also post a DeeCTF notification to players</label>
 			</div>
 		</div>
-		<div class="custom-control custom-checkbox">
-			<input type="checkbox" class="custom-control-input" id="b-all" name="announce_all" {% if on(conf.blood_announce_all) %}checked{% endif %}>
-			<label class="custom-control-label" for="b-all">Also announce 2nd and 3rd blood</label>
-		</div>
-		<div class="custom-control custom-checkbox mb-3">
-			<input type="checkbox" class="custom-control-input" id="b-nt" name="notify" {% if on(conf.blood_notify) %}checked{% endif %}>
-			<label class="custom-control-label" for="b-nt">Also post a DeeCTF notification to players</label>
-		</div>
-		<button class="btn btn-success">Save</button>
+		<div class="dee-card-footer"><button class="btn btn-primary">Save settings</button></div>
 	</form>
 
-	<form method="POST" class="d-inline">
-		<input type="hidden" name="nonce" value="{{ Session.nonce }}">
-		<input type="hidden" name="action" value="test">
-		<button class="btn btn-outline-secondary">Send test message</button>
-	</form>
-	<form method="POST" class="d-inline" onsubmit="return confirm('Rebuild all blood awards from the current solves?')">
-		<input type="hidden" name="nonce" value="{{ Session.nonce }}">
-		<input type="hidden" name="action" value="recalc">
-		<button class="btn btn-outline-primary">Recalculate</button>
-	</form>
-	<p class="text-muted small mt-2">Awards are rebuilt automatically when you save here, delete a submission, user, team or award, or hide/ban an account from the admin panel. Recalculate is a manual fallback (e.g. after direct database edits). Rebuilds never post announcements. When disabled, they remove all blood awards.</p>
-
-	<h4 class="mt-4">Current bloods</h4>
-	<div class="table-responsive mb-3">
-		<table class="table dee-table table-sm">
-			<thead><tr><th>Challenge</th><th class="num">Place</th><th>By</th><th class="num">Bonus</th></tr></thead>
-			<tbody>
-			{% for r in rows %}
-				<tr><td>{{ r.chal }}</td><td class="num">{{ r.place }}</td><td>{{ r.who }}</td><td class="num">{{ r.value }}</td></tr>
-			{% else %}
-				<tr><td colspan="4" class="dee-empty">None yet.</td></tr>
-			{% endfor %}
-			</tbody>
-		</table>
+	<div class="dee-toolbar py-0">
+		<form method="POST" class="d-inline">
+			<input type="hidden" name="nonce" value="{{ Session.nonce }}">
+			<input type="hidden" name="action" value="test">
+			<button class="btn btn-outline-secondary">Send test message</button>
+		</form>
+		<form method="POST" class="d-inline" onsubmit="return confirm('Rebuild all blood awards from the current solves?')">
+			<input type="hidden" name="nonce" value="{{ Session.nonce }}">
+			<input type="hidden" name="action" value="recalc">
+			<button class="btn btn-outline-secondary">Recalculate</button>
+		</form>
 	</div>
+	<p class="text-muted small mt-2 mb-4">Awards are rebuilt automatically when you save here, delete a submission, user, team or award, or hide/ban an account from the admin panel. Recalculate is a manual fallback (e.g. after direct database edits). Rebuilds never post announcements. When disabled, they remove all blood awards.</p>
+
+	<section class="dee-card mb-4">
+		<div class="dee-card-header"><h2>Current awards</h2></div>
+		<div class="table-responsive border-0 mb-0">
+			<table class="table dee-table table-sm">
+				<thead><tr><th>Challenge</th><th class="num">Place</th><th>By</th><th class="num">Bonus</th></tr></thead>
+				<tbody>
+				{% for r in rows %}
+					<tr><td>{{ r.chal }}</td><td class="num">{{ r.place }}</td><td>{{ r.who }}</td><td class="num">{{ r.value }}</td></tr>
+				{% else %}
+					<tr><td colspan="4" class="dee-empty text-left text-md-center py-3">None yet.</td></tr>
+				{% endfor %}
+				</tbody>
+			</table>
+		</div>
+	</section>
 </div>
 {% endblock %}

@@ -8,120 +8,135 @@
 			<p class="dee-page-sub">Review each incident before making a decision. No account is banned automatically.</p>
 		</div>
 		<div class="dee-page-actions">
-			<a class="btn btn-primary btn-sm" href="{{ url_for('anticheat.index', scan=1, **args) }}">Scan now</a>
-			<a class="btn btn-outline-secondary btn-sm" href="{{ url_for('anticheat.export', **args) }}">Export CSV</a>
-			<a class="btn btn-outline-secondary btn-sm" href="{{ url_for('anticheat.compare') }}">Compare two accounts</a>
+			<a class="btn btn-primary" href="{{ url_for('anticheat.index', scan=1, **args) }}">Scan now</a>
+			<a class="btn btn-outline-secondary" href="{{ url_for('anticheat.export', **args) }}">Export CSV</a>
+			<a class="btn btn-outline-secondary" href="{{ url_for('anticheat.compare') }}">Compare accounts</a>
 		</div>
 	</div>
 </div>
 
 <div class="container-fluid pb-5">
-	<div class="mb-3">
-		<span class="text-muted small">Results are cached for one minute. Scan now runs every detector again.</span>
-	</div>
+	<section class="dee-card mb-3">
+		<div class="dee-card-header">
+			<h2>Incidents</h2>
+			<span class="text-muted small">Results are cached for one minute. Scan now runs every detector again.</span>
+		</div>
 
-	<div class="dee-toolbar">
-		<a class="dee-badge badge-{{ 'dark' if not args.get('type') else 'light' }} p-2" href="{{ url_for('anticheat.index', status=args.get('status', '')) }}">All {{ total }}</a>
-		{% for t, label in types.items() %}
-		<a class="dee-badge badge-{{ 'dark' if args.get('type') == t else 'light' }} p-2" href="{{ url_for('anticheat.index', type=t, status=args.get('status', '')) }}">{{ label }} {{ counts.get(t, 0) }}</a>
-		{% endfor %}
-	</div>
-
-	<form method="GET" class="dee-toolbar form-inline mb-3">
-		<select aria-label="Status" name="status" class="form-control form-control-sm mr-2">
-			<option value="">any status</option>
-			{% for s in ['pending', 'confirmed', 'dismissed'] %}<option {% if args.get('status') == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
-		</select>
-		<select aria-label="Type" name="type" class="form-control form-control-sm mr-2">
-			<option value="">any type</option>
-			{% for t, label in types.items() %}<option value="{{ t }}" {% if args.get('type') == t %}selected{% endif %}>{{ label }}</option>{% endfor %}
-		</select>
-		<select aria-label="Severity" name="severity" class="form-control form-control-sm mr-2">
-			<option value="">any severity</option>
-			{% for s in ['high', 'med', 'low'] %}<option {% if args.get('severity') == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
-		</select>
-		<select aria-label="Sort by" name="sort" class="form-control form-control-sm mr-2">
-			{% for s in ['time', 'severity', 'type'] %}<option {% if args.get('sort') == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
-		</select>
-		<button class="btn btn-sm btn-outline-primary">Filter</button>
-	</form>
-
-	<div class="table-responsive mb-3">
-		<table class="table dee-table table-sm">
-			<thead><tr><th>Time (UTC)</th><th>Type</th><th>Sev.</th><th>Accounts</th><th>Evidence</th><th>Status</th><th style="width:330px">Decision</th></tr></thead>
-			<tbody>
-			{% for i in rows %}
-				<tr>
-					<td class="text-nowrap small">{{ i.time.strftime('%Y-%m-%d %H:%M:%S') if i.time else '' }}</td>
-					<td class="small">{{ types[i.type] }}</td>
-					<td><span class="dee-badge is-{{ {'high': 'danger', 'med': 'warning', 'low': 'secondary'}[i.severity] }}">{{ i.severity }}</span></td>
-					<td class="small">{% for id, name in i.accounts %}<a href="{{ url_for('anticheat.account', acc=id) }}">{{ name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</td>
-					<td class="small">{{ i.text }}<br>{% for label, url in i.links %}<a href="{{ url }}">{{ label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</td>
-					<td><span class="dee-badge is-{{ {'pending': 'info', 'confirmed': 'danger', 'dismissed': 'secondary'}[i.status] }}">{{ i.status }}</span></td>
-					<td>
-						<form method="POST" class="form-inline">
-							<input type="hidden" name="nonce" value="{{ Session.nonce }}">
-							<input type="hidden" name="action" value="case"><input type="hidden" name="key" value="{{ i.key }}">
-							<input aria-label="Review note" name="note" value="{{ i.note }}" class="form-control form-control-sm mr-1" placeholder="note" maxlength="5000" style="width:120px">
-							<button name="status" value="confirmed" class="btn btn-sm btn-outline-danger mr-1">Confirm</button>
-							<button name="status" value="dismissed" class="btn btn-sm btn-outline-secondary mr-1">Dismiss</button>
-							<button name="status" value="{{ i.status }}" class="btn btn-sm btn-outline-primary">Save</button>
-						</form>
-					</td>
-				</tr>
-			{% else %}
-				<tr><td colspan="7" class="dee-empty">No incidents.</td></tr>
+		<div class="dee-toolbar px-3 pt-3 pb-0">
+			<a class="dee-badge text-nowrap bg-{{ 'dark' if not args.get('type') else 'light' }} p-2" href="{{ url_for('anticheat.index', status=args.get('status', '')) }}">All <b class="ml-1">{{ total }}</b></a>
+			{% for t, label in types.items() %}
+			<a class="dee-badge text-nowrap bg-{{ 'dark' if args.get('type') == t else 'light' }} p-2" href="{{ url_for('anticheat.index', type=t, status=args.get('status', '')) }}">{{ label }} <b class="ml-1">{{ counts.get(t, 0) }}</b></a>
 			{% endfor %}
-			</tbody>
-		</table>
-	</div>
+		</div>
 
-	<form method="POST" class="dee-form-section mb-4">
-		<h2>Detection settings</h2>
+		<form method="GET" class="dee-toolbar form-inline px-3 py-3">
+			<select aria-label="Status" name="status" class="form-control mw-100">
+				<option value="">Any status</option>
+				{% for s in ['pending', 'confirmed', 'dismissed'] %}<option {% if args.get('status') == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+			</select>
+			<select aria-label="Type" name="type" class="form-control mw-100">
+				<option value="">Any type</option>
+				{% for t, label in types.items() %}<option value="{{ t }}" {% if args.get('type') == t %}selected{% endif %}>{{ label }}</option>{% endfor %}
+			</select>
+			<select aria-label="Severity" name="severity" class="form-control mw-100">
+				<option value="">Any severity</option>
+				{% for s in ['high', 'med', 'low'] %}<option {% if args.get('severity') == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+			</select>
+			<select aria-label="Sort by" name="sort" class="form-control mw-100">
+				{% for s in ['time', 'severity', 'type'] %}<option {% if args.get('sort') == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+			</select>
+			<button class="btn btn-outline-primary">Filter</button>
+		</form>
+	</section>
+
+	{% for i in rows %}
+	<article class="dee-card mb-3">
+		<div class="dee-card-header">
+			<div class="dee-toolbar py-0 align-items-center">
+				<h2 class="text-nowrap">{{ types[i.type] }}</h2>
+				<span class="dee-badge text-nowrap is-{{ {'high': 'danger', 'med': 'warning', 'low': 'secondary'}[i.severity] }}">{{ i.severity }} severity</span>
+				<span class="dee-badge text-nowrap is-{{ {'pending': 'info', 'confirmed': 'danger', 'dismissed': 'secondary'}[i.status] }}">{{ i.status }}</span>
+			</div>
+			<span class="small text-muted text-nowrap">{{ i.time.strftime('%Y-%m-%d %H:%M:%S') if i.time else '' }} UTC</span>
+		</div>
+		<div class="dee-card-body text-break">
+			<div class="row">
+				<div class="col-md-4 mb-3 mb-md-0">
+					<h3 class="h6">Accounts</h3>
+					{% for id, name in i.accounts %}<a href="{{ url_for('anticheat.account', acc=id) }}">{{ name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+				</div>
+				<div class="col-md-8">
+					<h3 class="h6">Evidence</h3>
+					<p class="mb-2">{{ i.text }}</p>
+					<div class="small">{% for label, url in i.links %}<a href="{{ url }}">{{ label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</div>
+				</div>
+			</div>
+		</div>
+		<form method="POST" class="dee-card-footer dee-toolbar py-3 px-3">
+			<input type="hidden" name="nonce" value="{{ Session.nonce }}">
+			<input type="hidden" name="action" value="case"><input type="hidden" name="key" value="{{ i.key }}">
+			<label class="flex-grow-1 mb-0">Review note
+				<input aria-label="Review note" name="note" value="{{ i.note }}" class="form-control mt-1" placeholder="Add a note" maxlength="5000">
+			</label>
+			<div class="dee-page-actions align-self-end">
+				<button name="status" value="confirmed" class="btn btn-outline-danger px-2">Confirm</button>
+				<button name="status" value="dismissed" class="btn btn-outline-secondary px-2">Dismiss</button>
+				<button name="status" value="{{ i.status }}" class="btn btn-primary px-2">Save note</button>
+			</div>
+		</form>
+	</article>
+	{% else %}
+	<div class="dee-card dee-empty mb-3">No incidents.</div>
+	{% endfor %}
+
+	<form method="POST" class="dee-card dee-card-body mt-4">
+		<h2 class="h4">Detection settings</h2>
 		<p class="text-muted">Set thresholds for incidents and exclude shared networks.</p>
 		<input type="hidden" name="nonce" value="{{ Session.nonce }}">
 		<input type="hidden" name="action" value="settings">
 		<div class="form-row">
-			<div class="form-group col-md-3">
-				<label>Too-fast solve (seconds)</label>
-				<input aria-label="Fast solve threshold in seconds" name="fast_seconds" type="number" min="1" value="{{ cfg.fast_seconds }}" class="form-control">
+			<div class="form-group col-sm-6 col-xl-3">
+				<label for="ac-fast-seconds">Solve time (seconds)</label>
+				<input aria-label="Fast solve threshold in seconds" id="ac-fast-seconds" name="fast_seconds" type="number" min="1" value="{{ cfg.fast_seconds }}" class="form-control">
 				<small class="text-muted">For a challenge worth the median points; scaled by its value. Below-median challenges are ignored.</small>
 			</div>
-			<div class="form-group col-md-3">
-				<label>Shared IP: min accounts</label>
-				<input aria-label="Minimum accounts per shared IP" name="ip_min" type="number" min="2" value="{{ cfg.ip_min }}" class="form-control">
+			<div class="form-group col-sm-6 col-xl-3">
+				<label for="ac-ip-min">Min. accounts per IP</label>
+				<input aria-label="Minimum accounts per shared IP" id="ac-ip-min" name="ip_min" type="number" min="2" value="{{ cfg.ip_min }}" class="form-control">
 			</div>
-			<div class="form-group col-md-6">
-				<label>Ignore IPs</label>
-				<textarea aria-label="IPs to ignore" name="ignore_ips" rows="2" class="form-control" placeholder="203.0.113.7 10.0.0.0/8">{{ cfg.ignore_ips }}</textarea>
+			<div class="form-group col-xl-6">
+				<label for="ac-ignore-ips">Ignore IPs</label>
+				<textarea aria-label="IPs to ignore" id="ac-ignore-ips" name="ignore_ips" rows="2" class="form-control" placeholder="203.0.113.7 10.0.0.0/8">{{ cfg.ignore_ips }}</textarea>
 				<small class="text-muted">IPs or CIDR ranges (e.g. the college NAT), space, comma or newline separated.</small>
 			</div>
 		</div>
 		<div class="form-row">
-			<div class="form-group col-md-2">
-				<label>Hint farming: unlocks</label>
-				<input aria-label="Minimum hint unlocks" name="hint_min" type="number" min="2" value="{{ cfg.hint_min }}" class="form-control">
+			<div class="col-12"><h3 class="h6">Hint farming</h3></div>
+			<div class="form-group col-sm-6">
+				<label for="ac-hint-min">Hint unlocks</label>
+				<input aria-label="Minimum hint unlocks" id="ac-hint-min" name="hint_min" type="number" min="2" value="{{ cfg.hint_min }}" class="form-control">
 			</div>
-			<div class="form-group col-md-2">
-				<label>... within minutes</label>
-				<input aria-label="Hint unlock interval in minutes" name="hint_minutes" type="number" min="1" value="{{ cfg.hint_minutes }}" class="form-control">
+			<div class="form-group col-sm-6">
+				<label for="ac-hint-minutes">Interval (minutes)</label>
+				<input aria-label="Hint unlock interval in minutes" id="ac-hint-minutes" name="hint_minutes" type="number" min="1" value="{{ cfg.hint_minutes }}" class="form-control">
 			</div>
-			<div class="form-group col-md-3">
-				<label>Same wrong flag: min length</label>
-				<input aria-label="Minimum incorrect flag length" name="wrong_min_len" type="number" min="1" value="{{ cfg.wrong_min_len }}" class="form-control">
+			<div class="col-12"><h3 class="h6">Repeated wrong flags</h3></div>
+			<div class="form-group col-md-4">
+				<label for="ac-wrong-min-len">Min. flag length</label>
+				<input aria-label="Minimum incorrect flag length" id="ac-wrong-min-len" name="wrong_min_len" type="number" min="1" value="{{ cfg.wrong_min_len }}" class="form-control">
 				<small class="text-muted">Shorter answers are typos or "test".</small>
 			</div>
-			<div class="form-group col-md-2">
-				<label>... min accounts</label>
-				<input aria-label="Minimum accounts with the same incorrect flag" name="wrong_min_accs" type="number" min="2" value="{{ cfg.wrong_min_accs }}" class="form-control">
+			<div class="form-group col-md-4">
+				<label for="ac-wrong-min-accs">Min. accounts</label>
+				<input aria-label="Minimum accounts with the same incorrect flag" id="ac-wrong-min-accs" name="wrong_min_accs" type="number" min="2" value="{{ cfg.wrong_min_accs }}" class="form-control">
 			</div>
-			<div class="form-group col-md-2">
-				<label>... max accounts</label>
-				<input aria-label="Maximum accounts with the same incorrect flag" name="wrong_max_accs" type="number" min="2" value="{{ cfg.wrong_max_accs }}" class="form-control">
-				<small class="text-muted">More = a common mistake.</small>
+			<div class="form-group col-md-4">
+				<label for="ac-wrong-max-accs">Max. accounts</label>
+				<input aria-label="Maximum accounts with the same incorrect flag" id="ac-wrong-max-accs" name="wrong_max_accs" type="number" min="2" value="{{ cfg.wrong_max_accs }}" class="form-control">
+				<small class="text-muted">Higher counts suggest a common mistake.</small>
 			</div>
 		</div>
-		<button class="btn btn-primary btn-sm">Save settings</button>
+		<button class="btn btn-primary">Save settings</button>
 	</form>
 </div>
 {% endblock %}

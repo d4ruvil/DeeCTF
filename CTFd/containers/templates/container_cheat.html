@@ -6,37 +6,39 @@
 
 {% block panel %}
 
+	<section class="dee-card mb-4">
+	<div class="dee-card-header"><h2>Flag reuse</h2><small class="text-muted">Refreshes every 30 seconds</small></div>
 	{% if cheat_logs and cheat_logs|length > 0 %}
-	<div class="alert alert-warning">
-		<strong>Warning:</strong> {{ cheat_logs|length }} flag sharing attempt(s) detected
+	<div class="text-warning mx-3 mt-3 mb-2">
+		<strong>{{ cheat_logs|length }}</strong> suspected flag sharing attempts
 	</div>
 
-	<div class="table-responsive mb-3">
+	<div class="table-responsive mb-0 border-0">
 		<table class="table dee-table">
 			<thead>
 				<tr>
-					<th class="text-center">Time</th>
-					<th class="text-center">Challenge</th>
-					<th class="text-center">Flag Hash</th>
-					<th class="text-center">Original Owner</th>
-					<th class="text-center">Second Submitter</th>
+					<th class="text-left">Time</th>
+					<th class="text-left">Challenge</th>
+					<th class="text-left">Flag hash</th>
+					<th class="text-left">Original owner</th>
+					<th class="text-left">Second submitter</th>
 				</tr>
 			</thead>
 			<tbody>
 				{% for log in cheat_logs %}
 				<tr>
-					<td class="text-center">
+					<td class="text-nowrap">
 						{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') if log.timestamp else 'N/A' }}
 					</td>
-					<td class="text-center">
+					<td class="text-left">
 						<a href="{{ url_for('admin.challenges_detail', challenge_id=log.challenge_id) }}">
 							{{ log.challenge.name if log.challenge else 'Challenge #' ~ log.challenge_id }}
 						</a>
 					</td>
-					<td class="text-center">
+					<td class="text-nowrap">
 						<code>{{ log.submitted_flag_hash[:20] }}...</code>
 					</td>
-					<td class="text-center">
+					<td class="text-left">
 						{% if log.owner_team %}
 							<a href="{{ url_for('admin.teams_detail', team_id=log.owner_team.id) }}">
 								<i class="fas fa-users"></i> {{ log.owner_team.name }}
@@ -49,7 +51,7 @@
 							Account #{{ log.flag_owner_account_id if log.flag_owner_account_id else 'N/A' }}
 						{% endif %}
 					</td>
-					<td class="text-center">
+					<td class="text-left">
 						{% if log.submitter_team %}
 							<a href="{{ url_for('admin.teams_detail', team_id=log.submitter_team.id) }}">
 								<i class="fas fa-users"></i> {{ log.submitter_team.name }}
@@ -72,6 +74,7 @@
 		No flag sharing events detected.
 	</div>
 	{% endif %}
+	</section>
 {% include "config/container_status.html" %}
 
 {% endblock %}

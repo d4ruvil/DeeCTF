@@ -229,47 +229,37 @@
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
 </head>
 <body>
-<div class="layout">
-
-  <!-- ------------------------------------------------------------ sidebar -->
-  <aside class="sidebar">
+<div class="main">
+  <header class="card">
     <div class="brand">
       <h1>Containers</h1>
       <p>Challenge instance console</p>
     </div>
-
-    <nav class="nav">
-      <template x-for="tab in tabs" :key="tab.id">
-        <button :class="{ active: tab.id === current }" @click="go(tab.id)">
-          <span x-text="tab.label"></span>
-          <span class="count" x-show="tab.count !== undefined && tab.count !== null"
-                x-text="tab.count"></span>
-        </button>
-      </template>
-    </nav>
-
-    <div class="sidebar-foot">
-      <div><span class="dot" :class="health.connected ? 'up' : 'down'"></span>
-        <span x-text="health.connected ? 'Docker connected' : 'Docker unreachable'"></span>
+    <nav class="nav" aria-label="Container management">
+      <div class="toolbar">
+        <template x-for="tab in tabs" :key="tab.id">
+          <button :class="{ active: tab.id === current }" @click="go(tab.id)">
+            <span x-text="tab.label"></span>
+            <span class="count" x-show="tab.count !== undefined && tab.count !== null"
+                  x-text="tab.count"></span>
+          </button>
+        </template>
       </div>
-      <div style="margin-top:4px" x-show="health.version" x-text="'v' + (health.version || '')"></div>
-      <div style="margin-top:8px"><a href="/admin/containers/dashboard">Classic view →</a></div>
-    </div>
-  </aside>
+    </nav>
+  </header>
 
-  <!-- --------------------------------------------------------------- main -->
   <div class="main">
-    <header class="topbar">
-      <h2 x-text="tabs.find(t => t.id === current)?.label || ''"></h2>
-      <div class="spacer"></div>
-      <span class="badge" :class="health.connected ? 'running' : 'error'"
-            x-text="health.connected ? 'Docker OK' : 'Docker down'"></span>
-      <button class="btn sm" @click="refresh()" :disabled="loading">
-        <span x-text="loading ? 'Loading…' : 'Refresh'"></span>
-      </button>
-    </header>
-
     <div class="content">
+      <header class="toolbar">
+        <h2 x-text="tabs.find(t => t.id === current)?.label || ''"></h2>
+        <a href="/admin/containers/dashboard">Classic view</a>
+        <span x-show="health.version" x-text="'v' + (health.version || '')"></span>
+        <span class="badge" :class="health.connected ? 'running' : 'error'"
+              x-text="health.connected ? 'Docker OK' : 'Docker down'"></span>
+        <button class="btn sm" @click="refresh()" :disabled="loading">
+          <span x-text="loading ? 'Loading…' : 'Refresh'"></span>
+        </button>
+      </header>
 
       <!-- ==================================================== INSTANCES -->
       <section x-show="current === 'instances'" x-cloak>
@@ -284,8 +274,8 @@
 
         <div class="toolbar">
           <div class="field">
-            <label>Status</label>
-            <select x-model="filters.status" @change="loadInstances()">
+            <label for="console-filters-status">Status</label>
+            <select x-model="filters.status" id="console-filters-status" @change="loadInstances()">
               <option value="">All</option>
               <option value="running">Running</option>
               <option value="provisioning">Provisioning</option>
@@ -295,12 +285,12 @@
             </select>
           </div>
           <div class="field">
-            <label>Challenge ID</label>
-            <input type="number" x-model="filters.challenge_id" @change="loadInstances()" placeholder="any">
+            <label for="console-filters-challenge_id">Challenge ID</label>
+            <input type="number" x-model="filters.challenge_id" id="console-filters-challenge_id" @change="loadInstances()" placeholder="any">
           </div>
           <div class="field">
-            <label>Limit</label>
-            <select x-model.number="filters.limit" @change="loadInstances()">
+            <label for="console-filters-limit">Limit</label>
+            <select x-model.number="filters.limit" id="console-filters-limit" @change="loadInstances()">
               <option :value="25">25</option>
               <option :value="50">50</option>
               <option :value="100">100</option>
@@ -326,7 +316,7 @@
             <table>
               <thead>
                 <tr>
-                  <th style="width:34px"><input type="checkbox" @change="toggleAll($event)"></th>
+                  <th style="width:34px"><input aria-label="Select all instances" type="checkbox" @change="toggleAll($event)"></th>
                   <th>Challenge</th>
                   <th>Account</th>
                   <th>Status</th>
@@ -340,7 +330,7 @@
               <tbody>
                 <template x-for="row in instances" :key="row.id">
                   <tr>
-                    <td><input type="checkbox" :value="row.id" x-model.number="selected"></td>
+                    <td><input aria-label="Select instance" type="checkbox" :value="row.id" x-model.number="selected"></td>
                     <td>
                       <a :href="`/admin/challenges/${row.challenge_id}`" x-text="row.challenge_name"></a>
                     </td>
@@ -386,6 +376,10 @@
           <div class="card">
             <div class="card-head"><h3>Docker</h3></div>
             <div class="card-body mono" style="color:var(--muted)">
+              <div>
+                <span class="dot" :class="health.connected ? 'up' : 'down'"></span>
+                <span x-text="health.connected ? 'Docker connected' : 'Docker unreachable'"></span>
+              </div>
               <div>socket: <span x-text="health.socket || '—'"></span></div>
               <div>version: <span x-text="health.version || '—'"></span></div>
               <div x-show="health.server_info">
@@ -405,34 +399,34 @@
           <div class="card-body">
             <div class="grid-2">
               <div class="field">
-                <label>Connection type</label>
-                <select x-model="config.docker_type">
+                <label for="console-config-docker_type">Connection type</label>
+                <select x-model="config.docker_type" id="console-config-docker_type">
                   <option value="local">Local socket</option>
                   <option value="ssh">Remote over SSH</option>
                 </select>
               </div>
               <div class="field">
-                <label>Docker socket / base URL</label>
-                <input type="text" x-model="config.docker_socket">
+                <label for="console-config-docker_socket">Docker socket / base URL</label>
+                <input type="text" x-model="config.docker_socket" id="console-config-docker_socket">
                 <div class="hint">unix://var/run/docker.sock for the local daemon</div>
               </div>
             </div>
             <div class="grid-2" x-show="config.docker_type === 'ssh'">
               <div class="field">
-                <label>SSH host</label>
-                <input type="text" x-model="config.ssh_hostname">
+                <label for="console-config-ssh_hostname">SSH host</label>
+                <input type="text" x-model="config.ssh_hostname" id="console-config-ssh_hostname">
               </div>
               <div class="field">
-                <label>SSH user</label>
-                <input type="text" x-model="config.ssh_user">
+                <label for="console-config-ssh_user">SSH user</label>
+                <input type="text" x-model="config.ssh_user" id="console-config-ssh_user">
               </div>
               <div class="field">
-                <label>SSH port</label>
-                <input type="number" x-model="config.ssh_port">
+                <label for="console-config-ssh_port">SSH port</label>
+                <input type="number" x-model="config.ssh_port" id="console-config-ssh_port">
               </div>
               <div class="field">
-                <label>Known hosts entry</label>
-                <input type="text" x-model="config.ssh_known_hosts">
+                <label for="console-config-ssh_known_hosts">Known hosts entry</label>
+                <input type="text" x-model="config.ssh_known_hosts" id="console-config-ssh_known_hosts">
               </div>
             </div>
           </div>
@@ -443,37 +437,37 @@
           <div class="card-body">
             <div class="grid-2">
               <div class="field">
-                <label>Connection hostname shown to players</label>
-                <input type="text" x-model="config.connection_host" placeholder="challenges.example.com">
-                <div class="hint">Must differ from the CTFd hostname — see the README security section.</div>
+                <label for="console-config-connection_host">Connection hostname shown to players</label>
+                <input type="text" x-model="config.connection_host" id="console-config-connection_host" placeholder="challenges.example.com">
+                <div class="hint">Use a different hostname from DeeCTF. See the security section in the README.</div>
               </div>
               <div class="field">
-                <label>Bind challenge ports to (optional)</label>
-                <input type="text" x-model="config.port_bind_ip" placeholder="0.0.0.0">
+                <label for="console-config-port_bind_ip">Bind challenge ports to (optional)</label>
+                <input type="text" x-model="config.port_bind_ip" id="console-config-port_bind_ip" placeholder="0.0.0.0">
               </div>
               <div class="field">
-                <label>Default timeout (minutes)</label>
-                <input type="number" x-model="config.default_timeout">
+                <label for="console-config-default_timeout">Default timeout (minutes)</label>
+                <input type="number" x-model="config.default_timeout" id="console-config-default_timeout">
               </div>
               <div class="field">
-                <label>Max renewals</label>
-                <input type="number" x-model="config.max_renewals">
+                <label for="console-config-max_renewals">Max renewals</label>
+                <input type="number" x-model="config.max_renewals" id="console-config-max_renewals">
               </div>
               <div class="field">
-                <label>Renewal extension (minutes)</label>
-                <input type="number" x-model="config.renew_extension_minutes">
+                <label for="console-config-renew_extension_minutes">Renewal extension (minutes)</label>
+                <input type="number" x-model="config.renew_extension_minutes" id="console-config-renew_extension_minutes">
               </div>
               <div class="field">
-                <label>Max concurrent containers per account</label>
-                <input type="number" x-model="config.container_max_concurrent_count">
+                <label for="console-config-container_max_concurrent_count">Max concurrent containers per account</label>
+                <input type="number" x-model="config.container_max_concurrent_count" id="console-config-container_max_concurrent_count">
               </div>
               <div class="field">
-                <label>Memory limit</label>
-                <input type="text" x-model="config.max_memory" placeholder="512m">
+                <label for="console-config-max_memory">Memory limit</label>
+                <input type="text" x-model="config.max_memory" id="console-config-max_memory" placeholder="512m">
               </div>
               <div class="field">
-                <label>CPU limit</label>
-                <input type="text" x-model="config.max_cpu" placeholder="0.5">
+                <label for="console-config-max_cpu">CPU limit</label>
+                <input type="text" x-model="config.max_cpu" id="console-config-max_cpu" placeholder="0.5">
               </div>
             </div>
           </div>
@@ -484,20 +478,20 @@
           <div class="card-body">
             <div class="grid-2">
               <div class="field">
-                <label>Port range start</label>
-                <input type="number" x-model="config.port_range_start">
+                <label for="console-config-port_range_start">Port range start</label>
+                <input type="number" x-model="config.port_range_start" id="console-config-port_range_start">
               </div>
               <div class="field">
-                <label>Port range end</label>
-                <input type="number" x-model="config.port_range_end">
+                <label for="console-config-port_range_end">Port range end</label>
+                <input type="number" x-model="config.port_range_end" id="console-config-port_range_end">
               </div>
               <div class="field">
-                <label>Isolated network</label>
-                <input type="text" x-model="config.isolated_network">
+                <label for="console-config-isolated_network">Isolated network</label>
+                <input type="text" x-model="config.isolated_network" id="console-config-isolated_network">
               </div>
               <div class="field">
-                <label>Subdomain network</label>
-                <input type="text" x-model="config.subdomain_network">
+                <label for="console-config-subdomain_network">Subdomain network</label>
+                <input type="text" x-model="config.subdomain_network" id="console-config-subdomain_network">
               </div>
             </div>
           </div>
@@ -512,12 +506,12 @@
             </div>
             <div class="grid-2" x-show="bool.subdomain_enabled">
               <div class="field">
-                <label>Base domain</label>
-                <input type="text" x-model="config.subdomain_base_domain" placeholder="challenges.example.com">
+                <label for="console-config-subdomain_base_domain">Base domain</label>
+                <input type="text" x-model="config.subdomain_base_domain" id="console-config-subdomain_base_domain" placeholder="challenges.example.com">
               </div>
               <div class="field">
-                <label>Traefik entrypoint</label>
-                <input type="text" x-model="config.subdomain_entrypoint" placeholder="web">
+                <label for="console-config-subdomain_entrypoint">Traefik entrypoint</label>
+                <input type="text" x-model="config.subdomain_entrypoint" id="console-config-subdomain_entrypoint" placeholder="web">
               </div>
             </div>
             <div class="field" x-show="bool.subdomain_enabled">
@@ -531,13 +525,13 @@
           <div class="card-body">
             <div class="grid-2">
               <div class="field">
-                <label>Auto-ban threshold</label>
-                <input type="number" x-model="config.anticheat_autoban_threshold">
+                <label for="console-config-anticheat_autoban_threshold">Auto-ban threshold</label>
+                <input type="number" x-model="config.anticheat_autoban_threshold" id="console-config-anticheat_autoban_threshold">
                 <div class="hint">0 = never auto-ban (recommended). Above 0 bans both accounts after N detections.</div>
               </div>
               <div class="field">
-                <label>Audit retention (days)</label>
-                <input type="number" x-model="config.audit_retention_days">
+                <label for="console-config-audit_retention_days">Audit retention (days)</label>
+                <input type="number" x-model="config.audit_retention_days" id="console-config-audit_retention_days">
               </div>
             </div>
             <div class="field">
@@ -550,8 +544,8 @@
           <div class="card-head"><h3>Notifications</h3></div>
           <div class="card-body">
             <div class="field">
-              <label>Discord webhook URL</label>
-              <input type="text" x-model="config.container_discord_webhook_url"
+              <label for="console-config-container_discord_webhook_url">Discord webhook URL</label>
+              <input type="text" x-model="config.container_discord_webhook_url" id="console-config-container_discord_webhook_url"
                      placeholder="https://discord.com/api/webhooks/...">
             </div>
             <div style="display:flex; gap:9px; flex-wrap:wrap">
@@ -624,8 +618,8 @@
       <section x-show="current === 'audit'" x-cloak>
         <div class="toolbar">
           <div class="field">
-            <label>Event</label>
-            <select x-model="auditFilters.event_type" @change="loadAudit()">
+            <label for="console-auditFilters-event_type">Event</label>
+            <select x-model="auditFilters.event_type" id="console-auditFilters-event_type" @change="loadAudit()">
               <option value="">All events</option>
               <template x-for="ev in audit.event_types" :key="ev">
                 <option :value="ev" x-text="ev"></option>
@@ -633,8 +627,8 @@
             </select>
           </div>
           <div class="field">
-            <label>Severity</label>
-            <select x-model="auditFilters.severity" @change="loadAudit()">
+            <label for="console-auditFilters-severity">Severity</label>
+            <select x-model="auditFilters.severity" id="console-auditFilters-severity" @change="loadAudit()">
               <option value="">Any</option>
               <option value="info">info</option>
               <option value="warning">warning</option>
@@ -643,8 +637,8 @@
             </select>
           </div>
           <div class="field">
-            <label>Search</label>
-            <input type="search" x-model="auditFilters.q" @change="loadAudit()" placeholder="event or IP">
+            <label for="console-auditFilters-q">Search</label>
+            <input type="search" x-model="auditFilters.q" id="console-auditFilters-q" @change="loadAudit()" placeholder="event or IP">
           </div>
         </div>
 
@@ -675,9 +669,13 @@
                     <td class="mono" x-text="row.challenge_id ?? '—'"></td>
                     <td class="mono" x-text="row.account_id ?? '—'"></td>
                     <td class="mono" x-text="row.ip_address || '—'"></td>
-                    <td class="mono" style="color:var(--muted); max-width:320px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap"
-                        :title="JSON.stringify(row.details || {})"
-                        x-text="JSON.stringify(row.details || {})"></td>
+                    <td>
+                      <details>
+                        <summary>Details</summary>
+                        <pre class="logs" :title="JSON.stringify(row.details || {})"
+                             x-text="JSON.stringify(row.details || {})"></pre>
+                      </details>
+                    </td>
                   </tr>
                 </template>
                 <tr x-show="!audit.rows.length">
@@ -705,11 +703,11 @@
                  @dragover.prevent="dragOver = true"
                  @dragleave.prevent="dragOver = false"
                  @drop.prevent="dragOver = false; pickFile($event.dataTransfer.files[0])">
-              <div>Drop a CSV or Excel file here, or click to choose</div>
+              <button class="btn" type="button">Choose a CSV or Excel file</button> or drop it here
               <div class="hint" style="color:var(--muted); margin-top:6px"
                    x-text="importFile ? importFile.name : 'Accepted: .csv, .xlsx, .xls'"></div>
             </div>
-            <input type="file" x-ref="file" accept=".csv,.xlsx,.xls" style="display:none"
+            <input aria-label="Challenge spreadsheet" type="file" x-ref="file" accept=".csv,.xlsx,.xls" style="display:none"
                    @change="pickFile($event.target.files[0])">
 
             <div style="margin-top:14px; display:flex; gap:9px; flex-wrap:wrap">
@@ -751,14 +749,14 @@
 </div>
 
 <!-- ------------------------------------------------------------- toast -->
-<div class="toast" x-show="toast.show" x-cloak
+<div role="status" class="toast" x-show="toast.show" x-cloak
      :class="{ err: toast.kind === 'err', ok: toast.kind === 'ok' }"
      x-text="toast.message"></div>
 
 <!-- ------------------------------------------------------- confirm modal -->
 <template x-if="confirm.open">
 <div class="overlay" @keydown.escape.window="confirm.open = false" @click.self="confirm.open = false">
-  <div class="modal" style="max-width:420px">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Confirm action" style="max-width:420px">
     <div class="modal-head"><h3>Confirm</h3></div>
     <div class="modal-body" x-text="confirm.message"></div>
     <div class="modal-foot">
@@ -772,7 +770,7 @@
 <!-- ---------------------------------------------------------- log modal -->
 <template x-if="modal.open">
 <div class="overlay" @keydown.escape.window="modal.open = false" @click.self="modal.open = false">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Container logs">
     <div class="modal-head">
       <h3 x-text="`Logs · ${modal.title}`"></h3>
     </div>

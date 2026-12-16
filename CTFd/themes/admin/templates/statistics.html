@@ -35,18 +35,22 @@
             </div>
         </div>
 
-        <section class="dee-card mb-4">
+        <section class="dee-card mb-4 dee-progression">
             <div class="dee-card-header">
-                <h2 class="h5 mb-0">Player progression <small class="text-muted">Top 100</small></h2>
+                <h2 class="h5 mb-0">Player progression</h2>
+                <span class="dee-badge is-muted">Top 100</span>
             </div>
             <div class="dee-card-body">
+                <div class="dee-solve-summary">
                 {% if most_solved %}
                 <p class="dee-stat-meta mb-1">Most solved · <strong>{{ most_solved }}</strong> ({{ solve_data[most_solved] }})</p>
                 {% endif %}
                 {% if least_solved %}
                 <p class="dee-stat-meta mb-1">Least solved · <strong>{{ least_solved }}</strong> ({{ solve_data[least_solved] }})</p>
                 {% endif %}
-                <div id="scoreboard-matrix">
+                </div>
+                <p class="dee-matrix-help">Scroll across to compare challenges. Place, account and score stay in view on wide screens.</p>
+                <div id="scoreboard-matrix" tabindex="0" role="region" aria-label="Player progression matrix">
                     <div class="text-center py-5">
                         <i class="fas fa-circle-notch fa-spin fa-3x fa-fw spinner"></i>
                     </div>

@@ -19,52 +19,145 @@
 <div class="container">
 	<div class="dee-page-header">
 		<div>
-			<h1>Bulk Upload</h1>
+			<h1>Bulk upload</h1>
 			<p class="dee-page-sub">Import challenge folders or review submissions from authors.</p>
 		</div>
 	</div>
 </div>
 
 <div class="container pb-5">
-	<ol class="bu-steps pl-0 mb-4">
-		<li class="dee-card p-3">Zip one or more challenge folders (each folder = one challenge)</li>
-		<li class="dee-card p-3">Drop the zip below to check each challenge</li>
-		<li class="dee-card p-3">Fix errors and fill in missing details</li>
-		<li class="dee-card p-3">Import the selected challenges and build their images</li>
+	<ol class="bu-steps pl-0 mb-3 text-muted small">
+		<li>Zip one folder per challenge.</li>
+		<li>Upload and check the files.</li>
+		<li>Fix any missing details.</li>
+		<li>Import and build images.</li>
 	</ol>
 
-	<!-- 0. author submissions -->
-	<div id="authors" class="bu-form dee-form-section mb-4">
-		<h2>Author submissions</h2>
-		<p class="text-muted small mb-2">Give each author their own link: they fill the challenge form and upload files, no account needed.
-			Submissions show up below; nothing goes live until you import it. Revoking a link keeps its submissions.</p>
+	<!-- 1. upload -->
+	<button type="button" id="bu-drop" class="bu-drop dee-card d-block h-auto text-center w-100 py-4 px-3">
+		<span class="d-block h4 mb-2">Drop a ZIP or <code>challenge.yml</code> here, or choose files</span>
+		<span class="d-block text-muted">Include player files with a standalone manifest. Check the upload limits below.</span>
+		<small class="d-block text-muted">If a folder has a <code>Dockerfile</code> or <code>dist/</code> but no manifest, complete its details before import.</small>
+	</button>
+	<input aria-label="Challenge files to upload" id="bu-file" type="file" accept=".zip,.yml,.yaml,*" multiple class="d-none">
+	<div class="dee-toolbar py-3 mb-2">
+		<div class="mr-auto">
+			<h2 class="h4 mb-1">Create a single challenge</h2>
+			<small class="text-muted">For standard or dynamic scoring. Container challenges need a ZIP with a Dockerfile.</small>
+		</div>
+		<label class="mb-0 mw-100">Player files (optional)
+			<input id="bu-new-files" type="file" multiple class="form-control-file mw-100 mt-1">
+		</label>
+		<small id="bu-new-count" class="text-muted"></small>
+		<button id="bu-new" class="btn btn-primary align-self-end">Open form</button>
+	</div>
+	<div id="bu-progress" class="progress mt-3 bu-hidden"><div class="progress-bar" style="width:0%"></div></div>
+	<div id="bu-alert" class="alert alert-danger mt-3 bu-hidden"></div>
+
+	<!-- 2. results -->
+	<div id="bu-results" class="mt-4 bu-hidden">
+		<div class="dee-toolbar pt-0 pb-3">
+			<h4 class="mb-0 mr-auto">Challenges found</h4>
+			<span id="bu-summary" class="text-muted small"></span>
+		</div>
+		<div class="table-responsive mb-3">
+			<table class="table dee-table bu-table">
+				<thead><tr>
+					<th style="width:36px"><input aria-label="Select all ready challenges" type="checkbox" id="bu-all" title="Select all ready"></th>
+					<th>Folder</th><th>Name</th><th>Type</th><th>Track</th><th>Action</th><th>Status</th>
+				</tr></thead>
+				<tbody id="bu-rows"></tbody>
+			</table>
+		</div>
+
+		<!-- file viewer: see what you import -->
+		<div id="bu-viewer" class="bu-form dee-card dee-card-body bu-viewer mb-4 bu-hidden">
+			<div class="d-flex align-items-center mb-2">
+				<h5 class="m-0 mr-auto border-0">Files of <code id="bu-viewer-dir"></code></h5>
+				<button type="button" class="close" id="bu-viewer-close" aria-label="Close">&times;</button>
+			</div>
+			<div class="row">
+				<div class="col-md-4"><div id="bu-viewer-list" class="list-group text-break"></div></div>
+				<div class="col-md-8"><div id="bu-viewer-name" class="text-break small text-muted mb-1">Click a file to see it.</div><pre id="bu-viewer-text"></pre></div>
+			</div>
+		</div>
+
+		<!-- 3. form for a folder without challenge.yml -->
+		<form id="bu-form" class="bu-form dee-card dee-card-body mb-4 bu-hidden" novalidate>
+			<div class="d-flex align-items-center">
+				<h4 class="mb-0 mr-auto">Challenge details: <code id="bu-form-dir"></code></h4>
+				<button type="button" class="close" id="bu-form-close" aria-label="Close">&times;</button>
+			</div>
+			<p class="text-muted mb-3">Every field marked * is required, so nothing gets forgotten. This creates the folder's <code>challenge.yml</code>.</p>
+
+			{% include "admin/challenges/bulk_fields.html" %}
+
+			<h5>Player files <small class="text-muted">(from the folder's dist/)</small></h5>
+			<div id="bu-files" class="text-break mb-2"></div>
+
+			<div id="bu-form-alert" class="alert alert-danger bu-hidden"></div>
+			<button class="btn btn-primary" type="submit"><i class="fas fa-check"></i> Save details</button>
+		</form>
+
+		<!-- 4. import -->
+		<div class="dee-toolbar py-3">
+			<label for="bu-state" class="mb-0 mr-2">After import, challenges are</label>
+			<select id="bu-state" class="form-control w-auto mw-100">
+				<option value="hidden">Hidden until published</option>
+				<option value="visible">Visible to players</option>
+			</select>
+			<button id="bu-import" class="btn btn-primary" disabled><i class="fas fa-upload"></i> Import selected</button>
+		</div>
+	</div>
+
+	<!-- 5. progress -->
+	<div id="bu-job" class="my-4 bu-hidden">
+		<h4><span id="bu-job-title">Import progress</span> <span id="bu-job-state" class="dee-badge is-accent">running</span></h4>
+		<pre id="bu-log" class="bu-log dee-card p-3"></pre>
+		<a href="{{ url_for('admin.challenges_listing') }}" class="btn btn-outline-secondary bu-hidden" id="bu-done">Go to Challenges</a>
+	</div>
+
+	{% include "admin/challenges/bulk_samples.html" %}
+
+	<!-- Author submissions -->
+	<div id="authors" class="bu-form dee-card dee-card-body mb-4">
+		<h2 class="h4">Author submissions</h2>
+		<p class="text-muted mb-3">Authors can use a private link to submit files without an account. Review submissions here before importing them. Revoking a link keeps existing submissions.</p>
 		{% for l in links %}
-		<div class="input-group input-group-sm mb-1">
-			<div class="input-group-prepend"><span class="input-group-text">{{ l.label }}{% if l.pending %} · {{ l.pending }} waiting{% endif %}</span></div>
-			<input aria-label="Author submission link" id="bu-link-{{ l.id }}" class="form-control text-monospace" value="{{ l.url }}" readonly>
-			<div class="input-group-append">
-				<button class="btn btn-outline-secondary" type="button" onclick="navigator.clipboard.writeText(document.getElementById('bu-link-{{ l.id }}').value)">Copy</button>
+		<div class="dee-toolbar py-2 border-bottom">
+			<div class="text-break"><strong>{{ l.label }}{% if l.pending %} · {{ l.pending }} waiting{% endif %}</strong></div>
+			<input aria-label="Author submission link" id="bu-link-{{ l.id }}" class="form-control text-monospace flex-grow-1 w-auto mw-100" value="{{ l.url }}" readonly>
+			<div class="dee-page-actions">
+				<button class="btn btn-sm btn-outline-secondary" type="button" onclick="navigator.clipboard.writeText(document.getElementById('bu-link-{{ l.id }}').value)">Copy</button>
 				<form method="POST" action="{{ url_for('bulk_upload.author_link') }}" onsubmit="return confirm('Revoke this link? Its submissions stay.')">
 					<input type="hidden" name="nonce" value="{{ Session.nonce }}"><input type="hidden" name="id" value="{{ l.id }}">
-					<button name="action" value="revoke" class="btn btn-sm btn-outline-danger" style="border-radius:0 .2rem .2rem 0">Revoke</button>
+					<button name="action" value="revoke" class="btn btn-sm btn-outline-danger">Revoke</button>
 				</form>
 			</div>
 		</div>
 		{% endfor %}
-		<form method="POST" action="{{ url_for('bulk_upload.author_link') }}" class="dee-toolbar form-inline py-1 mt-2">
-			<input type="hidden" name="nonce" value="{{ Session.nonce }}">
-			<input aria-label="Author name" name="label" class="form-control form-control-sm mr-2" placeholder="Author name (e.g. Alice)" maxlength="100" required>
-			<button name="action" value="add" class="btn btn-sm btn-outline-primary">Add author link</button>
-		</form>
-		<form method="POST" action="{{ url_for('bulk_upload.author_link') }}" class="dee-toolbar form-inline py-1 mt-2">
-			<input type="hidden" name="nonce" value="{{ Session.nonce }}">
-			<input aria-label="Email for new submissions" name="email" type="email" class="form-control form-control-sm mr-2" placeholder="Email me on new submissions" value="{{ notify }}" maxlength="200">
-			<button name="action" value="email" class="btn btn-sm btn-outline-secondary">Save</button>
-			{% if notify and not can_mail %}<small class="text-warning ml-2">Email is not configured (Config → Email): nothing will be sent.</small>{% endif %}
-		</form>
+		<div class="row">
+			<form method="POST" action="{{ url_for('bulk_upload.author_link') }}" class="col-xl-6 mb-2">
+				<input type="hidden" name="nonce" value="{{ Session.nonce }}">
+				<label for="bu-author">Author name</label>
+				<div class="d-sm-flex">
+					<input id="bu-author" aria-label="Author name" name="label" class="form-control mr-sm-2 mb-2 mb-sm-0" placeholder="Author name (e.g. Alice)" maxlength="100" required>
+					<button name="action" value="add" class="btn btn-outline-primary text-nowrap">Add author link</button>
+				</div>
+			</form>
+			<form method="POST" action="{{ url_for('bulk_upload.author_link') }}" class="col-xl-6 mb-2">
+				<input type="hidden" name="nonce" value="{{ Session.nonce }}">
+				<label for="bu-email">Email for new submissions</label>
+				<div class="d-sm-flex">
+					<input id="bu-email" aria-label="Email for new submissions" name="email" type="email" class="form-control mr-sm-2 mb-2 mb-sm-0" placeholder="Email me on new submissions" value="{{ notify }}" maxlength="200">
+					<button name="action" value="email" class="btn btn-outline-secondary">Save</button>
+				</div>
+				{% if notify and not can_mail %}<small class="text-warning ml-2">Email is not configured (Config → Email): nothing will be sent.</small>{% endif %}
+			</form>
+		</div>
 		{% if subs %}
-		<div class="table-responsive">
-			<table class="table dee-table table-sm mt-3 mb-0">
+		<div class="table-responsive mt-3 mb-0">
+			<table class="table dee-table table-sm mb-0">
 				<thead><tr><th>Challenge</th><th>Author</th><th>Link</th><th>Type</th><th>Track</th><th>Submitted</th><th></th></tr></thead>
 				<tbody>
 				{% for x in subs %}
@@ -85,123 +178,40 @@
 				</tbody>
 			</table>
 		</div>
-		{% elif links %}<p class="dee-empty">No submissions waiting.</p>{% endif %}
+		{% elif links %}<p class="dee-empty pb-0 mb-0">No submissions waiting.</p>{% endif %}
 	</div>
 
 	<!-- form options: choices of the challenge form (admin form + author page) -->
-	<form id="form-options" method="POST" action="{{ url_for('bulk_upload.form_options') }}" class="bu-form dee-form-section mb-4">
+	<form id="form-options" method="POST" action="{{ url_for('bulk_upload.form_options') }}" class="bu-form dee-card dee-card-body mb-4">
 		<input type="hidden" name="nonce" value="{{ Session.nonce }}">
-		<h2>Form options</h2>
-		<p class="text-muted small mb-2">Choices in the challenge form, one per line. Empty = the defaults. Uploaded challenge.yml files are not limited by these.</p>
+		<h2 class="h4">Form options</h2>
+		<p class="text-muted mb-3">Choices in the challenge form, one per line. Empty = the defaults. Uploaded challenge.yml files are not limited by these.</p>
 		<div class="form-row">
-			<div class="form-group col-md-4"><label>Categories</label><textarea aria-label="Categories" name="categories" rows="4" class="form-control form-control-sm">{{ opts.categories|join("\n") }}</textarea></div>
-			<div class="form-group col-md-4"><label>Difficulties</label><textarea aria-label="Difficulties" name="difficulties" rows="4" class="form-control form-control-sm">{{ opts.difficulties|join("\n") }}</textarea></div>
-			<div class="form-group col-md-2"><label>Min points</label><input aria-label="Minimum points" name="points_min" type="number" min="0" class="form-control form-control-sm" value="{{ opts.points_min }}" required></div>
-			<div class="form-group col-md-2"><label>Max points</label><input aria-label="Maximum points" name="points_max" type="number" min="0" class="form-control form-control-sm" value="{{ opts.points_max }}" required></div>
+			<div class="form-group col-md-4"><label for="bu-categories">Categories</label><textarea aria-label="Categories" id="bu-categories" name="categories" rows="4" class="form-control">{{ opts.categories|join("\n") }}</textarea></div>
+			<div class="form-group col-md-4"><label for="bu-difficulties">Difficulties</label><textarea aria-label="Difficulties" id="bu-difficulties" name="difficulties" rows="4" class="form-control">{{ opts.difficulties|join("\n") }}</textarea></div>
+			<div class="form-group col-md-2"><label for="bu-points-min">Min points</label><input aria-label="Minimum points" id="bu-points-min" name="points_min" type="number" min="0" class="form-control" value="{{ opts.points_min }}" required></div>
+			<div class="form-group col-md-2"><label for="bu-points-max">Max points</label><input aria-label="Maximum points" id="bu-points-max" name="points_max" type="number" min="0" class="form-control" value="{{ opts.points_max }}" required></div>
 		</div>
-		<button class="btn btn-sm btn-outline-primary">Save form options</button>
+		<button class="btn btn-primary">Save form options</button>
 	</form>
 
 	<!-- limits: upload sizes, author-link caps, docker build + solve check -->
-	<form id="limits" method="POST" action="{{ url_for('bulk_upload.limits') }}" class="bu-form dee-form-section mb-4">
+	<form id="limits" method="POST" action="{{ url_for('bulk_upload.limits') }}" class="bu-form dee-card dee-card-body mb-4">
 		<input type="hidden" name="nonce" value="{{ Session.nonce }}">
-		<h2>Limits</h2>
-		<p class="text-muted small mb-2">Whole numbers, 1 up to the shown maximum. Empty = the default.</p>
+		<h2 class="h4">Limits</h2>
+		<p class="text-muted mb-3">Whole numbers, 1 up to the shown maximum. Empty = the default.</p>
 		{% for h in limit_hints %}<div class="alert alert-warning small py-1 mb-2">{{ h }}</div>{% endfor %}
 		<div class="form-row">
 			{% for k, v, d, unit, hi, label in limits %}
-			<div class="form-group col-md-3">
-				<label class="small mb-0" for="lim-{{ k }}">{{ label }}{% if unit %} ({{ unit }}){% endif %}</label>
-				<input id="lim-{{ k }}" name="{{ k }}" type="number" min="1" max="{{ hi }}" step="1" class="form-control form-control-sm"
+			<div class="form-group col-sm-6 col-xl-3 d-flex flex-column">
+				<label class="mb-2 flex-grow-1" for="lim-{{ k }}">{{ label }}{% if unit %} ({{ unit }}){% endif %}</label>
+				<input id="lim-{{ k }}" name="{{ k }}" type="number" min="1" max="{{ hi }}" step="1" class="form-control"
 					value="{{ v if v != d else '' }}" placeholder="{{ d }}{{ ' ' + unit if unit }} (default)">
 			</div>
 			{% endfor %}
 		</div>
-		<button class="btn btn-sm btn-outline-primary">Save limits</button>
+		<button class="btn btn-primary">Save limits</button>
 	</form>
-
-	{% include "admin/challenges/bulk_samples.html" %}
-
-	<!-- 1. upload -->
-	<div id="bu-drop" class="bu-drop dee-card text-center py-5 px-3">
-		<i class="fas fa-file-archive"></i>
-		<h5 class="mt-3 mb-1">Drop a .zip, or a <code>challenge.yml</code> (+ its player files), or click to choose</h5>
-		<small class="text-muted">A folder with <code>challenge.yml</code> is ready to import. A folder without one
-			(but with a <code>Dockerfile</code> or <code>dist/</code>) gets a short form. Max 2 GB unzipped.</small>
-		<input aria-label="Challenge files to upload" id="bu-file" type="file" accept=".zip,.yml,.yaml,*" multiple class="d-none">
-	</div>
-	<div class="text-center mt-3">
-		<span class="text-muted">No zip?</span>
-		<label class="btn btn-sm btn-outline-secondary mb-0 ml-1">Player files (optional) <input id="bu-new-files" type="file" multiple hidden></label>
-		<button id="bu-new" class="btn btn-sm btn-primary ml-1"><i class="fas fa-pen"></i> Create one challenge with the form</button>
-		<small id="bu-new-count" class="text-muted ml-1"></small>
-		<div><small class="text-muted">For Dynamic / Standard challenges. A Container challenge needs its Dockerfile, so use a zip.</small></div>
-	</div>
-	<div id="bu-progress" class="progress mt-3 bu-hidden"><div class="progress-bar" style="width:0%"></div></div>
-	<div id="bu-alert" class="alert alert-danger mt-3 bu-hidden"></div>
-
-	<!-- 2. results -->
-	<div id="bu-results" class="mt-4 bu-hidden">
-		<div class="dee-toolbar">
-			<h4 class="mb-0 mr-auto">Challenges found</h4>
-			<span id="bu-summary" class="text-muted small"></span>
-		</div>
-		<div class="table-responsive">
-			<table class="table dee-table bu-table">
-				<thead><tr>
-					<th style="width:36px"><input aria-label="Select all ready challenges" type="checkbox" id="bu-all" title="Select all ready"></th>
-					<th>Folder</th><th>Name</th><th>Type</th><th>Track</th><th>Will</th><th>Status</th>
-				</tr></thead>
-				<tbody id="bu-rows"></tbody>
-			</table>
-		</div>
-
-		<!-- file viewer: see what you import -->
-		<div id="bu-viewer" class="bu-form dee-card dee-card-body bu-viewer mb-4 bu-hidden">
-			<div class="d-flex align-items-center mb-2">
-				<h5 class="m-0 mr-auto border-0">Files of <code id="bu-viewer-dir"></code></h5>
-				<button type="button" class="close" id="bu-viewer-close" aria-label="Close">&times;</button>
-			</div>
-			<div class="row">
-				<div class="col-md-4"><div id="bu-viewer-list" class="list-group"></div></div>
-				<div class="col-md-8"><div id="bu-viewer-name" class="small text-muted mb-1">Click a file to see it.</div><pre id="bu-viewer-text"></pre></div>
-			</div>
-		</div>
-
-		<!-- 3. form for a folder without challenge.yml -->
-		<form id="bu-form" class="bu-form dee-card dee-card-body mb-4 bu-hidden" novalidate>
-			<div class="d-flex align-items-center">
-				<h4 class="mb-0 mr-auto">Challenge details: <code id="bu-form-dir"></code></h4>
-				<button type="button" class="close" id="bu-form-close" aria-label="Close">&times;</button>
-			</div>
-			<p class="text-muted small mb-0">Every field marked * is required, so nothing gets forgotten. This creates the folder's <code>challenge.yml</code>.</p>
-
-			{% include "admin/challenges/bulk_fields.html" %}
-
-			<h5>Player files <small class="text-muted">(from the folder's dist/)</small></h5>
-			<div id="bu-files" class="mb-2"></div>
-
-			<div id="bu-form-alert" class="alert alert-danger bu-hidden"></div>
-			<button class="btn btn-success" type="submit"><i class="fas fa-check"></i> Save details</button>
-		</form>
-
-		<!-- 4. import -->
-		<div class="dee-toolbar">
-			<label for="bu-state" class="mb-0 mr-2">After import, challenges are</label>
-			<select id="bu-state" class="form-control mr-3" style="width:auto">
-				<option value="hidden">Hidden (recommended: check, then publish)</option>
-				<option value="visible">Visible to players</option>
-			</select>
-			<button id="bu-import" class="btn btn-primary" disabled><i class="fas fa-upload"></i> Import selected</button>
-		</div>
-	</div>
-
-	<!-- 5. progress -->
-	<div id="bu-job" class="mt-4 bu-hidden">
-		<h4><span id="bu-job-title">Import progress</span> <span id="bu-job-state" class="dee-badge is-accent">running</span></h4>
-		<pre id="bu-log" class="bu-log dee-card p-3"></pre>
-		<a href="{{ url_for('admin.challenges_listing') }}" class="btn btn-outline-secondary bu-hidden" id="bu-done">Go to Challenges</a>
-	</div>
 </div>
 {% endblock %}
 
@@ -287,15 +297,15 @@
 		for (const r of rows) {
 			n[r.status]++;
 			let status;
-			if (r.status === "ok") status = el("span", {}, el("span", { class: "badge badge-success" }, "Ready"), " ",
+			if (r.status === "ok") status = el("span", {}, el("span", { class: "dee-badge is-success text-nowrap" }, "Ready"), " ",
 				el("a", { href: "#", class: "small", on: { click: (e) => { e.preventDefault(); viewYml(r.dir); } } }, "view yml"),
 				r.has_solver ? [" ", el("button", { class: "btn btn-sm btn-outline-info", title: "Runs solution/solve.py in throwaway containers",
 					on: { click: () => solveCheck(r.dir) } }, "Test with solve.py")] : null);
-			else if (r.status === "error") status = el("div", {}, el("span", { class: "badge badge-danger" }, "Fix needed"),
+			else if (r.status === "error") status = el("div", {}, el("span", { class: "dee-badge is-danger text-nowrap" }, "Fix needed"),
 				el("ul", { class: "bu-problems" }, r.problems.map((p) => el("li", {}, p))));
-			else status = el("button", { class: "btn btn-sm btn-warning", on: { click: () => openForm(r) } }, el("i", { class: "fas fa-pen" }), " Fill details");
+			else status = el("button", { class: "btn btn-sm btn-outline-primary", on: { click: () => openForm(r) } }, el("i", { class: "fas fa-pen" }), " Fill details");
 			tb.append(el("tr", {},
-				el("td", {}, el("input", { type: "checkbox", class: "bu-pick", value: r.dir, disabled: r.status !== "ok", checked: r.status === "ok" })),
+				el("td", {}, el("input", { type: "checkbox", class: "bu-pick", "aria-label": "Select challenge", value: r.dir, disabled: r.status !== "ok", checked: r.status === "ok" })),
 				el("td", {}, el("code", {}, r.dir)), el("td", {}, r.name || "–"), el("td", {}, r.type || "–"),
 				el("td", {}, r.track || "–"), el("td", {}, r.action ? (r.action === "new" ? "create" : r.action) : "–"),
 				el("td", {}, status, " ", el("a", { href: "#", class: "small", on: { click: (e) => { e.preventDefault(); viewFiles(r.dir); } } }, "Files"))));
@@ -319,8 +329,8 @@
 		let j;
 		try { j = await api(`/${uploadId}/files?dir=` + encodeURIComponent(dir)); } catch (e) { return alertBox($("bu-alert"), e.error || e.message || "Could not list files"); }
 		$("bu-viewer-dir").textContent = dir; $("bu-viewer-text").textContent = ""; $("bu-viewer-name").textContent = j.files.length ? "Click a file to see it." : "Empty folder.";
-		$("bu-viewer-list").replaceChildren(...j.files.map((f) => el("a", {
-			class: "list-group-item list-group-item-action d-flex" + (f.path === "Dockerfile" ? " bu-dockerfile" : ""),
+		$("bu-viewer-list").replaceChildren(...j.files.map((f) => el("button", {
+			type: "button", class: "list-group-item list-group-item-action d-flex" + (f.path === "Dockerfile" ? " bu-dockerfile" : ""),
 			on: { click: () => viewFile(dir, f.path) } }, el("span", { class: "mr-auto text-break" }, f.path), el("small", { class: "text-muted ml-2 text-nowrap" }, kb(f.size)))));
 		show($("bu-viewer"), true); $("bu-viewer").scrollIntoView({ behavior: "smooth" });
 	}

@@ -1631,3 +1631,563 @@ li.CodeMirror-hint-active {
   outline: 2px solid var(--dee-accent);
   outline-offset: 2px;
 }
+
+/* Screenshot review: compact controls, aligned records, and clear work areas. */
+.dee-admin-app {
+  .dee-page-header h1 {
+    margin-bottom: 0;
+  }
+
+  .dee-page-header > div {
+    min-width: 0;
+  }
+
+  .dee-page-actions .btn,
+  .dee-toolbar .btn {
+    min-height: 38px;
+  }
+
+  .btn .btn-fa {
+    padding: 0;
+    min-width: 16px;
+    line-height: inherit;
+  }
+
+  .dee-toolbar {
+    padding: 0 0 16px;
+    gap: 12px;
+  }
+
+  .dee-toolbar .form-inline {
+    display: grid;
+    grid-template-columns: minmax(120px, 160px) minmax(120px, 1fr) auto;
+    min-width: 0;
+  }
+
+  .dee-toolbar .form-group {
+    min-width: 0;
+  }
+
+  .dee-toolbar > .btn-group {
+    gap: 6px;
+    padding-left: 12px;
+    border-left: 1px solid var(--dee-border);
+  }
+
+  .dee-toolbar > .btn-group > .btn {
+    margin: 0;
+    border-radius: 6px;
+    min-width: 38px;
+    padding-inline: 10px;
+  }
+
+  .dee-table-scroll {
+    width: calc(100% - 30px);
+    max-width: calc(100% - 30px);
+    flex-basis: calc(100% - 30px);
+    margin-inline: 15px;
+    padding: 0;
+    background: var(--dee-surface);
+    overscroll-behavior-inline: contain;
+  }
+
+  .table > :not(caption) > * > * {
+    padding: 8px 12px;
+    line-height: 1.4;
+  }
+
+  .table thead th,
+  .table thead td {
+    height: 40px;
+    border-top: 0;
+    letter-spacing: 0.035em;
+  }
+
+  .table td {
+    height: 44px;
+    overflow-wrap: anywhere;
+  }
+
+  .table td a {
+    font-weight: 500;
+  }
+
+  .table td a:hover {
+    text-decoration: underline;
+  }
+
+  .dee-table .num {
+    width: 1%;
+    white-space: nowrap;
+  }
+
+  .dee-table-empty {
+    display: none;
+    margin: 0;
+  }
+
+  .table:has(> tbody:not(:has(> tr))) + .dee-table-empty {
+    display: block;
+  }
+
+  .table th[data-checkbox],
+  .table td[data-checkbox] {
+    width: 44px;
+    min-width: 44px;
+    padding: 8px 12px;
+  }
+
+  .table [data-checkbox] .form-check {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+    min-height: 20px;
+    font-size: 0;
+  }
+
+  .table [data-checkbox] .form-check-input {
+    position: static;
+    flex: 0 0 16px;
+    float: none;
+    margin: 0;
+  }
+
+  .table .sort-col .fa-sort {
+    margin-left: 4px;
+    font-size: 10px;
+  }
+
+  .table .team-name > .d-block {
+    margin-top: 4px;
+  }
+
+  .table .team-email a {
+    color: var(--dee-muted);
+    font-weight: 400;
+  }
+
+  .table .solve-time {
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .table pre {
+    max-width: 32ch;
+    margin: 0;
+    padding: 5px 8px;
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    border: 1px solid var(--dee-border);
+  }
+
+  .table .flag .copy-flag,
+  .table .flag .show-flag {
+    width: 28px;
+    min-height: 28px;
+    margin-right: 4px;
+  }
+
+  .table .flag pre {
+    display: inline-block;
+    vertical-align: middle;
+  }
+
+  .badge,
+  .dee-badge {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 3px 7px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .badge:empty,
+  .dee-badge:empty {
+    display: none;
+  }
+
+  .dee-tabs {
+    width: fit-content;
+    max-width: 100%;
+    padding: 4px;
+    gap: 4px;
+    border: 1px solid var(--dee-border);
+    border-radius: 8px;
+    background: var(--dee-surface);
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .dee-tabs .nav-item {
+    flex: 0 0 auto;
+  }
+
+  .dee-tabs .nav-link {
+    padding: 8px 18px;
+    border: 0;
+    border-radius: 5px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .dee-tabs .nav-link.active {
+    background: var(--dee-tint);
+    font-weight: 600;
+  }
+}
+
+/* Profiles: identity, context and standings are distinct reading levels. */
+.dee-profile-header {
+  align-items: flex-start;
+  padding: 20px;
+  border: 1px solid var(--dee-border);
+  border-radius: 10px;
+  background: var(--dee-surface);
+}
+.dee-profile-header > div:first-child {
+  flex: 1 1 360px;
+}
+.dee-profile-header .dee-page-actions {
+  padding-top: 2px;
+}
+.dee-profile-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 14px;
+  color: var(--dee-muted);
+  overflow-wrap: anywhere;
+}
+.dee-profile-meta > .mt-2 {
+  display: contents;
+}
+.dee-profile-meta #team-email {
+  flex-basis: 100%;
+  font-size: 13px;
+}
+.dee-profile-meta #team-acc {
+  font-size: 13px;
+}
+.dee-profile-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+.dee-profile-summary:has(> :not(:empty)) {
+  padding-top: 12px;
+  border-top: 1px solid var(--dee-border);
+}
+.dee-profile-summary .dee-badge {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  background: transparent;
+  color: var(--dee-text);
+  padding: 0;
+}
+.dee-profile-summary > :not(:empty) + :not(:empty) {
+  padding-left: 12px;
+  border-left: 1px solid var(--dee-border);
+}
+
+/* A wide authoring canvas with an orderly resource inspector beside it. */
+.dee-challenge-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(340px, 1fr);
+  gap: 24px;
+  margin-inline: 0;
+  align-items: start;
+}
+.dee-challenge-workspace > .col-md-6 {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  padding: 0;
+}
+.dee-challenge-resources {
+  position: sticky;
+  top: 24px;
+}
+.dee-admin-app .dee-resource-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 6px;
+  margin-bottom: 12px;
+  gap: 4px;
+  border: 1px solid var(--dee-border);
+  border-radius: 10px;
+  background: var(--dee-surface);
+  overflow: visible;
+}
+.dee-admin-app .dee-resource-tabs .nav-link {
+  min-width: 0;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 5px;
+  font-size: 12px;
+  white-space: normal;
+}
+.dee-admin-app .dee-resource-tabs .nav-link.active {
+  background: var(--dee-tint);
+  font-weight: 600;
+}
+#challenge-update-container > form {
+  display: flow-root;
+}
+#challenge-update-container .form-group {
+  margin-bottom: 20px;
+}
+#challenge-update-container label {
+  display: block;
+}
+.editor-toolbar {
+  border-radius: 6px 6px 0 0;
+  opacity: 1;
+}
+.CodeMirror.cm-s-easymde {
+  border-radius: 0 0 6px 6px;
+}
+.dee-challenge-resources .tab-content {
+  max-height: calc(100dvh - 200px);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+#challenge-files > div > .col-md-12 {
+  padding-inline: 0;
+}
+#challenge-files form {
+  display: flow-root;
+}
+#challenge-files .form-control-file {
+  width: 100%;
+  font-size: 12px;
+}
+#challenge-files sub {
+  display: block;
+  bottom: auto;
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+#challenge-files .form-group:last-child {
+  margin-bottom: 0;
+}
+
+/* Config keeps the setting in view while its navigation scrolls separately. */
+.dee-config-layout {
+  display: grid;
+  grid-template-columns: 208px minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+  margin-inline: 0;
+}
+.dee-config-layout > div {
+  min-width: 0;
+  max-width: none;
+  padding: 0;
+}
+.dee-config-nav {
+  position: sticky;
+  top: 24px;
+}
+.dee-admin-app #config-sidebar {
+  max-height: calc(100dvh - 172px);
+  overflow-y: auto;
+  flex-wrap: nowrap;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  padding: 4px 10px 12px 0;
+}
+.dee-admin-app #config-sidebar .nav-link {
+  min-height: 34px;
+  padding: 7px 10px !important;
+  font-size: 13px;
+  line-height: 20px;
+  border: 0;
+  border-radius: 6px;
+}
+.dee-admin-app #config-sidebar .nav-link.active {
+  font-weight: 600;
+  box-shadow: inset 2px 0 var(--dee-accent);
+}
+.dee-admin-app #config-sidebar .section-title {
+  padding: 12px 10px 4px;
+  margin-top: 8px !important;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.dee-config-content > .tab-content {
+  padding: 24px;
+  border: 1px solid var(--dee-border);
+  border-radius: 10px;
+  background: var(--dee-surface);
+}
+.dee-config-content .config-section {
+  padding: 0;
+  border: 0;
+}
+.dee-config-content .config-section > form {
+  display: flow-root;
+}
+.dee-config-content .form-group {
+  margin-bottom: 20px;
+}
+
+/* Progress matrix: readable labels and stable row/column anchors. */
+.dee-solve-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+.dee-solve-summary strong {
+  color: var(--dee-text);
+}
+.dee-matrix-help {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--dee-muted);
+}
+#scoreboard-matrix {
+  min-width: 0;
+}
+#scoreboard-matrix .matrix-container {
+  max-height: 480px;
+  padding-bottom: 0;
+  border-radius: 6px;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+#scoreboard-matrix > div > .d-flex {
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-block: 12px;
+}
+#matrix-filters-accordion > .card {
+  border: 1px solid var(--dee-border) !important;
+  border-radius: 6px;
+}
+#matrix-filters-accordion .btn[data-target] {
+  padding: 8px 12px !important;
+}
+#matrix-scoreboard {
+  font-size: 12px;
+}
+.dee-admin-app #matrix-scoreboard th,
+.dee-admin-app #matrix-scoreboard td {
+  padding: 8px 10px;
+}
+#matrix-scoreboard .challenge-col {
+  min-width: 144px;
+  max-width: 144px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+#matrix-scoreboard .challenge-info {
+  margin: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+#matrix-scoreboard .challenge-info small {
+  color: var(--dee-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+#matrix-scoreboard .sticky-col-name {
+  text-align: left;
+}
+#matrix-scoreboard .sticky-col-score {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  border-right: 2px solid var(--dee-field);
+}
+#matrix-scoreboard .sticky-header {
+  background: var(--dee-bg);
+}
+#matrix-scoreboard .challenge-cell {
+  font-size: 14px;
+  font-weight: 600;
+}
+@each $hex,
+  $token in ("28a745": success-text, "ffc107": warning-text, "17a2b8": accent)
+{
+  #scoreboard-matrix .border[style*="\##{$hex}"] {
+    background-color: color-mix(
+      in srgb,
+      var(--dee-#{$token}) 15%,
+      var(--dee-surface)
+    ) !important;
+    border: 1px solid var(--dee-#{$token}) !important;
+    border-radius: 3px;
+  }
+}
+
+@media (max-width: 1199px) {
+  .dee-challenge-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dee-challenge-resources {
+    position: static;
+  }
+  .dee-challenge-resources .tab-content {
+    max-height: none;
+  }
+  .dee-config-layout {
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 20px;
+  }
+}
+@media (max-width: 767px) {
+  .dee-config-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .dee-config-nav {
+    position: static;
+  }
+  .dee-admin-app #config-sidebar {
+    max-height: 200px;
+    padding: 8px;
+    border: 1px solid var(--dee-border);
+    border-radius: 8px;
+    background: var(--dee-surface);
+  }
+  .dee-config-content > .tab-content {
+    padding: 16px;
+  }
+  .dee-admin-app .dee-toolbar .form-inline {
+    flex-basis: 100%;
+    grid-template-columns: minmax(100px, 1fr) auto;
+  }
+  .dee-toolbar .form-inline .flex-grow-1 {
+    grid-row: 2;
+    grid-column: 1;
+  }
+  .dee-toolbar .form-inline .form-group:last-child {
+    grid-row: 2;
+    grid-column: 2;
+  }
+  .dee-admin-app .dee-toolbar > .btn-group {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .dee-admin-app .dee-table {
+    min-width: 680px;
+  }
+  .dee-profile-header {
+    padding: 16px;
+  }
+  #matrix-scoreboard .sticky-col-place,
+  #matrix-scoreboard .sticky-col-score {
+    position: static;
+  }
+  #matrix-scoreboard .sticky-col-name {
+    left: 0;
+  }
+}

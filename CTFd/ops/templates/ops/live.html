@@ -15,59 +15,57 @@
 	<div id="ops-error" class="alert alert-secondary d-none"></div>
 
 	<div class="row">
-		<div class="col-xl-4 col-md-6">
-			<h4>Players and activity</h4>
-			<div class="table-responsive mb-3">
-				<table class="table dee-table table-sm"><tbody id="ops-activity"></tbody></table>
-			</div>
-			<h4>Infrastructure</h4>
-			<div class="table-responsive mb-3">
-				<table class="table dee-table table-sm"><tbody id="ops-infra"></tbody></table>
-			</div>
-			<h4>Host <small class="text-muted">(application container)</small></h4>
-			<div class="table-responsive mb-3">
-				<table class="table dee-table table-sm"><tbody id="ops-host"></tbody></table>
-			</div>
-			<h4>Docker</h4>
-			<div class="table-responsive mb-3">
-				<table class="table dee-table table-sm"><tbody id="ops-docker"></tbody></table>
-			</div>
+		<div class="col-xl-6">
+			<section class="dee-card mb-4">
+				<div class="dee-card-header"><h2>Players and activity</h2></div>
+				<dl class="mb-0" id="ops-activity"></dl>
+			</section>
+			<section class="dee-card mb-4">
+				<div class="dee-card-header"><h2>Host</h2><span class="small text-muted">Application container</span></div>
+				<dl class="mb-0" id="ops-host"></dl>
+			</section>
+			<section class="dee-card mb-4">
+				<div class="dee-card-header"><h2>Infrastructure</h2></div>
+				<dl class="mb-0" id="ops-infra"></dl>
+				<h3 class="h6 px-3 pt-3">Docker</h3>
+				<dl class="mb-0" id="ops-docker"></dl>
+			</section>
 		</div>
-		<div class="col-xl-4 col-md-6">
-			<h4>Instances</h4>
-			<div class="table-responsive mb-3">
-				<table class="table dee-table table-sm"><tbody id="ops-inst"></tbody></table>
-			</div>
-			<div class="table-responsive mb-3">
-				<table class="table dee-table table-sm">
-					<thead><tr><th>Challenge</th><th>Running</th><th>Starting</th></tr></thead>
-					<tbody id="ops-inst-per"></tbody>
-				</table>
-			</div>
-			<form method="POST" class="dee-toolbar form-inline mb-3">
-				<input type="hidden" name="nonce" value="{{ Session.nonce }}">
-				<label class="mr-2" for="max_starts">Max concurrent instance starts (0 = no cap)</label>
-				<input id="max_starts" name="max_starts" type="number" min="0" value="{{ max_starts }}" class="form-control form-control-sm mr-2" style="width:6em">
-				<button class="btn btn-sm btn-outline-secondary">Save</button>
-				{% if msg %}<span class="ml-2 text-muted">{{ msg }}</span>{% endif %}
-			</form>
-		</div>
-		<div class="col-xl-4 col-md-6">
-			<h4>Errors</h4>
-			<div class="table-responsive mb-3">
-				<table class="table dee-table table-sm"><tbody id="ops-errors"></tbody></table>
-			</div>
-			<h5>Slowest endpoints (p95, last 10 min)</h5>
-			<div class="table-responsive mb-3">
-				<table class="table dee-table table-sm">
-					<thead><tr><th>Endpoint</th><th>p95 &le;</th><th>Requests</th></tr></thead>
-					<tbody id="ops-slow"></tbody>
-				</table>
-			</div>
-			<h5>Recent 5xx</h5>
-			<div class="table-responsive mb-3">
-				<table class="table dee-table table-sm"><tbody id="ops-5xx"></tbody></table>
-			</div>
+		<div class="col-xl-6">
+			<section class="dee-card mb-4">
+				<div class="dee-card-header"><h2>Instances</h2></div>
+				<dl class="mb-0" id="ops-inst"></dl>
+				<div class="table-responsive mb-0 border-0">
+					<table class="table dee-table table-sm">
+						<thead><tr><th>Challenge</th><th class="num">Running</th><th class="num">Starting</th></tr></thead>
+						<tbody id="ops-inst-per"></tbody>
+					</table>
+				</div>
+				<form method="POST" class="dee-card-footer dee-toolbar py-3 px-3">
+					<input type="hidden" name="nonce" value="{{ Session.nonce }}">
+					<label class="mb-0 mr-auto" for="max_starts">Max concurrent starts <small class="text-muted d-block">Set to 0 for no limit.</small></label>
+					<div class="d-flex">
+						<input id="max_starts" name="max_starts" type="number" min="0" value="{{ max_starts }}" class="form-control mr-2" style="width:6em">
+						<button class="btn btn-primary">Save</button>
+					</div>
+					{% if msg %}<span class="text-muted">{{ msg }}</span>{% endif %}
+				</form>
+			</section>
+			<section class="dee-card mb-4">
+				<div class="dee-card-header"><h2>Errors</h2></div>
+				<dl class="mb-0" id="ops-errors"></dl>
+				<h3 class="h6 px-3 pt-3">Slowest endpoints <small class="text-muted">p95, last 10 min</small></h3>
+				<div class="table-responsive mb-0 border-0">
+					<table class="table dee-table table-sm">
+						<thead><tr><th>Endpoint</th><th class="num">p95 &le;</th><th class="num">Requests</th></tr></thead>
+						<tbody id="ops-slow"></tbody>
+					</table>
+				</div>
+				<h3 class="h6 px-3 pt-3">Recent 5xx</h3>
+				<div class="table-responsive mb-0 border-0">
+					<table class="table dee-table table-sm"><tbody id="ops-5xx"></tbody></table>
+				</div>
+			</section>
 		</div>
 	</div>
 </div>
@@ -82,11 +80,13 @@
 	function spark(vals, color) {
 		var max = Math.max.apply(null, vals.concat([1])), w = 150, h = 24, step = w / Math.max(vals.length - 1, 1);
 		var pts = vals.map(function (v, i) { return (i * step).toFixed(1) + "," + (h - 2 - (v / max) * (h - 4)).toFixed(1); }).join(" ");
-		return '<svg width="' + w + '" height="' + h + '" style="vertical-align:middle"><polyline fill="none" stroke="' + color + '" stroke-width="1.5" points="' + pts + '"/></svg> <small class="text-muted">max ' + max + '</small>';
+		return '<svg width="' + w + '" height="' + h + '" class="align-middle mw-100" viewBox="0 0 150 24"><polyline fill="none" stroke="' + color + '" stroke-width="1.5" points="' + pts + '"/></svg> <small class="text-muted">max ' + max + '</small>';
 	}
 	function rows(id, list) {
 		document.getElementById(id).innerHTML = list.map(function (r) {
-			return "<tr><th>" + esc(r[0]) + "</th><td>" + (r[2] ? r[1] : esc(r[1])) + "</td></tr>";
+			return '<div class="row no-gutters align-items-center border-bottom px-3 py-2">' +
+				'<dt class="col-6 font-weight-normal text-break pr-2">' + esc(r[0]) + '</dt>' +
+				'<dd class="col-6 text-right text-break mb-0">' + (r[2] ? r[1] : esc(r[1])) + '</dd></div>';
 		}).join("");
 	}
 	function sum(a) { return (a || []).reduce(function (x, y) { return x + y; }, 0); }
@@ -97,8 +97,8 @@
 		var a = d.activity || {};
 		rows("ops-activity", a.error ? [["Error", a.error]] : [
 			["Online (last 5 min)", a.online_5m],
-			["Solves/min (30 min, total " + sum(a.solves_per_min) + ")", spark(a.solves_per_min || [], "#28a745"), true],
-			["Fails/min (30 min, total " + sum(a.fails_per_min) + ")", spark(a.fails_per_min || [], "#dc3545"), true]]);
+			["Solves/min (30 min, total " + sum(a.solves_per_min) + ")", spark(a.solves_per_min || [], "var(--dee-success-text)"), true],
+			["Fails/min (30 min, total " + sum(a.fails_per_min) + ")", spark(a.fails_per_min || [], "var(--dee-danger-text)"), true]]);
 		var i = d.infra || {};
 		rows("ops-infra", [["DB ping", i.db_error || i.db_ms + " ms"], ["Redis ping", i.redis_error || i.redis_ms + " ms"]]);
 		var h = d.host || {};
@@ -115,20 +115,20 @@
 		rows("ops-inst", n.error ? [["Error", n.error]] : [["Running", n.running], ["Starting", n.starting],
 			["Failed starts (10 / 30 min)", n.failed_10m + " / " + n.failed_30m], ["Max concurrent starts", n.max_concurrent_starts || "no cap"]]);
 		document.getElementById("ops-inst-per").innerHTML = (n.per_challenge || []).map(function (p) {
-			return "<tr><td>" + esc(p.name) + "</td><td>" + p.running + "</td><td>" + p.starting + "</td></tr>";
-		}).join("") || '<tr><td colspan="3" class="text-muted">none</td></tr>';
+			return "<tr><td>" + esc(p.name) + '</td><td class="num">' + p.running + '</td><td class="num">' + p.starting + "</td></tr>";
+		}).join("") || '<tr><td colspan="3" class="dee-empty text-left text-md-center">No active instances.</td></tr>';
 		var e = d.errors || {};
 		rows("ops-errors", !e.available ? [["Metrics", e.error || "need Redis"]] : [
-			["Requests/min", spark(e.req_per_min, "#007bff"), true],
-			["4xx/min (total " + sum(e.e4xx_per_min) + ")", spark(e.e4xx_per_min, "#ffc107"), true],
-			["5xx/min (total " + sum(e.e5xx_per_min) + ")", spark(e.e5xx_per_min, "#dc3545"), true],
+			["Requests/min", spark(e.req_per_min, "var(--dee-accent)"), true],
+			["4xx/min (total " + sum(e.e4xx_per_min) + ")", spark(e.e4xx_per_min, "var(--dee-warning-text)"), true],
+			["5xx/min (total " + sum(e.e5xx_per_min) + ")", spark(e.e5xx_per_min, "var(--dee-danger-text)"), true],
 			["Starts refused as busy", sum(e.busy_per_min)]]);
 		document.getElementById("ops-slow").innerHTML = (e.slow_endpoints || []).map(function (s) {
-			return "<tr><td><code>" + esc(s.endpoint) + "</code></td><td>" + s.p95_ms + " ms</td><td>" + s.count + "</td></tr>";
-		}).join("");
+			return "<tr><td><code>" + esc(s.endpoint) + '</code></td><td class="num text-nowrap">' + s.p95_ms + ' ms</td><td class="num">' + s.count + "</td></tr>";
+		}).join("") || '<tr><td colspan="3" class="dee-empty text-left text-md-center">No endpoint data.</td></tr>';
 		document.getElementById("ops-5xx").innerHTML = (e.recent_5xx || []).map(function (x) {
 			return "<tr><td>" + esc(new Date(x.ts * 1000).toLocaleTimeString()) + "</td><td>" + esc(x.status) + "</td><td>" + esc(x.method) + " <code>" + esc(x.path) + "</code></td></tr>";
-		}).join("") || '<tr><td class="text-muted">none</td></tr>';
+		}).join("") || '<tr><td class="dee-empty text-left text-md-center">No recent 5xx errors.</td></tr>';
 		document.getElementById("ops-updated").textContent = "Updated " + new Date(d.generated_at * 1000).toLocaleTimeString();
 	}
 	function tick() {

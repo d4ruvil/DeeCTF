@@ -14,41 +14,45 @@
 </div>
 
 <div class="container pb-5">
-	<form method="GET" class="dee-toolbar form-inline mb-4">
+	<form method="GET" class="dee-card dee-toolbar px-3 py-3 mb-4">
 		{% for field, val in [('a', a), ('b', b)] %}
-		<select aria-label="Account to compare" name="{{ field }}" class="form-control mr-2">
-			<option value="">choose…</option>
+		<label class="flex-grow-1 mw-100 mb-0">Account<select aria-label="Account to compare" name="{{ field }}" class="form-control mt-1">
+			<option value="">Choose an account</option>
 			{% for id, n in names.items()|sort(attribute='1') %}<option value="{{ id }}" {% if id == val %}selected{% endif %}>{{ n }}</option>{% endfor %}
-		</select>
+		</select></label>
 		{% endfor %}
-		<button class="btn btn-primary">Compare</button>
+		<button class="btn btn-primary align-self-end">Compare</button>
 	</form>
 
 	{% if a and b %}
-	<p><a href="{{ url_a }}">{{ names.get(a) }}</a> (<a href="{{ url_for('anticheat.account', acc=a) }}">timeline</a>)
+	<p class="text-break"><a href="{{ url_a }}">{{ names.get(a) }}</a> (<a href="{{ url_for('anticheat.account', acc=a) }}">timeline</a>)
 		vs <a href="{{ url_b }}">{{ names.get(b) }}</a> (<a href="{{ url_for('anticheat.account', acc=b) }}">timeline</a>)</p>
 
-	<h4>Common IPs ({{ common|length }})</h4>
-	<div class="table-responsive mb-3">
-		<table class="table dee-table table-sm">
-			<thead><tr><th>IP</th><th>{{ names.get(a) }} seen</th><th>{{ names.get(b) }} seen</th></tr></thead>
-			<tbody>
-			{% for ip, wa, wb in common %}<tr><td>{{ ip }}</td><td>{{ wa[0] }} .. {{ wa[1] }}</td><td>{{ wb[0] }} .. {{ wb[1] }}</td></tr>
-			{% else %}<tr><td colspan="3" class="dee-empty">None</td></tr>{% endfor %}
-			</tbody>
-		</table>
-	</div>
+	<section class="dee-card mb-4">
+		<div class="dee-card-header"><h2>Common IPs ({{ common|length }})</h2></div>
+		<div class="table-responsive border-0 mb-0">
+			<table class="table dee-table table-sm text-break">
+				<thead><tr><th>IP</th><th>{{ names.get(a) }} seen</th><th>{{ names.get(b) }} seen</th></tr></thead>
+				<tbody>
+				{% for ip, wa, wb in common %}<tr><td>{{ ip }}</td><td>{{ wa[0] }} .. {{ wa[1] }}</td><td>{{ wb[0] }} .. {{ wb[1] }}</td></tr>
+				{% else %}<tr><td colspan="3" class="dee-empty text-left text-md-center py-3">None</td></tr>{% endfor %}
+				</tbody>
+			</table>
+		</div>
+	</section>
 
-	<h4>Challenges both solved ({{ overlap|length }}), closest first</h4>
-	<div class="table-responsive mb-3">
-		<table class="table dee-table table-sm">
-			<thead><tr><th>Challenge</th><th>{{ names.get(a) }}</th><th>{{ names.get(b) }}</th><th class="num">Gap</th></tr></thead>
-			<tbody>
-			{% for c, ta, tb, gap in overlap %}<tr class="{{ 'table-warning' if gap < 120 else '' }}"><td>{{ c }}</td><td>{{ ta }}</td><td>{{ tb }}</td><td class="num">{{ gap }}s</td></tr>
-			{% else %}<tr><td colspan="4" class="dee-empty">None</td></tr>{% endfor %}
-			</tbody>
-		</table>
-	</div>
+	<section class="dee-card mb-4">
+		<div class="dee-card-header"><h2>Challenges both solved ({{ overlap|length }}), closest first</h2></div>
+		<div class="table-responsive border-0 mb-0">
+			<table class="table dee-table table-sm text-break">
+				<thead><tr><th>Challenge</th><th>{{ names.get(a) }}</th><th>{{ names.get(b) }}</th><th class="num">Gap</th></tr></thead>
+				<tbody>
+				{% for c, ta, tb, gap in overlap %}<tr class="{{ 'table-warning' if gap < 120 else '' }}"><td>{{ c }}</td><td>{{ ta }}</td><td>{{ tb }}</td><td class="num">{{ gap }}s</td></tr>
+				{% else %}<tr><td colspan="4" class="dee-empty text-left text-md-center py-3">None</td></tr>{% endfor %}
+				</tbody>
+			</table>
+		</div>
+	</section>
 	{% endif %}
 </div>
 {% endblock %}

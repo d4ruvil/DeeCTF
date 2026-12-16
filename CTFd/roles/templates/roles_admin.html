@@ -14,60 +14,66 @@
 	{% if msg %}<div class="alert alert-success">{{ msg }}</div>{% endif %}
 	{% if err %}<div class="alert alert-danger">{{ err }}</div>{% endif %}
 
-	<h4>Staff</h4>
-	<p class="text-muted">Admins retain full access. Authors manage their own challenges. Support handles accounts, password resets, submissions and notifications. Judges can review standings, submissions, incident status and writeups.</p>
-	<div class="table-responsive mb-3">
-		<table class="table dee-table">
-			<thead><tr><th>User</th><th>Role</th><th></th></tr></thead>
-			<tbody>
-			{% for r, u in staff %}
-				<tr><td>{{ u.name }} <small class="text-muted">{{ u.email }}</small></td><td><span class="dee-badge is-accent">{{ r.role }}</span></td>
-				<td><form method="POST" class="d-inline"><input type="hidden" name="nonce" value="{{ Session.nonce }}">
-					<input type="hidden" name="action" value="remove"><input type="hidden" name="user_id" value="{{ u.id }}">
-					<button class="btn btn-sm btn-outline-danger">Remove</button></form></td></tr>
-			{% else %}<tr><td colspan="3" class="dee-empty">No staff yet.</td></tr>{% endfor %}
-			</tbody>
-		</table>
-	</div>
-	<form method="POST" class="dee-toolbar form-inline mb-5">
-		<input type="hidden" name="nonce" value="{{ Session.nonce }}"><input type="hidden" name="action" value="add">
-		<input aria-label="User name or email" name="user" class="form-control mr-2" placeholder="User name or email" required maxlength="128">
-		<select aria-label="Role" name="role" class="form-control mr-2">{% for r in roles %}<option>{{ r }}</option>{% endfor %}</select>
-		<button class="btn btn-primary">Give role</button>
-	</form>
+	<section class="dee-card mb-4">
+		<div class="dee-card-header"><h2>Staff</h2></div>
+		<p class="dee-card-body text-muted mb-0 py-3">Admins retain full access. Authors manage their own challenges. Support handles accounts, password resets, submissions and notifications. Judges can review standings, submissions, incident status and writeups.</p>
+		<div class="table-responsive mb-0 border-0 rounded-0">
+			<table class="table dee-table text-break">
+				<thead><tr><th>User</th><th>Role</th><th></th></tr></thead>
+				<tbody>
+				{% for r, u in staff %}
+					<tr><td>{{ u.name }} <small class="d-block text-muted">{{ u.email }}</small></td><td><span class="dee-badge is-accent">{{ r.role }}</span></td>
+					<td><form method="POST" class="d-flex justify-content-end"><input type="hidden" name="nonce" value="{{ Session.nonce }}">
+						<input type="hidden" name="action" value="remove"><input type="hidden" name="user_id" value="{{ u.id }}">
+						<button class="btn btn-sm btn-outline-danger">Remove</button></form></td></tr>
+				{% else %}<tr><td colspan="3" class="dee-empty text-left text-md-center py-3">No staff yet.</td></tr>{% endfor %}
+				</tbody>
+			</table>
+		</div>
+		<form method="POST" class="dee-card-footer dee-toolbar py-3 align-items-end px-3">
+			<input type="hidden" name="nonce" value="{{ Session.nonce }}"><input type="hidden" name="action" value="add">
+			<label class="mb-0 flex-grow-1">User name or email<input aria-label="User name or email" name="user" class="form-control mt-1" required maxlength="128"></label>
+			<label class="mb-0 flex-grow-1">Role<select aria-label="Role" name="role" class="form-control mt-1">{% for r in roles %}<option>{{ r }}</option>{% endfor %}</select></label>
+			<button class="btn btn-primary">Give role</button>
+		</form>
+	</section>
 
-	<h4>Challenge authors</h4>
-	<div class="table-responsive mb-3">
-		<table class="table dee-table">
-			<thead><tr><th>Challenge</th><th>Author</th><th></th></tr></thead>
-			<tbody>
-			{% for o, c, u in owners %}
-				<tr><td>#{{ c.id }} {{ c.name }}</td><td>{{ u.name }}</td>
-				<td><form method="POST" class="d-inline"><input type="hidden" name="nonce" value="{{ Session.nonce }}">
-					<input type="hidden" name="action" value="unown"><input type="hidden" name="challenge_id" value="{{ c.id }}">
-					<button class="btn btn-sm btn-outline-danger">Unassign</button></form></td></tr>
-			{% else %}<tr><td colspan="3" class="dee-empty">No owned challenges. Challenges an author creates are theirs automatically.</td></tr>{% endfor %}
-			</tbody>
-		</table>
-	</div>
-	<form method="POST" class="dee-toolbar form-inline mb-5">
-		<input type="hidden" name="nonce" value="{{ Session.nonce }}"><input type="hidden" name="action" value="own">
-		<input aria-label="Challenge ID" name="challenge_id" type="number" class="form-control mr-2" placeholder="Challenge id" required>
-		<input aria-label="User name or email" name="user" class="form-control mr-2" placeholder="Author name or email" required maxlength="128">
-		<button class="btn btn-primary">Assign author</button>
-	</form>
+	<section class="dee-card mb-4">
+		<div class="dee-card-header"><h2>Challenge authors</h2></div>
+		<div class="table-responsive mb-0 border-0 rounded-0">
+			<table class="table dee-table text-break">
+				<thead><tr><th>Challenge</th><th>Author</th><th></th></tr></thead>
+				<tbody>
+				{% for o, c, u in owners %}
+					<tr><td>#{{ c.id }} {{ c.name }}</td><td>{{ u.name }}</td>
+					<td><form method="POST" class="d-flex justify-content-end"><input type="hidden" name="nonce" value="{{ Session.nonce }}">
+						<input type="hidden" name="action" value="unown"><input type="hidden" name="challenge_id" value="{{ c.id }}">
+						<button class="btn btn-sm btn-outline-danger">Unassign</button></form></td></tr>
+				{% else %}<tr><td colspan="3" class="dee-empty text-left text-md-center py-3">No assigned challenges yet. Authors own the challenges they create.</td></tr>{% endfor %}
+				</tbody>
+			</table>
+		</div>
+		<form method="POST" class="dee-card-footer dee-toolbar py-3 align-items-end px-3">
+			<input type="hidden" name="nonce" value="{{ Session.nonce }}"><input type="hidden" name="action" value="own">
+			<label class="mb-0">Challenge ID<input aria-label="Challenge ID" name="challenge_id" type="number" class="form-control mt-1" required></label>
+			<label class="mb-0 flex-grow-1">Author name or email<input aria-label="Author name or email" name="user" class="form-control mt-1" required maxlength="128"></label>
+			<button class="btn btn-primary">Assign author</button>
+		</form>
+	</section>
 
-	<h4>Audit log <small class="text-muted">(last 200 staff writes)</small></h4>
-	<div class="table-responsive mb-3">
-		<table class="table dee-table table-sm">
-			<thead><tr><th>Time (UTC)</th><th>User</th><th>Role</th><th>Method</th><th>Endpoint</th><th>Object</th><th>Status</th></tr></thead>
-			<tbody>
-			{% for a in audit %}
-				<tr><td>{{ a.date.strftime('%Y-%m-%d %H:%M:%S') if a.date }}</td><td>{{ names.get(a.user_id, a.user_id) }}</td><td>{{ a.role }}</td>
-				<td>{{ a.method }}</td><td><code>{{ a.endpoint }}</code></td><td>{{ a.object_id or '' }}</td><td>{{ a.status }}</td></tr>
-			{% else %}<tr><td colspan="7" class="dee-empty">Nothing yet.</td></tr>{% endfor %}
-			</tbody>
-		</table>
-	</div>
+	<section class="dee-card mb-4">
+		<div class="dee-card-header"><h2>Audit log</h2><small class="text-muted">Last 200 staff changes</small></div>
+		<div class="table-responsive mb-0 border-0 rounded-0">
+			<table class="table dee-table table-sm">
+				<thead><tr><th>Time (UTC)</th><th>User</th><th>Role</th><th>Method</th><th>Endpoint</th><th>Object</th><th>Status</th></tr></thead>
+				<tbody>
+				{% for a in audit %}
+					<tr><td class="text-nowrap">{{ a.date.strftime('%Y-%m-%d %H:%M:%S') if a.date }}</td><td>{{ names.get(a.user_id, a.user_id) }}</td><td>{{ a.role }}</td>
+					<td>{{ a.method }}</td><td><code>{{ a.endpoint }}</code></td><td>{{ a.object_id or '' }}</td><td>{{ a.status }}</td></tr>
+				{% else %}<tr><td colspan="7" class="dee-empty text-left text-md-center py-3">No staff changes recorded.</td></tr>{% endfor %}
+				</tbody>
+			</table>
+		</div>
+	</section>
 </div>
 {% endblock %}

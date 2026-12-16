@@ -12,52 +12,56 @@
 
 <div class="container pb-5">
 	{% if msg %}<div class="alert alert-success">{{ msg }}</div>{% endif %}
-	<form method="POST" class="dee-form-section mb-4">
-		<h2>Certificate settings</h2>
+	<form method="POST" class="dee-card dee-card-body mb-4">
+		<h2 class="h4">Certificate settings</h2>
 		<p class="text-muted">Choose who qualifies and what appears on each certificate.</p>
 		<input type="hidden" name="nonce" value="{{ Session.nonce }}">
 		<div class="custom-control custom-switch mb-3">
 			<input type="checkbox" class="custom-control-input" id="c-en" name="enabled" {% if c.cert_enabled == '1' %}checked{% endif %}>
-			<label class="custom-control-label" for="c-en"><b>Certificates available</b> (turn on after the event)</label>
+			<label class="custom-control-label" for="c-en"><b>Certificates available</b> <small class="text-muted">Enable after the event.</small></label>
 		</div>
-		<div class="form-group"><label for="c-t">Title</label>
-			<input id="c-t" name="cert_title" class="form-control" value="{{ c.cert_title }}" maxlength="200"></div>
 		<div class="form-row">
-			<div class="form-group col-md-6"><label for="c-sn">Signature name</label>
+			<div class="form-group col-xl-6"><label for="c-t">Title</label>
+				<input id="c-t" name="cert_title" class="form-control" value="{{ c.cert_title }}" maxlength="200"></div>
+			<div class="form-group col-md-6 col-xl-3"><label for="c-sn">Signature name</label>
 				<input id="c-sn" name="cert_sig_name" class="form-control" value="{{ c.cert_sig_name }}" maxlength="200"></div>
-			<div class="form-group col-md-6"><label for="c-st">Signature title</label>
+			<div class="form-group col-md-6 col-xl-3"><label for="c-st">Signature title</label>
 				<input id="c-st" name="cert_sig_title" class="form-control" value="{{ c.cert_sig_title }}" maxlength="200" placeholder="e.g. Organizer"></div>
 		</div>
 		<div class="form-row">
-			<div class="form-group col-md-3"><label for="c-min">Minimum score to qualify</label>
+			<div class="form-group col-md-4 col-xl-3"><label for="c-min">Minimum score to qualify</label>
 				<input id="c-min" type="number" min="0" name="cert_min_score" class="form-control" value="{{ c.cert_min_score }}"></div>
-			<div class="form-group col-md-4"><label for="c-w">Wording</label>
+			<div class="form-group col-md-8 col-xl-5"><label for="c-w">Wording</label>
 				<select id="c-w" name="wording" class="form-control">
-					<option value="rank" {% if c.cert_wording != 'participation' %}selected{% endif %}>Rank: "placed 4 of 120 with 900 points"</option>
-					<option value="participation" {% if c.cert_wording == 'participation' %}selected{% endif %}>Participation: "participated in"</option>
+					<option value="rank" {% if c.cert_wording != 'participation' %}selected{% endif %}>Rank and score</option>
+					<option value="participation" {% if c.cert_wording == 'participation' %}selected{% endif %}>Participation</option>
 				</select></div>
-			<div class="form-group col-md-5 d-flex align-items-end"><div class="custom-control custom-checkbox mb-2">
+			<div class="form-group col-xl-4 d-flex align-items-end"><div class="custom-control custom-checkbox mb-2">
 				<input type="checkbox" class="custom-control-input" id="c-win" name="winner" {% if c.cert_winner == '1' %}checked{% endif %}>
 				<label class="custom-control-label" for="c-win">"Winner" line for the top 3</label></div></div>
 		</div>
-		<p class="text-muted small">The event name and logo come from the general config. With tracks, the rank is within the track.</p>
-		<button class="btn btn-success">Save</button>
-		<a class="btn btn-outline-secondary" href="{{ url_for('certificates.admin_all') }}" target="_blank">Print all</a>
+		<p class="text-muted small">Certificates use the event name and logo from general settings. Ranks are calculated within each track.</p>
+		<div class="dee-toolbar py-0">
+			<button class="btn btn-primary">Save settings</button>
+			<a class="btn btn-outline-secondary" href="{{ url_for('certificates.admin_all') }}" target="_blank">Print all</a>
+		</div>
 	</form>
 
-	<h4>Ranked accounts</h4>
-	<div class="table-responsive mb-3">
-		<table class="table dee-table table-sm">
-			<thead><tr><th class="num">#</th><th>Name</th><th>Track</th><th class="num">Score</th><th></th></tr></thead>
-			<tbody>
-			{% for aid, name, score, track in rows %}
-				<tr><td class="num">{{ loop.index }}</td><td>{{ name }}</td><td>{{ track or '' }}</td><td class="num">{{ score }}</td>
-					<td><a href="{{ url_for('certificates.admin_view', aid=aid) }}" target="_blank">View</a></td></tr>
-			{% else %}
-				<tr><td colspan="5" class="dee-empty">No scores yet.</td></tr>
-			{% endfor %}
-			</tbody>
-		</table>
-	</div>
+	<section class="dee-card mb-4">
+		<div class="dee-card-header"><h2>Ranked accounts</h2></div>
+		<div class="table-responsive border-0 mb-0">
+			<table class="table dee-table table-sm">
+				<thead><tr><th class="num">Rank</th><th>Name</th><th>Track</th><th class="num">Score</th><th></th></tr></thead>
+				<tbody>
+				{% for aid, name, score, track in rows %}
+					<tr><td class="num">{{ loop.index }}</td><td>{{ name }}</td><td>{{ track or '' }}</td><td class="num">{{ score }}</td>
+						<td class="text-right"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('certificates.admin_view', aid=aid) }}" target="_blank">View</a></td></tr>
+				{% else %}
+					<tr><td colspan="5" class="dee-empty text-left text-md-center py-3">No scores yet.</td></tr>
+				{% endfor %}
+				</tbody>
+			</table>
+		</div>
+	</section>
 </div>
 {% endblock %}

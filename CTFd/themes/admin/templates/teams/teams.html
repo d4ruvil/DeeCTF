@@ -58,7 +58,7 @@
 	</div>
 
 	<div class="row">
-		<div class="col-md-12 table-responsive">
+		<div class="col-md-12 table-responsive dee-table-scroll" tabindex="0" role="region" aria-label="Scrollable records">
 			<table id="teamsboard" class="table dee-table">
 				<thead>
 					<tr>
@@ -133,6 +133,7 @@
 					{% endfor %}
 				</tbody>
 			</table>
+			<p class="dee-empty dee-table-empty">No records to display.</p>
 			{% if teams.pages > 1 %}
 			<div class="d-flex justify-content-center align-items-center py-3">
 				{% if teams.page != 1 %}

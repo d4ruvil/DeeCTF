@@ -10,19 +10,15 @@
         </div>
     </div>
     <div class="container">
-        <div class="row">
-            <div class="col-md-2">
-                <ul class="nav nav-pills flex-column">
-                    {% block menu %}
-                    {% endblock %}
-                </ul>
-            </div>
-            <div class="col-md-10">
-                <div class="tab-content">
-                    {% block panel %}
-                    {% endblock %}
-                </div>
-            </div>
+        <nav aria-label="Container management">
+            <ul class="nav nav-pills dee-tabs mb-4">
+                {% block menu %}
+                {% endblock %}
+            </ul>
+        </nav>
+        <div class="tab-content">
+            {% block panel %}
+            {% endblock %}
         </div>
     </div>
 {% endblock %}

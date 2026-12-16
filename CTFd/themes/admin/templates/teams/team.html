@@ -152,10 +152,11 @@
 </div>
 
 <div class="container">
-	<div class="dee-page-header">
+	<div class="dee-page-header dee-profile-header">
 		<div>
 			<h1 id="team-id">{{ team.name }}</h1>
 			<p class="dee-page-sub">Team details and activity</p>
+			<div class="dee-profile-meta">
 			<div class="mt-2 mb-1">
 				{% if team.verified %}
 					<span class="dee-badge is-success">verified</span>
@@ -198,8 +199,11 @@
 			{% endfor %}
 
 			<span class="dee-badge is-muted">{{ members | length }} members</span>
+			</div>
+			<div class="dee-profile-summary">
 			<span id="team-place">{% if place %}<span class="dee-badge is-accent">{{ place }} place</span>{% endif %}</span>
 			<span id="team-score">{% if score %}<span class="dee-badge is-accent">{{ score }} points</span>{% endif %}</span>
+			</div>
 		</div>
 		<div class="dee-page-actions">
 			<button type="button" class="btn btn-primary edit-team" aria-label="Edit Team">
@@ -238,7 +242,7 @@
 
 <div class="container">
 	<div class="row mb-4">
-		<div class="col-md-12 table-responsive">
+		<div class="col-md-12 table-responsive dee-table-scroll" tabindex="0" role="region" aria-label="Scrollable records">
 			<h2 class="h5">Team members</h2>
 			<table class="table dee-table">
 				<thead>
@@ -285,10 +289,11 @@
 				{% endfor %}
 				</tbody>
 			</table>
+			<p class="dee-empty dee-table-empty">No records to display.</p>
 		</div>
 	</div>
 
-	<nav class="nav nav-tabs nav-fill" id="myTab" role="tablist">
+	<nav class="nav nav-tabs nav-fill dee-tabs" id="myTab" role="tablist">
 		<a class="nav-item nav-link active" id="nav-solves-tab" data-toggle="tab" href="#nav-solves" role="tab"
 		   aria-controls="nav-solves" aria-selected="true">Solves</a>
 
@@ -313,7 +318,7 @@
 				</div>
 			</div>
 			<div class="row">
-				<div class="col-md-12 table-responsive">
+				<div class="col-md-12 table-responsive dee-table-scroll" tabindex="0" role="region" aria-label="Scrollable records">
 					<table class="table dee-table">
 						<thead>
 							<tr>
@@ -361,6 +366,7 @@
 						{% endfor %}
 						</tbody>
 					</table>
+			<p class="dee-empty dee-table-empty">No records to display.</p>
 				</div>
 			</div>
 		</div>
@@ -378,7 +384,7 @@
 				</div>
 			</div>
 			<div class="row">
-				<div class="col-md-12 table-responsive">
+				<div class="col-md-12 table-responsive dee-table-scroll" tabindex="0" role="region" aria-label="Scrollable records">
 					<table class="table dee-table">
 						<thead>
 							<tr>
@@ -422,6 +428,7 @@
 						{% endfor %}
 						</tbody>
 					</table>
+			<p class="dee-empty dee-table-empty">No records to display.</p>
 				</div>
 			</div>
 		</div>
@@ -436,7 +443,7 @@
 				</div>
 			</div>
 			<div class="row">
-				<div class="col-md-12 table-responsive">
+				<div class="col-md-12 table-responsive dee-table-scroll" tabindex="0" role="region" aria-label="Scrollable records">
 					<table class="table dee-table">
 						<thead>
 						<tr>
@@ -479,6 +486,7 @@
 						{% endfor %}
 						</tbody>
 					</table>
+			<p class="dee-empty dee-table-empty">No records to display.</p>
 				</div>
 			</div>
 		</div>
@@ -493,7 +501,7 @@
 				</div>
 			</div>
 			<div class="row">
-				<div class="col-md-12 table-responsive">
+				<div class="col-md-12 table-responsive dee-table-scroll" tabindex="0" role="region" aria-label="Scrollable records">
 					<table class="table dee-table">
 					<thead>
 						<tr>
@@ -527,6 +535,7 @@
 					{% endfor %}
 					</tbody>
 				</table>
+			<p class="dee-empty dee-table-empty">No records to display.</p>
 				</div>
 			</div>
 		</div>

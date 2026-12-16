@@ -95,9 +95,12 @@
 	</div>
 
 	<div class="container-fluid">
-		<div class="row">
-			<div class="col-md-6">
-				<nav class="nav nav-tabs nav-fill" id="challenge-properties" role="tablist">
+		<div class="row dee-challenge-workspace">
+			<div id="challenge-update-container" class="col-md-6 dee-challenge-editor">
+				{{ update_template | safe }}
+			</div>
+			<div class="col-md-6 dee-challenge-resources">
+				<nav class="nav nav-tabs nav-fill dee-resource-tabs" id="challenge-properties" role="tablist">
 					<a class="nav-item nav-link small active" data-toggle="tab" href="#files" role="tab">Files</a>
 					<a class="nav-item nav-link small" data-toggle="tab" href="#flags" role="tab">Flags</a>
 					<a class="nav-item nav-link small" data-toggle="tab" href="#solution" role="tab">Solution</a>
@@ -114,6 +117,7 @@
 						<div class="row">
 							<div class="col-md-12">
 								<h3 class="h5 py-3 mb-0">Files</h3>
+								<label class="sr-only" for="file">Attach challenge files</label>
 								{% include "admin/modals/challenges/files.html" %}
 							</div>
 						</div>
@@ -185,9 +189,7 @@
 				</div>
 
 			</div>
-			<div id="challenge-update-container" class="col-md-6">
-				{{ update_template | safe }}
-			</div>
+
 		</div>
 	</div>
 
