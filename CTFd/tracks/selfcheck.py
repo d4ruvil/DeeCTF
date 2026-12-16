@@ -73,7 +73,7 @@ with app.app_context():
     )
     db.session.commit()
     assert b"still has 1 challenge" in post(action="delete", name="LEA").data
-    assert b"<b>LEA</b>" in client.get("/admin/tracks").data
+    assert b"<td>LEA" in client.get("/admin/tracks").data
 
     S, P, L = (
         Brackets.query.filter_by(name=n).first()
@@ -162,7 +162,7 @@ with app.app_context():
     assert tracks(t3) == []
     team("empty", P)
     page = client.get("/admin/tracks").data.decode()
-    assert 'Without a track <span class="badge badge-secondary">2</span>' in page, page
+    assert 'Without a track <span class="dee-badge is-muted">2</span>' in page, page
     assert (
         "member x@evil.com not on the list" in page
         and "team has no members yet" in page
@@ -207,7 +207,7 @@ with app.app_context():
     assert (
         "u2",
         "no track picked",
-    ) in _without_track() and b"<th>Users</th>" in client.get("/admin/tracks").data
+    ) in _without_track() and b">Users</th>" in client.get("/admin/tracks").data
 
     post(action="settings", mode="list", list="u1@x.x,Pro\nnew2@x.x,LEA\n")
     u1, u2 = Users.query.get(u1.id), Users.query.get(u2.id)
