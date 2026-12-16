@@ -74,6 +74,18 @@ Order: Section A first (it protects everything else), then B (P1), then C, D.
 - [ ] **D3. Attack-Defense and King of the Hill** formats.
 - [x] **D4. Challenge library / marketplace** (reuse past events' challenges). ✅ 2026-12-15: `CTFd/library`
 
+## E. UI, UX and speed (added 2026-12-17)
+
+- [x] **E1. Full redesign** (player + admin, light/dark, sidebar collapse, status + category filters, setup wizard, mobile pass). ✅ 2026-12-17
+- [x] **E2. Olive colour palette** (site default via theme settings `{"palette": "olive"}`, per-browser switch). ✅ 2026-12-17
+- [x] **E3. Product tour + admin getting-started checklist** (disable auto-start with `{"tour": false}`). ✅ 2026-12-17
+- [x] **E4. nginx compression** for CSS/JS/JSON/SVG (admin main.js 1.7 MB -> 580 KB on the wire). ✅ 2026-12-17
+- [ ] **E5. Split the admin JS bundle** (main.js loads Vue, CodeMirror and EasyMDE on every admin page).
+- [ ] **E6. Trusted HTTPS** (Let's Encrypt via A9, or mkcert locally): browsers do not cache files on a self-signed cert.
+- [ ] **E7. Admin charts and statistics matrix follow the palette** (colours are still hard-coded).
+- [ ] **E8. Guided missions** (a challenge split into steps that unlock in order, built on Tracks/prerequisites; CTF7 War Zone idea, without a practice mode).
+- [ ] **E9. Deploy helper**: one script that syncs a release to the live folder, clears the memoized asset manifest in Redis, restarts and runs check_all.
+
 ---
 
 ## Where DeeCTF already leads (keep these strong)
