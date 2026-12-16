@@ -2694,3 +2694,38 @@ hr {
     transform: translateX(0);
   }
 }
+
+/* Solved / unsolved / all filter on the challenge board. */
+.dee-filter {
+  display: inline-flex;
+  gap: 2px;
+  margin-bottom: 24px;
+  padding: 3px;
+  border: 1px solid var(--dee-border);
+  border-radius: 8px;
+  background: var(--dee-surface);
+}
+.dee-filter-btn {
+  min-height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dee-muted);
+  font-size: 14px;
+  font-weight: 500;
+  transition:
+    background-color 0.15s ease-out,
+    color 0.15s ease-out;
+}
+.dee-filter-btn:hover {
+  color: var(--dee-text);
+}
+.dee-filter-btn.active {
+  background: var(--dee-accent);
+  color: var(--dee-on-accent, #fff);
+}
+.dee-filter-btn:focus-visible {
+  outline: 2px solid var(--dee-accent);
+  outline-offset: 2px;
+}
