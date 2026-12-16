@@ -275,41 +275,13 @@ body :is(.btn, .btn-close, .page-link),
       max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
   }
 
-  .dee-auth-brand {
-    padding: 0;
-    margin: 0 auto 32px;
-    max-width: 416px;
-    background: transparent;
-    color: var(--dee-text);
-  }
-
-  .dee-auth-brand-name {
-    flex-direction: row;
-    align-items: center;
-    font-size: 18px;
-    min-height: 44px;
-  }
-
-  .dee-auth-brand-name img {
-    width: 36px;
-    height: 36px;
-  }
-
-  .dee-auth-brand-name:focus-visible {
-    outline-color: var(--dee-accent);
-  }
-
-  .dee-auth-brand-message {
+  .dee-auth-screen .dee-auth-brand {
     display: none;
   }
 
   .dee-auth-form,
   .dee-auth-form:has(.dee-setup) {
     padding: 0;
-  }
-
-  .dee-auth-screen:has(.dee-setup) .dee-auth-brand {
-    max-width: 800px;
   }
 
   .dee-auth .row {
@@ -355,10 +327,18 @@ body :is(.btn, .btn-close, .page-link),
     grid-template-columns: repeat(auto-fit, minmax(144px, 1fr));
   }
 
-  .dee-standing,
-  .dee-leaderboard-labels {
-    grid-template-columns: 44px minmax(0, 1fr) minmax(64px, auto);
-    column-gap: 8px;
+  .dee-standings :is(th, td) {
+    padding-inline: 4px;
+  }
+
+  .dee-standings tr > :first-child {
+    width: 64px;
+    padding-left: 12px;
+  }
+
+  .dee-standings tr > :last-child {
+    width: 88px;
+    padding-right: 12px;
   }
 
   .dee-standing .dee-rank {
@@ -369,20 +349,9 @@ body :is(.btn, .btn-close, .page-link),
     display: none;
   }
 
-  .dee-standing-score {
-    max-width: 9ch;
-    font-size: 18px;
-  }
-
   .dee-score-track {
     margin-left: 0;
     width: 100%;
-    grid-column: 2 / -1;
-    grid-row: 2;
-  }
-
-  .dee-standing-score {
-    grid-row: 1;
   }
 
   #score-graph.dee-scoreboard-chart {

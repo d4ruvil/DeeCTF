@@ -35,12 +35,15 @@ Alpine.data("ScoreboardDetail", () => ({
 
 Alpine.data("ScoreboardList", () => ({
   standings: [],
+  maxScore: 1,
   brackets: [],
   activeBracket: null,
 
   async update() {
     this.brackets = await CTFd.pages.scoreboard.getBrackets(CTFd.config.userMode);
     this.standings = await CTFd.pages.scoreboard.getScoreboard();
+    // Share one scale across all rows and bracket filters.
+    this.maxScore = this.standings.reduce((max, row) => Math.max(max, row.score), 1);
   },
 
   async init() {

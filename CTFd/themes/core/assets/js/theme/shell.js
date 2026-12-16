@@ -152,7 +152,9 @@ function initShell() {
     const button = document.createElement("button");
     button.type = "button";
     button.id = `dee-profile-tab-${index}`;
-    button.textContent = section.dataset.deeProfileSection;
+    button.textContent =
+      section.querySelector("h3")?.textContent.trim() ||
+      section.dataset.deeProfileSection;
     button.setAttribute("role", "tab");
     section.id = section.id || `dee-profile-section-${index}`;
     section.setAttribute("role", "tabpanel");

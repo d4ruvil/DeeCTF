@@ -82,7 +82,7 @@
       <hr class="dee-nav-divider">
 
       <ul class="navbar-nav ms-md-auto d-block d-sm-flex d-md-flex dee-nav-utility">
-        <li class="nav-item">
+        <li class="nav-item dee-auth-control">
           <button class="nav-link theme-switch" type="button" aria-label="Toggle theme">
             <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans %}Toggle theme{% endtrans %}">
               <i class="fas fa-sun" aria-hidden="true"></i>
@@ -92,7 +92,7 @@
             </span>
           </button>
         </li>
-        <li class="nav-item dropdown">
+        <li class="nav-item dropdown dee-auth-control">
           <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Change language">
             <svg class="dee-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3 12h18M12 3c-5 5-5 13 0 18 5-5 5-13 0-18Z"/></svg>
             <span class="d-sm-inline d-md-none dee-nav-label">
@@ -141,12 +141,12 @@
             </a>
           </li>
 
-          <li class="nav-item dropdown">
+          <li class="nav-item dropdown dee-account-nav">
             <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu"><span class="dee-avatar" data-dee-user-initials aria-hidden="true"></span><span class="dee-account-copy"><strong class="dee-nav-label" data-dee-user-name>Account</strong><small data-dee-team-name></small></span></button>
             <ul class="dropdown-menu dropdown-menu-end dee-account-menu">
 
           <li class="nav-item">
-            <a class="nav-link" href="{{ url_for('users.private') }}">
+            <a class="nav-link dropdown-item" href="{{ url_for('users.private') }}">
               <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans %}Profile{% endtrans %}">
                 <i class="fas fa-user-circle d-none d-md-inline d-lg-none"></i>
               </span>
@@ -158,7 +158,7 @@
           </li>
           {% if Configs.user_mode == "teams" %}
             <li class="nav-item">
-              <a class="nav-link" href="{{ url_for('teams.private') }}">
+              <a class="nav-link dropdown-item" href="{{ url_for('teams.private') }}">
                 <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans %}Team{% endtrans %}">
                   <i class="fas fa-users d-none d-md-inline d-lg-none"></i>
                 </span>
@@ -171,7 +171,7 @@
           {% endif %}
 
           <li class="nav-item">
-            <a class="nav-link" href="{{ url_for('views.settings') }}">
+            <a class="nav-link dropdown-item" href="{{ url_for('views.settings') }}">
               <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans %}Settings{% endtrans %}">
                 <i class="fas fa-cogs d-none d-md-inline d-lg-none"></i>
               </span>
@@ -182,8 +182,8 @@
             </a>
           </li>
 
-          <li class="nav-item">
-            <a class="nav-link" href="{{ url_for('auth.logout') }}">
+          <li class="nav-item dee-auth-link">
+            <a class="nav-link dropdown-item" href="{{ url_for('auth.logout') }}">
               <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans %}Logout{% endtrans %}">
                 <i class="fas fa-sign-out-alt d-none d-md-inline d-lg-none"></i>
               </span>
@@ -199,7 +199,7 @@
         {% else %}
 
           {% if registration_visible() %}
-            <li class="nav-item">
+            <li class="nav-item dee-auth-link">
               <a class="nav-link" href="{{ url_for('auth.register') }}">
                 <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans %}Register{% endtrans %}">
                   <i class="fas fa-user-plus d-none d-md-inline d-lg-none"></i>
@@ -212,7 +212,7 @@
             </li>
           {% endif %}
 
-          <li class="nav-item">
+          <li class="nav-item dee-auth-link">
             <a class="nav-link" href="{{ url_for('auth.login') }}">
               <span data-bs-toggle="tooltip" data-bs-placement="bottom" title="{% trans %}Login{% endtrans %}">
                 <i class="fas fa-sign-in-alt d-none d-md-inline d-lg-none"></i>

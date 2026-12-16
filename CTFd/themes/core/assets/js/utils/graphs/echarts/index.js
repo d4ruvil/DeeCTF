@@ -35,7 +35,15 @@ echarts.use([
 export function embed(target, option) {
   const chart = echarts.getInstanceByDom(target) || echarts.init(target);
 
-  // The same canvas is used for standings and individual activity.
+  // Apply data only on refresh. Drop stale series when a bracket has fewer rows.
+  chart.setOption(option, {
+    notMerge: false,
+    replaceMerge: ["series"],
+    lazyUpdate: true,
+  });
+
+  // Replaying the original options on theme changes would also replay any
+  // initial zoom range and legend selections. Merge only colour properties.
   const paint = () => {
     const styles = getComputedStyle(document.documentElement);
     const token = name => styles.getPropertyValue(name).trim();
@@ -44,97 +52,58 @@ export function embed(target, option) {
     const accent = token("--dee-accent");
     const surface = token("--dee-surface");
     const border = token("--dee-border");
-    const list = v => (v == null ? v : [].concat(v)); // echarts allows one object or an array
-    const axisStyle = axis => ({
-      ...axis,
-      axisLabel: { ...axis.axisLabel, color: muted, hideOverlap: true },
-      axisLine: { lineStyle: { color: border } },
-      axisTick: { show: false },
-      splitLine: { lineStyle: { color: border } },
+    const list = value => (value == null ? [] : [].concat(value));
+    const axisColors = axis => ({
+      axisLabel: { color: axis.axisLabel?.color ?? muted },
+      axisLine: { lineStyle: { color: axis.axisLine?.lineStyle?.color ?? border } },
+      splitLine: { lineStyle: { color: axis.splitLine?.lineStyle?.color ?? border } },
     });
-    const painted = {
-      ...option,
-      animation: false,
-      backgroundColor: surface,
-      textStyle: { fontFamily: token("--dee-font"), color: text },
-      title: {
-        ...option.title,
-        left: 0,
-        top: 0,
-        textStyle: { color: text, fontSize: 16, fontWeight: 600 },
-      },
-      grid: { ...option.grid, left: 8, right: 16, top: 56, bottom: 84 },
-      toolbox: {
-        ...option.toolbox,
-        top: 0,
-        right: 0,
-        itemSize: 18,
-        itemGap: 18,
-        iconStyle: { borderColor: muted },
-        emphasis: { iconStyle: { borderColor: accent } },
-      },
-      dataZoom: list(option.dataZoom)?.map(zoom => ({
-        ...zoom,
-        top: "auto",
-        bottom: 44,
-        height: 20,
-        backgroundColor: token("--dee-bg"),
-        borderColor: border,
-        fillerColor: accent + "20",
-        handleStyle: { color: surface, borderColor: accent },
-        moveHandleStyle: { color: muted },
-        textStyle: { color: text },
-        showDataShadow: false,
-        brushStyle: { color: accent + "30" },
-      })),
-      legend: {
-        ...option.legend,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        itemWidth: 16,
-        itemHeight: 8,
-        itemGap: 16,
-        pageTextStyle: { color: text },
-        pageIconColor: accent,
-        pageIconInactiveColor: muted,
-        pageButtonItemGap: 12,
-        pageIconSize: 18,
-        tooltip: { show: true },
-        inactiveColor: muted,
-        textStyle: { color: text, width: 120, overflow: "truncate" },
-      },
-      tooltip: {
-        ...option.tooltip,
-        confine: true,
-        axisPointer: {
-          ...option.tooltip?.axisPointer,
-          label: { backgroundColor: text, color: surface },
-        },
+
+    chart.setOption(
+      {
         backgroundColor: surface,
-        borderColor: border,
         textStyle: { color: text },
-      },
-      xAxis: list(option.xAxis)?.map(axisStyle),
-      yAxis: list(option.yAxis)?.map(axisStyle),
-      series: list(option.series)?.map((series, index) => ({
-        ...series,
-        z: index === 0 ? 4 : 2,
-        emphasis: { focus: "series" },
-        symbolSize: index === 0 ? 6 : 4,
-        itemStyle: { color: index === 0 ? accent : index % 2 ? muted : text },
-        areaStyle: series.areaStyle ? { color: accent, opacity: 0.08 } : undefined,
-        label: { ...(series.label?.normal ?? series.label), color: text },
-        labelLayout: { hideOverlap: true },
-        lineStyle: {
-          color: index === 0 ? accent : index % 2 ? muted : text,
-          width: index === 0 ? 3 : 1.5,
-          type: ["solid", "dashed", "dotted"][index % 3],
+        title: { textStyle: { color: text } },
+        toolbox: {
+          iconStyle: { borderColor: muted },
+          emphasis: { iconStyle: { borderColor: accent } },
         },
-        symbol: ["circle", "rect", "triangle", "diamond"][index % 4],
-      })),
-    };
-    chart.setOption(painted, true);
+        dataZoom: list(option.dataZoom).map(() => ({
+          backgroundColor: token("--dee-bg"),
+          borderColor: border,
+          fillerColor: accent + "20",
+          handleStyle: { color: surface, borderColor: accent },
+          moveHandleStyle: { color: muted },
+          textStyle: { color: text },
+          brushStyle: { color: accent + "30" },
+        })),
+        legend: {
+          pageTextStyle: { color: text },
+          pageIconColor: accent,
+          pageIconInactiveColor: muted,
+          inactiveColor: muted,
+          textStyle: { color: text },
+        },
+        tooltip: {
+          axisPointer: { label: { backgroundColor: text, color: surface } },
+          backgroundColor: surface,
+          borderColor: border,
+          textStyle: { color: text },
+        },
+        xAxis: list(option.xAxis).map(axisColors),
+        yAxis: list(option.yAxis).map(axisColors),
+        series: list(option.series).map((series, index) => {
+          const color = index === 0 ? accent : index % 2 ? muted : text;
+          return {
+            itemStyle: { color },
+            lineStyle: { color },
+            label: { color: text },
+            ...(series.areaStyle && { areaStyle: { color: accent + "14" } }),
+          };
+        }),
+      },
+      { notMerge: false },
+    );
   };
   paint();
   // Theme changes affect canvas pixels as well as CSS components.

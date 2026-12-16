@@ -19,7 +19,7 @@
   }
 
   // Keep labels at their final width as the sidebar opens.
-  html:not(.dee-sidebar-collapsed) .dee-sidebar {
+  html:not(.dee-sidebar-collapsed) body:not(:has(.dee-auth-screen)) .dee-sidebar {
     overflow: clip;
 
     .dee-sidebar-inner {
@@ -37,12 +37,9 @@
     }
   }
 
-  .dee-sidebar-collapsed {
+  .dee-sidebar-collapsed body:not(:has(.dee-auth-screen)) {
     --dee-rail-width: 64px;
-
-    body:not(:has(.dee-auth-screen)) {
-      padding-left: var(--dee-rail-width);
-    }
+    padding-left: var(--dee-rail-width);
 
     .dee-sidebar.navbar {
       width: var(--dee-rail-width);
@@ -93,6 +90,102 @@
       position: fixed;
       inset: auto auto 16px calc(var(--dee-rail-width) + 8px);
       width: 208px;
+    }
+  }
+}
+
+// Reuse the permission-checked navbar controls on authentication screens.
+body:has(.dee-auth-screen) > .dee-sidebar {
+  position: relative;
+  width: 100%;
+  height: auto;
+  min-height: 64px;
+  padding: 8px clamp(12px, 3vw, 32px);
+  border: 0;
+  border-bottom: 1px solid var(--dee-border);
+
+  .dee-sidebar-inner,
+  #base-navbars,
+  .dee-nav-utility {
+    display: flex !important;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  .navbar-brand {
+    margin: 0 auto 0 0;
+    padding: 0;
+    min-width: 40px;
+  }
+
+  .navbar-collapse {
+    position: static;
+    flex: 0 1 auto;
+    transform: none;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    width: auto;
+    max-height: none;
+  }
+
+  .dee-nav-utility {
+    position: relative;
+    flex-wrap: wrap;
+  }
+
+  .dee-sidebar-toggle,
+  .navbar-toggler,
+  .dee-nav-primary,
+  .dee-nav-divider,
+  .dee-nav-utility > li:not(.dee-auth-link, .dee-auth-control, .dee-account-nav),
+  .dee-auth-control .dee-nav-label,
+  .dee-auth-control .dropdown-toggle::after,
+  .dee-auth-link i,
+  .dee-auth-link [data-bs-toggle="tooltip"],
+  .dee-account-nav > button,
+  .dee-account-menu > li:not(.dee-auth-link) {
+    display: none !important;
+  }
+
+  .dee-auth-control {
+    position: static;
+
+    .nav-link {
+      width: 44px;
+      justify-content: center;
+    }
+
+    .dropdown-menu {
+      inset: 100% 0 auto auto;
+      width: min(240px, calc(100vw - 32px));
+    }
+  }
+
+  .dee-account-menu {
+    display: block;
+    position: static;
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .dee-auth-link .nav-link {
+    padding: 8px;
+    color: var(--dee-accent);
+
+    > span:last-child {
+      display: inline !important;
+    }
+  }
+
+  @media (max-width: 575px) {
+    .navbar-brand .dee-nav-label {
+      @include visually-hidden();
     }
   }
 }

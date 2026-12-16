@@ -32,30 +32,39 @@
 
       <div class="col-md-12" x-show="standings.length">
         <div class="dee-leaderboard">
-          <div class="dee-leaderboard-heading">
-          <div class="dee-leaderboard-title"><h2>Standings</h2><p>Ranked by points</p></div>
-          <div class="dee-leaderboard-labels">
-            <span>{% trans %}Place{% endtrans %}</span>
-            <span>{{ get_mode_as_word(capitalize=True) }}</span>
-            <span>{% trans %}Score{% endtrans %}</span>
+          <div class="dee-leaderboard-title">
+            <h2 id="standings-title">Standings</h2>
+            <p>Ranked by points</p>
           </div>
-        </div>
-
-          <ol class="dee-standings">
-            <template x-for="(standing, index) in standings.filter(i => activeBracket ? i.bracket_id==activeBracket : true)">
-              <li class="dee-standing" :class="{'dee-standing-top': index < 3}">
-                <span class="dee-rank" x-text="index + 1"></span>
-                <span class="dee-standing-person"><span class="dee-avatar" aria-hidden="true" x-text="standing.name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase()"></span><span class="dee-standing-name">
-                  <a :href="standing.account_url" x-text="standing.name"></a>
-                  <template x-if="standing.bracket_name">
-                    <span class="badge bg-secondary ms-2" x-text="standing.bracket_name"></span>
-                  </template>
-                </span></span>
-                <strong class="dee-standing-score" x-text="standing.score"></strong>
-                <span class="dee-score-track" aria-hidden="true"><span :style="{width: Math.max(0, Math.min(100, standing.score / Math.max(1, ...standings.map(s => s.score)) * 100)) + '%'}"></span></span>
-              </li>
-            </template>
-          </ol>
+          <table class="dee-standings" aria-labelledby="standings-title">
+            <thead>
+              <tr class="dee-leaderboard-labels">
+                <th scope="col">{% trans %}Place{% endtrans %}</th>
+                <th scope="col">{{ get_mode_as_word(capitalize=True) }}</th>
+                <th scope="col">{% trans %}Score{% endtrans %}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <template x-for="(standing, index) in standings.filter(i => activeBracket ? i.bracket_id==activeBracket : true)">
+                <tr class="dee-standing" :class="{'dee-standing-top': index < 3}">
+                  <td><span class="dee-rank" x-text="index + 1"></span></td>
+                  <td>
+                    <span class="dee-standing-person">
+                      <span class="dee-avatar" aria-hidden="true" x-text="standing.name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase()"></span>
+                      <span class="dee-standing-name">
+                        <a :href="standing.account_url" x-text="standing.name"></a>
+                        <template x-if="standing.bracket_name">
+                          <span class="badge bg-secondary ms-2" x-text="standing.bracket_name"></span>
+                        </template>
+                      </span>
+                    </span>
+                    <span class="dee-score-track" aria-hidden="true"><span :style="{width: Math.max(0, Math.min(100, standing.score / maxScore * 100)) + '%'}"></span></span>
+                  </td>
+                  <td class="dee-standing-score" x-text="standing.score"></td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
         </div>
       </div>
 

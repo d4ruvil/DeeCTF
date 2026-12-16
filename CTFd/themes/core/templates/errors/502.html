@@ -7,8 +7,8 @@
 		<div class="col-md-12">
 			<div class="dee-error" aria-label="Page error">
 				<h1 class="dee-error-code">502</h1>
-                <p>The server is temporarily unavailable.</p>
-                <a class="btn btn-primary" href="{{ url_for('views.static_html', route='/') }}">Return home</a>
+				<p>{% trans %}502 Bad Gateway{% endtrans %}</p>
+				<a class="btn btn-primary" href="{{ url_for('views.static_html', route='/') }}">{% trans %}Return home{% endtrans %}</a>
 			</div>
 		</div>
 	</div>
