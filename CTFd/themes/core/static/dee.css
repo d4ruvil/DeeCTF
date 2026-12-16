@@ -129,7 +129,7 @@ a:not(.btn, .nav-link, .navbar-brand):hover {
 .form-text {
   color: var(--dee-muted) !important;
 }
-.dee-app
+body
   :is(
     .btn,
     .nav-link,
@@ -817,21 +817,21 @@ h3.opacity-50 {
 }
 
 /* App shell: a quiet navigation rail and an independent working area. */
-.dee-app {
+body {
   margin: 0;
   padding-left: 240px;
 }
-.dee-app main {
+body main {
   padding: 32px 32px 0;
   margin-bottom: 48px;
 }
-.dee-app main > .container,
+body main > .container,
 .dee-page-header > .container {
   width: 100%;
   max-width: 1280px;
   padding-inline: 0;
 }
-.dee-app .footer {
+body .footer {
   width: auto;
   padding: 16px 32px;
   text-align: left;
@@ -1638,7 +1638,7 @@ body:has(.dee-auth-screen) > .dee-sidebar,
 body:has(.dee-auth-screen) > .footer {
   display: none;
 }
-.dee-app main:has(.dee-auth-screen) {
+body main:has(.dee-auth-screen) {
   padding: 0;
   margin: 0;
 }
@@ -1886,7 +1886,7 @@ body:has(.dee-auth-screen) > .footer {
 .dee-profile-header .fa-2x {
   font-size: 16px;
 }
-.dee-app main:has(.dee-error) {
+body main:has(.dee-error) {
   display: grid;
   align-items: center;
 }
@@ -2008,12 +2008,12 @@ body:has(.dee-auth-screen) > .footer {
   min-height: 36px;
 }
 /* Reading and account pages share the same left edge as their headings. */
-.dee-app main:has(> .dee-feature) > :is(.dee-feature, .dee-page-header),
-.dee-app main:has(> .dee-settings) > :is(.dee-settings, .dee-page-header) {
+body main:has(> .dee-feature) > :is(.dee-feature, .dee-page-header),
+body main:has(> .dee-settings) > :is(.dee-settings, .dee-page-header) {
   max-width: 880px;
   margin-inline: auto;
 }
-.dee-app
+body
   main:has(> .dee-feature > .row > [class*="offset-"])
   > :is(.dee-feature, .dee-page-header) {
   max-width: 640px;
@@ -2052,7 +2052,7 @@ body:has(.dee-auth-screen) > .footer {
 .dee-feature label > .form-control {
   margin-top: 8px;
 }
-.dee-app main > .dee-page {
+body main > .dee-page {
   max-width: 760px;
   margin-inline: auto;
   padding-top: clamp(16px, 5vh, 48px);
@@ -2088,7 +2088,7 @@ body:has(.dee-auth-screen) > .footer {
 .dee-settings .nav-link {
   padding-inline: 0;
 }
-.dee-app main:has(.dee-settings) > .dee-page-header {
+body main:has(.dee-settings) > .dee-page-header {
   border: 0;
   padding: 0;
   margin-bottom: 12px;
@@ -2155,7 +2155,7 @@ body:has(.dee-auth-screen) > .footer {
 .dee-recovery {
   text-align: center;
 }
-.dee-app .footer {
+body .footer {
   border: 0;
   padding: 12px 24px;
 }
@@ -2217,57 +2217,57 @@ hr {
 .toast {
   max-width: calc(100vw - 32px);
 }
-.dee-app .form-select {
+body .form-select {
   padding-right: 40px;
 }
-.dee-app .form-control,
-.dee-app .form-select {
+body .form-control,
+body .form-select {
   font-family: var(--dee-font);
 }
-.dee-app .challenge-input {
+body .challenge-input {
   font-family: var(--dee-mono);
 }
-.dee-app .form-check-input:checked {
+body .form-check-input:checked {
   background-color: var(--dee-accent);
 }
 [data-bs-theme="dark"] .form-check-input:checked {
   background-color: var(--dee-night);
 }
-.dee-app .form-check-input:checked:focus-visible {
+body .form-check-input:checked:focus-visible {
   outline-color: var(--dee-accent);
 }
-.dee-app .form-check-input {
+body .form-check-input {
   margin-top: 0;
 }
-.dee-app .badge {
+body .badge {
   line-height: 1.25;
 }
-.dee-app .alert :last-child {
+body .alert :last-child {
   margin-bottom: 0;
 }
-.dee-app .blockquote {
+body .blockquote {
   font-size: 16px;
 }
-.dee-app .card-title {
+body .card-title {
   font-size: 18px;
 }
-.dee-app :is(.card, .dee-panel, .alert) {
+body :is(.card, .dee-panel, .alert) {
   overflow-wrap: anywhere;
 }
-.dee-app .spinner {
+body .spinner {
   font-size: 22px;
   color: var(--dee-muted);
 }
-.dee-app .nav-link:focus-visible {
+body .nav-link:focus-visible {
   outline-offset: -2px;
 }
-.dee-app .nav-tabs .nav-link.active {
+body .nav-tabs .nav-link.active {
   border-bottom-color: var(--dee-accent);
 }
-.dee-app .dee-sidebar .nav-link[aria-current="page"] {
+body .dee-sidebar .nav-link[aria-current="page"] {
   color: var(--dee-accent);
 }
-.dee-app .dee-sidebar .nav-link i {
+body .dee-sidebar .nav-link i {
   padding-right: 0 !important;
 }
 .dee-nav-primary .nav-link {
@@ -2298,12 +2298,12 @@ hr {
 .dee-sidebar .nav-link[href$="/writeups"]::before {
   content: "\f15c";
 }
-.dee-app [x-data$="Graphs"] .progress {
+body [x-data$="Graphs"] .progress {
   height: 8px;
   margin-bottom: 12px;
   background: var(--dee-border);
 }
-.dee-app [x-data$="Graphs"] .progress-bar + .progress-bar {
+body [x-data$="Graphs"] .progress-bar + .progress-bar {
   border-left: 2px solid var(--dee-surface);
 }
 [data-dee-profile-section] > .py-4 {
@@ -2363,7 +2363,7 @@ hr {
   .dee-feature > .row > div {
     padding: 16px;
   }
-  .dee-app main > .dee-page {
+  body main > .dee-page {
     padding-top: 0;
   }
   .dee-page .dee-page-header h1 {
@@ -2372,7 +2372,7 @@ hr {
   .dee-page p:has(> a.btn + a.btn) .btn {
     flex: 1 1 auto;
   }
-  .dee-app .footer {
+  body .footer {
     padding: 12px;
   }
   .dee-sidebar .navbar-brand span {
@@ -2381,7 +2381,7 @@ hr {
     -webkit-line-clamp: 2;
     overflow: hidden;
   }
-  .dee-app main {
+  body main {
     margin-bottom: 16px;
   }
 }
@@ -2395,10 +2395,10 @@ hr {
   }
 }
 @media (max-width: 991px) {
-  .dee-app {
+  body {
     padding: 64px 0 0;
   }
-  .dee-app main {
+  body main {
     padding: 24px;
   }
   .dee-sidebar.navbar {
@@ -2482,7 +2482,7 @@ hr {
   }
 }
 @media (max-width: 767px) {
-  .dee-app main {
+  body main {
     padding: 24px 16px;
   }
   .dee-sidebar.navbar {

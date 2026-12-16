@@ -28,7 +28,7 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .dee-app {
+    body {
       transition: padding-left 160ms ease-out;
     }
 
@@ -40,7 +40,7 @@
   .dee-sidebar-collapsed {
     --dee-rail-width: 64px;
 
-    .dee-app:not(:has(.dee-auth-screen)) {
+    body:not(:has(.dee-auth-screen)) {
       padding-left: var(--dee-rail-width);
     }
 
