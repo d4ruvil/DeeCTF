@@ -19,9 +19,10 @@ def database_setup_lock(engine):
         yield
         return
 
-    name = "deectf-setup-" + hashlib.sha256(
-        (engine.url.database or "").encode()
-    ).hexdigest()[:40]
+    name = (
+        "deectf-setup-"
+        + hashlib.sha256((engine.url.database or "").encode()).hexdigest()[:40]
+    )
     with engine.connect() as connection:
         acquired = connection.execute(
             text("SELECT GET_LOCK(:name, :timeout)"),

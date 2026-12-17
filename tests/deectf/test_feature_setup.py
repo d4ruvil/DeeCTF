@@ -1,5 +1,5 @@
-from contextlib import contextmanager
 import importlib.util
+from contextlib import contextmanager
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -22,23 +22,45 @@ def browser_flows():
 
 @pytest.mark.parametrize("method", ["POST", "PUT", "PATCH", "DELETE"])
 def test_browser_default_blocks_mutations(browser_flows, method):
-    for path in ("/api/v1/challenges/attempt", "/admin/challenges/bulk/author-link", "/api/v1/containers/request"):
+    for path in (
+        "/api/v1/challenges/attempt",
+        "/admin/challenges/bulk/author-link",
+        "/api/v1/containers/request",
+    ):
         assert not browser_flows.write_allowed(method, path, "")
 
 
 def test_browser_write_and_container_opt_ins_are_independent(browser_flows):
     allowed = browser_flows.write_allowed
     assert allowed("POST", "/ctf/api/v1/challenges/attempt", "/ctf", allow_writes=True)
-    assert not allowed("POST", "/ctf/api/v1/containers/request", "/ctf", allow_writes=True)
-    assert allowed("POST", "/ctf/api/v1/containers/request", "/ctf", start_instances=True)
-    assert not allowed("POST", "/ctf/api/v1/challenges/attempt", "/ctf", start_instances=True)
-    assert not allowed("POST", "/api/v1/containers/request", "/ctf", start_instances=True)
-    assert not allowed("POST", "/ctf/admin/challenges/bulk/api/upload", "/ctf", allow_writes=True, start_instances=True)
-    assert not allowed("DELETE", "/ctf/api/v1/containers/request", "/ctf", start_instances=True)
+    assert not allowed(
+        "POST", "/ctf/api/v1/containers/request", "/ctf", allow_writes=True
+    )
+    assert allowed(
+        "POST", "/ctf/api/v1/containers/request", "/ctf", start_instances=True
+    )
+    assert not allowed(
+        "POST", "/ctf/api/v1/challenges/attempt", "/ctf", start_instances=True
+    )
+    assert not allowed(
+        "POST", "/api/v1/containers/request", "/ctf", start_instances=True
+    )
+    assert not allowed(
+        "POST",
+        "/ctf/admin/challenges/bulk/api/upload",
+        "/ctf",
+        allow_writes=True,
+        start_instances=True,
+    )
+    assert not allowed(
+        "DELETE", "/ctf/api/v1/containers/request", "/ctf", start_instances=True
+    )
 
 
 def test_browser_reports_redact_author_tokens(browser_flows):
-    message = browser_flows.safe_message('GET https://ctf.test/submit/private-token\nfailed')
+    message = browser_flows.safe_message(
+        "GET https://ctf.test/submit/private-token\nfailed"
+    )
     assert "private-token" not in message
     assert "\n" not in message
     assert "/submit/<redacted>" in message
@@ -124,7 +146,9 @@ def test_sqlite_repeated_setup_preserves_existing_data():
     engine = create_engine("sqlite://")
     metadata = MetaData()
     table = Table(
-        "feature", metadata, Column("id", Integer, primary_key=True),
+        "feature",
+        metadata,
+        Column("id", Integer, primary_key=True),
         Column("value", String(30)),
     )
     db = SimpleNamespace(session=Mock())
@@ -135,7 +159,10 @@ def test_sqlite_repeated_setup_preserves_existing_data():
                 with engine.begin() as connection:
                     connection.execute(table.insert().values(id=1, value="preserved"))
     with engine.connect() as connection:
-        assert connection.execute(text("SELECT value FROM feature")).scalar() == "preserved"
+        assert (
+            connection.execute(text("SELECT value FROM feature")).scalar()
+            == "preserved"
+        )
     engine.dispose()
 
 

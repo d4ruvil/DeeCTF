@@ -80,7 +80,11 @@ try:
             and "difficulty: easy" in yml
         ), yml
         r = c.get("/admin/deectf/library?q=t_library")
-        assert r.status_code == 200 and b"Already exists" in r.data and b"contains flags" in r.data
+        assert (
+            r.status_code == 200
+            and b"Already exists" in r.data
+            and b"contains flags" in r.data
+        )
         # a library file is never reachable through /files/
         for p in (
             "library/t-library-chal/challenge.yml",

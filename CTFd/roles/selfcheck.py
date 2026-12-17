@@ -225,9 +225,10 @@ with app.app_context():
     j = client(judge)
     st(j.get("/admin/scoreboard"), 200, "judge scoreboard")
     if "anticheat.index" in app.view_functions:
-        assert b'href="/admin/anticheat"' in j.get("/admin/scoreboard").data.split(b"</nav>")[0], (
-            "judge: sidebar shows allowed DeeCTF links"
-        )
+        assert (
+            b'href="/admin/anticheat"'
+            in j.get("/admin/scoreboard").data.split(b"</nav>")[0]
+        ), "judge: sidebar shows allowed DeeCTF links"
     st(j.get("/admin/submissions"), 200, "judge submissions")
     st(j.get("/api/v1/submissions"), 200, "judge submissions api")
     st(

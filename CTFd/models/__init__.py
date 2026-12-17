@@ -9,6 +9,7 @@ from sqlalchemy.orm import column_property, validates
 
 from CTFd.cache import cache
 
+
 class _SQLAlchemy(SQLAlchemy):
     def create_all(self, *args, **kwargs):
         super().create_all(*args, **kwargs)

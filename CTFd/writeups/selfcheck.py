@@ -94,7 +94,10 @@ try:
         r = A.get(
             "/admin/deectf/writeups"
         )  # top-N team without a writeup is highlighted
-        assert b"Missing writeups in the top" in r.data and b"#1 t_writeups_team1" in r.data
+        assert (
+            b"Missing writeups in the top" in r.data
+            and b"#1 t_writeups_team1" in r.data
+        )
         # submit: markdown + pdf
         r = P1.post(
             "/writeups",

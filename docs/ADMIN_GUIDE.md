@@ -220,11 +220,11 @@ When docker-guard refuses a request, it logs it as `DENY ...`. See them with
 The guard shares these limits across all web workers and teams. Set overrides in `.env` and
 run `docker compose up -d --build docker-guard` to apply them.
 
-| Variable | Default | What counts |
-| --- | ---: | --- |
-| `GUARD_MAX_CONTAINERS` | 200 | Running containers with either DeeCTF label, including solve checks |
-| `GUARD_MAX_BUILDS` | 2 | Concurrent image builds |
-| `GUARD_MAX_PULLS` | 2 | Concurrent image pulls |
+| Variable               | Default | What counts                                                         |
+| ---------------------- | ------: | ------------------------------------------------------------------- |
+| `GUARD_MAX_CONTAINERS` |     200 | Running containers with either DeeCTF label, including solve checks |
+| `GUARD_MAX_BUILDS`     |       2 | Concurrent image builds                                             |
+| `GUARD_MAX_PULLS`      |       2 | Concurrent image pulls                                              |
 
 Use non-negative integers. Zero blocks that operation. At the container limit, the guard
 refuses create, start and restart requests. You can still stop and remove instances.
