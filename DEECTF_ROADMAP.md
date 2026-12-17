@@ -16,7 +16,7 @@ Order: Section A first (it protects everything else), then B (P1), then C, D.
       containers/builds fails (`pip install` in builds). Fix: `/etc/docker/daemon.json` `bip` + `default-address-pools`,
       restart Docker (restarts other projects' containers too: needs OK).
 - [ ] **A4. Load test** (`scripts/load_test.py`, never run). Measure early-event spike, 4 workers, instances.
-- [ ] **A5. Restore test** of `scripts/backup.sh` output into a throwaway DB; copy backups off the disk regularly.
+- [x] **A5. Restore test** of `scripts/backup.sh` output into a throwaway DB; copy backups off the disk regularly. ✅ 2026-12-17: `scripts/restore_test.sh` (throwaway MariaDB; PASS on the latest backup). Off-disk copies still up to the owner.
 - [ ] **A6. Email setup** (Config → Email): password reset + author-submission notifications don't work without it.
 - [ ] **A7. Delete the old `CTFd/tracks/approved.csv`** (real emails, no longer used). Ask before deleting.
 - [ ] **A8. Clean laptop test data** before real use (test teams/users; challenge #3 was overwritten once by a sample).
@@ -29,7 +29,7 @@ Order: Section A first (it protects everything else), then B (P1), then C, D.
 - [x] **A13. DeeCTF README / admin guide** (SERVER_SETUP_PROMPT.md is for a setup agent and still event-specific). ✅ 2026-12-15: README.md, docs/ADMIN_GUIDE.md, docs/CHALLENGE_AUTHOR_GUIDE.md
 - [x] **A14. docker-guard residual risk**: a hacked web app can still run unprivileged containers and pull/build ✅ 2026-12-17: GUARD_MAX_CONTAINERS/BUILDS/PULLS
       images (resource abuse). Add global caps in the guard (max containers, max builds at once).
-- [ ] **A15. i18n / mobile view** not checked.
+- [x] **A15. i18n / mobile view** not checked. ✅ 2026-12-17: player templates and JS strings wrapped for translation (mobile pass done earlier); a few x-* literals remain English
 - [x] **A16. Speed follow-ups (from B3)**: nginx upstream `keepalive 32` + `expires 7d` on `/themes/` + `worker_connections 4096`; ✅ 2026-12-15: nginx keepalive/caching, tags selectinload, current-user cache
       `selectinload(Challenges.tags)` in `get_all_challenges`; cache `get_current_user()` on `g` (~3 fewer queries/request).
 - [x] **A17. Small leftovers from the 2026-12-15 features**: author role sees other challenges' NAMES in the editor; ✅ 2026-12-15: all 6 fixed
