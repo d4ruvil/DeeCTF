@@ -20,10 +20,13 @@
 	.cert .sig { border-top: 1px solid #0f1b2d; padding-top: 1mm; min-width: 60mm; }
 	.cert .verify { font-size: 8pt; font-family: ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace; color: #5b6b7f; text-align: left; word-break: break-all; max-width: 120mm; }
 	@media print {
-		nav, footer, .no-print { display: none !important; }
-		body, main { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+		nav, footer, .no-print, .dee-skip, .dee-sidebar, [role="dialog"], .toast { display: none !important; }
+		/* The app shell reserves room for the sidebar and fills the viewport: undo both. */
+		html, body, main { margin: 0 !important; padding: 0 !important; min-height: 0 !important; background: #fff !important; }
+		body { display: block !important; }
 		.cert-wrap { padding: 0; overflow: visible; }
-		.cert { margin: 0; page-break-after: always; break-after: page; }
+		.cert { margin: 0; overflow: hidden; break-after: page; }
+		.cert:last-child { break-after: auto; }
 	}
 </style>
 {% endblock %}
