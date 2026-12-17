@@ -46,6 +46,7 @@
           'start': {{ Configs.start | tojson }},
           'end': {{ Configs.end | tojson }},
           'themeSettings': {{ Configs.theme_settings | tojson }},
+          'translations': {% include "components/i18n.html" %},
           'eventSounds': [
             "/themes/core/static/sounds/notification.webm",
             "/themes/core/static/sounds/notification.mp3",
@@ -59,7 +60,7 @@
   {{ Configs.theme_header }}
 </head>
 <body>
-<a class="dee-skip" href="#dee-main">Skip to content</a>
+<a class="dee-skip" href="#dee-main">{% trans %}Skip to content{% endtrans %}</a>
 {% include "components/navbar.html" %}
 
 <main role="main" id="dee-main" tabindex="-1">

@@ -1,3 +1,4 @@
+import { gettext } from "../utils/i18n";
 import { Collapse } from "bootstrap";
 
 function initPalette() {
@@ -82,7 +83,7 @@ function initShell() {
       .map(word => word[0])
       .join("")
       .toUpperCase();
-  const userName = window.init?.userName || "Account";
+  const userName = window.init?.userName || gettext("Account");
   document.querySelectorAll("[data-dee-user-initials]").forEach(el => {
     el.textContent = initials(userName);
   });
@@ -90,7 +91,7 @@ function initShell() {
     el.textContent = userName;
   });
   document.querySelectorAll("[data-dee-team-name]").forEach(el => {
-    el.textContent = window.init?.teamName || "Your account";
+    el.textContent = window.init?.teamName || gettext("Your account");
   });
   document.querySelectorAll(".dee-sidebar a.nav-link").forEach(link => {
     if (new URL(link.href).pathname === window.location.pathname) {

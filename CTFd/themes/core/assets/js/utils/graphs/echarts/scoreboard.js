@@ -1,3 +1,4 @@
+import { gettext } from "../../i18n";
 import { colorHash } from "@ctfdio/ctfd-js/ui";
 import { mergeObjects } from "../../objects";
 import { cumulativeSum } from "../../math";
@@ -7,7 +8,7 @@ export function getOption(mode, places, optionMerge) {
   let option = {
     title: {
       left: "center",
-      text: "Top 10 " + (mode === "teams" ? "Teams" : "Users"),
+      text: mode === "teams" ? gettext("Top 10 Teams") : gettext("Top 10 Users"),
     },
     tooltip: {
       trigger: "axis",

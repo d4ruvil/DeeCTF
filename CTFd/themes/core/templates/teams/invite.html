@@ -4,7 +4,7 @@
   <div class="dee-page-header">
     <div class="container">
       <h1>{% trans %}Join Team{% endtrans %}</h1>
-      <p>Join your teammates for the event.</p>
+      <p>{% trans %}Join your teammates for the event.{% endtrans %}</p>
     </div>
   </div>
   <div class="container">
@@ -20,7 +20,7 @@
           {% trans %}Click the button below to join the team!{% endtrans %}
           <br>
           <small class="text-muted">
-            Or <a href="{{ url_for('teams.new') }}">click here</a> if you'd prefer to create your own team.
+            {% trans link=url_for('teams.new') %}Or <a href="{{ link }}">click here</a> if you'd prefer to create your own team.{% endtrans %}
           </small>
         </p>
 

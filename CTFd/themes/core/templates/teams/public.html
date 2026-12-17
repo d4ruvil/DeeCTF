@@ -70,7 +70,7 @@
         {% if scores_visible() %}
           {% if place %}
             {{ place }}
-            <small>place</small>
+            <small>{% trans %}place{% endtrans %}</small>
           {% endif %}
         {% endif %}
       </h2>
@@ -78,7 +78,7 @@
       <h2 id="team-score" class="text-center">
         {% if score %}
           {{ score }}
-          <small>points</small>
+          <small>{% trans %}points{% endtrans %}</small>
         {% endif %}
       </h2>
       </div>
@@ -87,7 +87,7 @@
 
   <div class="container">
     {% include "components/errors.html" %}
-    <nav class="dee-profile-tabs" aria-label="Profile sections"></nav>
+    <nav class="dee-profile-tabs" aria-label="{{ _('Profile sections') }}"></nav>
 
 
     <div class="row" data-dee-profile-section="Members">
@@ -216,7 +216,7 @@
           </div>
         </div>
         <div class="col-md-6 py-4">
-          <h3>Solves by category</h3>
+          <h3>{% trans %}Solves by category{% endtrans %}</h3>
           <div class="dee-breakdown">
             <div class="dee-breakdown-bars" aria-hidden="true">
               <template x-for="category in getCategoryBreakdown()" :key="category.name">

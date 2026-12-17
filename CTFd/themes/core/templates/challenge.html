@@ -3,7 +3,7 @@
     <div class="modal-body">
 
       <div class="dee-challenge-tabs">
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ _('Close') }}"></button>
 
         <ul class="nav nav-tabs">
           <li class="nav-item">
@@ -17,7 +17,7 @@
             <li class="nav-item">
               <button class="nav-link challenge-submissions" data-bs-target="#submissions" @click="showSubmissions()">
                 {% if solves != None %}
-                  Submissions
+                  {% trans %}Submissions{% endtrans %}
                 {% endif %}
               </button>
             </li>
@@ -54,7 +54,7 @@
               {{ challenge.name }}
             </h2>
             <h3 class="challenge-value">
-              {{ challenge.value }} <small>points</small>
+              {{ challenge.value }} <small>{% trans %}points{% endtrans %}</small>
             </h3>
             </header>
 
@@ -79,7 +79,7 @@
                   <span><i class="fa-solid fa-thumbs-up"></i> {{ ratings.up }}</span>
                   <span class="text-center px-2">
                     {% if ratings.count %}
-                    ({{ ((ratings.up / (ratings.count)) * 100) | int }}% liked)
+                    {% trans percent=((ratings.up / ratings.count) * 100) | int %}({{ percent }}% liked){% endtrans %}
                     {% endif %}
                   </span>
                   <span><i class="fa-solid fa-thumbs-down"></i> {{ ratings.down }}</span>
@@ -90,11 +90,11 @@
 
             <div class="dee-challenge-layout">
               <div class="dee-challenge-main">
-            <h3 class="dee-section-label">Description</h3>
+            <h3 class="dee-section-label">{% trans %}Description{% endtrans %}</h3>
             <div class="challenge-desc">{% block description %}{{ challenge.html }}{% endblock %}</div>
 
             {% if files %}
-              <h3 class="dee-section-label">Files</h3>
+              <h3 class="dee-section-label">{% trans %}Files{% endtrans %}</h3>
               <div class="row challenge-files">
                 {% for file in files %}
                   <div class="col-md-4 col-sm-4 col-xs-12 file-button-wrapper d-block">
@@ -124,7 +124,7 @@
               <div class="dee-challenge-side">
             {% if challenge.connection_info %}
               <div class="mb-2">
-                <h3 class="dee-section-label">Connection</h3>
+                <h3 class="dee-section-label">{% trans %}Connection{% endtrans %}</h3>
                 <div class="challenge-connection-info">
                   {% block connection_info %}
                     {% set conn = challenge.connection_info %}
@@ -140,7 +140,7 @@
             {% endif %}
 
             {% if hints %}
-              <h3 class="dee-section-label">Hints</h3>
+              <h3 class="dee-section-label">{% trans %}Hints{% endtrans %}</h3>
               <div class="challenge-hints hint-row">
                 <div class="col-12 mb-3">
                 {% for hint in hints | sort(attribute="cost") %}
@@ -153,9 +153,9 @@
                     {% else %}
                     <details @toggle="showHint(event)">
                       {% if hint.title %}
-                      <summary>{{ hint.title }} (Cost: {{ hint.cost }} point{{ hint.cost|pluralize }})</summary>
+                      <summary>{{ hint.title }} {% trans num=hint.cost %}(Cost: {{ num }} point){% pluralize %}(Cost: {{ num }} points){% endtrans %}</summary>
                       {% else %}
-                      <summary>Unlock Hint for {{ hint.cost }} point{{ hint.cost|pluralize }}</summary>
+                      <summary>{% trans num=hint.cost %}Unlock Hint for {{ num }} point{% pluralize %}Unlock Hint for {{ num }} points{% endtrans %}</summary>
                       {% endif %}
                       <div x-html="html"></div>
                     </details>
@@ -178,14 +178,14 @@
                       <p class="mb-2">{% trans %}Rate this challenge:{% endtrans %}</p>
                       <div class="rating-buttons mb-2" x-init="selectedRating = ratingValue || 0;">
                         <button 
-                          aria-label="Helpful" class="btn btn-outline-success me-2"
+                          aria-label="{{ _('Helpful') }}" class="btn btn-outline-success me-2"
                           :class="{ 'active': selectedRating === 1 }"
                           @click="selectedRating = 1"
                         >
                           <i class="fa-solid fa-thumbs-up"></i>
                         </button>
                         <button 
-                          aria-label="Unhelpful" class="btn btn-outline-danger"
+                          aria-label="{{ _('Unhelpful') }}" class="btn btn-outline-danger"
                           :class="{ 'active': selectedRating === -1 }"
                           @click="selectedRating = -1"
                         >
@@ -193,7 +193,7 @@
                         </button>
                       </div>
                       <div class="mt-3">
-                        <label class="d-block">Review (optional)
+                        <label class="d-block">{% trans %}Review (optional){% endtrans %}
                         <textarea 
                           class="form-control" 
                           rows="2" 
@@ -249,7 +249,7 @@
                           {% trans %}Share{% endtrans %}
                         </button>
                         <div class="btn-group mt-2" role="group" x-show="share_url">
-                          <button type="button" class="btn btn-sm btn-outline-secondary" @click="copyShareUrl()" data-bs-toggle="tooltip" data-bs-title="Copied!">
+                          <button type="button" class="btn btn-sm btn-outline-secondary" @click="copyShareUrl()" data-bs-toggle="tooltip" data-bs-title="{{ _('Copied!') }}">
                             <i class="fa-solid fa-copy"></i>
                           </button>
                           <a :href="'https://twitter.com/intent/tweet?url=' + encodeURIComponent(share_url)" role="button" class="btn btn-sm btn-outline-secondary" target="_blank">
@@ -275,7 +275,7 @@
               </p>
             </template>
 
-            <label class="form-label" for="challenge-input">Submit a flag</label>
+            <label class="form-label" for="challenge-input">{% trans %}Submit a flag{% endtrans %}</label>
             <div class="row submit-row">
               <div class="col-12 col-sm-8">
                 {% block input %}
@@ -324,7 +324,7 @@
                     <tr>
                       <td data-label="{% trans %}Submission{% endtrans %}" x-data="{ truncate: true }">
                         <code x-text="truncate ? '*'.repeat(submission.provided.length) : submission.provided"></code>
-                        <button aria-label="Show or hide submission" class="btn btn-link p-0 pl-1" @click="truncate = !truncate">
+                        <button aria-label="{{ _('Show or hide submission') }}" class="btn btn-link p-0 pl-1" @click="truncate = !truncate">
                           <i :class="truncate ? 'fas fa-eye' : 'fas fa-eye-slash'"></i>
                         </button>
                       </td>

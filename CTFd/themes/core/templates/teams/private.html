@@ -6,7 +6,7 @@
       <div class="modal-content">
         <div class="modal-header">
           <h2 class="modal-action text-center w-100">{% trans %}Edit Team{% endtrans %}</h2>
-          <button type="button" class="cursor-pointer btn-close" data-bs-dismiss="modal" aria-label="Close">
+          <button type="button" class="cursor-pointer btn-close" data-bs-dismiss="modal" aria-label="{{ _('Close') }}">
           </button>
         </div>
 
@@ -72,9 +72,9 @@
                     class="alert alert-success alert-dismissible submit-row"
                     role="alert" x-cloak="success" x-show="success"
                 >
-                  <strong>Success!</strong>
+                  <strong>{% trans %}Success!{% endtrans %}</strong>
                   {% trans %}Your team's profile has been updated{% endtrans %}
-                  <button type="button" class="cursor-pointer btn-close" data-bs-dismiss="alert" aria-label="Close">
+                  <button type="button" class="cursor-pointer btn-close" data-bs-dismiss="alert" aria-label="{{ _('Close') }}">
                   </button>
                 </div>
 
@@ -83,7 +83,7 @@
                     <span class="sr-only">{% trans %}Error:{% endtrans %}</span>
                     <span x-text="msg"></span>
 
-                    <button type="button" class="cursor-pointer btn-close" data-bs-dismiss="alert" aria-label="Close">
+                    <button type="button" class="cursor-pointer btn-close" data-bs-dismiss="alert" aria-label="{{ _('Close') }}">
                     </button>
                   </div>
                 </template>
@@ -102,7 +102,7 @@
       <div class="modal-content">
         <div class="modal-header">
           <h2 class="modal-action text-center w-100">{% trans %}Choose Captain{% endtrans %}</h2>
-          <button type="button" class="cursor-pointer btn-close" data-bs-dismiss="modal" aria-label="Close">
+          <button type="button" class="cursor-pointer btn-close" data-bs-dismiss="modal" aria-label="{{ _('Close') }}">
           </button>
         </div>
         <div class="modal-body clearfix">
@@ -123,16 +123,16 @@
                     x-cloak="success"
                     x-show="success"
                 >
-                  <strong>Success!</strong>
+                  <strong>{% trans %}Success!{% endtrans %}</strong>
                   {% trans %}Your captain rights have been transferred{% endtrans %}
-                  <button type="button" class="cursor-pointer btn-close" data-bs-dismiss="alert" aria-label="Close">
+                  <button type="button" class="cursor-pointer btn-close" data-bs-dismiss="alert" aria-label="{{ _('Close') }}">
                   </button>
                 </div>
                 <template x-for="(msg, idx) in errors" :key="idx">
                   <div class="alert alert-danger alert-dismissible" role="alert">
-                    <span class="sr-only">Error:</span>
+                    <span class="sr-only">{% trans %}Error:{% endtrans %}</span>
                     <span x-text="msg"></span>
-                    <button type="button" class="cursor-pointer btn-close" data-bs-dismiss="alert" aria-label="Close">
+                    <button type="button" class="cursor-pointer btn-close" data-bs-dismiss="alert" aria-label="{{ _('Close') }}">
                     </button>
                   </div>
                 </template>
@@ -150,7 +150,7 @@
       <div class="modal-content">
         <div class="modal-header">
           <h2 class="modal-action text-center w-100">{% trans %}Invite Users{% endtrans %}</h2>
-          <button type="button" class="cursor-pointer btn-close" data-bs-dismiss="modal" aria-label="Close">
+          <button type="button" class="cursor-pointer btn-close" data-bs-dismiss="modal" aria-label="{{ _('Close') }}">
           </button>
         </div>
         <div class="modal-body clearfix">
@@ -162,7 +162,7 @@
                 <div class="input-group mb-3">
                   {{ form.link(id="team-invite-link", class="form-control", **{"x-ref": "link", "x-bind:value": "$store.inviteToken"}) }}
 
-                  <button class="btn btn-outline-secondary px-3" type="button" aria-label="Copy invite link" @click="copy()">
+                  <button class="btn btn-outline-secondary px-3" type="button" aria-label="{{ _('Copy invite link') }}" @click="copy()">
                     <i class="fas fa-clipboard"></i>
                   </button>
                 </div>
@@ -186,7 +186,7 @@
       <div class="modal-content">
         <div class="modal-header">
           <h2 class="modal-action text-center w-100">{% trans %}Disband Team{% endtrans %}</h2>
-          <button type="button" class="cursor-pointer btn-close" data-bs-dismiss="modal" aria-label="Close">
+          <button type="button" class="cursor-pointer btn-close" data-bs-dismiss="modal" aria-label="{{ _('Close') }}">
           </button>
         </div>
         <div class="modal-body">
@@ -278,36 +278,36 @@
           <i
               class="fas fa-cogs" aria-hidden="true"
               data-bs-toggle="tooltip" data-bs-placement="top"
-              title="Edit Team"
-          ></i> Edit team
+              title="{{ _('Edit Team') }}"
+          ></i> {% trans %}Edit team{% endtrans %}
         </button>
         <button type="button" class="edit-captain btn btn-sm btn-outline-secondary" @click="chooseCaptain()">
           <i
               class="fas fa-user-tag" aria-hidden="true"
               data-bs-toggle="tooltip" data-bs-placement="top"
-              title="Choose Captain"
-          ></i> Choose captain
+              title="{{ _('Choose Captain') }}"
+          ></i> {% trans %}Choose captain{% endtrans %}
         </button>
 
         <button type="button" class="invite-members btn btn-sm btn-outline-secondary" @click="inviteMembers()">
           <i
               class="fas fa-ticket-alt" aria-hidden="true"
               data-bs-toggle="tooltip" data-bs-placement="top"
-              title="Invite Users"
-          ></i> Invite users
+              title="{{ _('Invite Users') }}"
+          ></i> {% trans %}Invite users{% endtrans %}
         </button>
         <button type="button" class="disband-team btn btn-sm btn-danger" @click="disbandTeam()">
           <i
               class="fas fa-trash-alt" aria-hidden="true"
               data-bs-toggle="tooltip" data-bs-placement="top"
-              title="Disband Team"
-          ></i> Disband team
+              title="{{ _('Disband Team') }}"
+          ></i> {% trans %}Disband team{% endtrans %}
         </button>
       </div>
 
       <div class="dee-profile-website">{% if team.website and (team.website.startswith('http://') or team.website.startswith('https://')) %}
           <a href="{{ team.website }}" target="_blank" style="color: inherit;" rel="noopener">
-            <span class="visually-hidden">Website</span><i
+            <span class="visually-hidden">{% trans %}Website{% endtrans %}</span><i
                 class="fas fa-external-link-alt fa-2x px-2 pt-2"
                 data-toggle="tooltip" data-placement="top"
                 title="{{ team.website }}"
@@ -321,7 +321,7 @@
 
   <div class="container">
     {% include "components/errors.html" %}
-    <nav class="dee-profile-tabs" aria-label="Profile sections"></nav>
+    <nav class="dee-profile-tabs" aria-label="{{ _('Profile sections') }}"></nav>
 
 
     <div class="row" data-dee-profile-section="Members">
@@ -449,7 +449,7 @@
           </div>
         </div>
         <div class="col-md-6 py-4">
-          <h3>Solves by category</h3>
+          <h3>{% trans %}Solves by category{% endtrans %}</h3>
           <div class="dee-breakdown">
             <div class="dee-breakdown-bars" aria-hidden="true">
               <template x-for="category in getCategoryBreakdown()" :key="category.name">

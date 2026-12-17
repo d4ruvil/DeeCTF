@@ -1,10 +1,11 @@
+import { gettext } from "../../i18n";
 import { mergeObjects } from "../../objects";
 
 export function getOption(solves, fails, optionMerge) {
   let option = {
     title: {
       left: "center",
-      text: "Solve Percentages",
+      text: gettext("Solve Percentages"),
     },
     tooltip: {
       trigger: "item",
@@ -19,11 +20,11 @@ export function getOption(solves, fails, optionMerge) {
       orient: "vertical",
       top: "middle",
       right: 0,
-      data: ["Fails", "Solves"],
+      data: [gettext("Fails"), gettext("Solves")],
     },
     series: [
       {
-        name: "Solve Percentages",
+        name: gettext("Solve Percentages"),
         type: "pie",
         radius: ["30%", "50%"],
         avoidLabelOverlap: false,
@@ -67,12 +68,12 @@ export function getOption(solves, fails, optionMerge) {
         data: [
           {
             value: fails,
-            name: "Fails",
+            name: gettext("Fails"),
             itemStyle: { color: "rgb(207, 38, 0)" },
           },
           {
             value: solves,
-            name: "Solves",
+            name: gettext("Solves"),
             itemStyle: { color: "rgb(0, 209, 64)" },
           },
         ],

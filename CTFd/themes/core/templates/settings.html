@@ -7,7 +7,7 @@
       <h1>
         {% trans %}Settings{% endtrans %}
       </h1>
-      <p>Manage your profile, password and preferences.</p>
+      <p>{% trans %}Manage your profile, password and preferences.{% endtrans %}</p>
     </div>
   </div>
 
@@ -44,8 +44,8 @@
 
                 <section class="dee-settings-section">
                   <div class="dee-settings-section-heading">
-                    <h2>Account</h2>
-                    <p>Your sign-in details and language preference.</p>
+                    <h2>{% trans %}Account{% endtrans %}</h2>
+                    <p>{% trans %}Your sign-in details and language preference.{% endtrans %}</p>
                   </div>
                   <div class="dee-settings-fields">
                     <div class="mb-3">
@@ -66,8 +66,8 @@
                 </section>
                 <section class="dee-settings-section">
                   <div class="dee-settings-section-heading">
-                    <h2>Change password</h2>
-                    <p>Enter your current password to set a new one. Leave both fields empty to keep it.</p>
+                    <h2>{% trans %}Change password{% endtrans %}</h2>
+                    <p>{% trans %}Enter your current password to set a new one. Leave both fields empty to keep it.{% endtrans %}</p>
                   </div>
                   <div class="dee-settings-fields">
                     <div class="mb-3">
@@ -82,8 +82,8 @@
                 </section>
                 <section class="dee-settings-section">
                   <div class="dee-settings-section-heading">
-                    <h2>Public profile</h2>
-                    <p>Choose what other players see about you.</p>
+                    <h2>{% trans %}Public profile{% endtrans %}</h2>
+                    <p>{% trans %}Choose what other players see about you.{% endtrans %}</p>
                   </div>
                   <div class="dee-settings-fields">
                     <div class="mb-3">
@@ -110,9 +110,9 @@
                       class="alert alert-success alert-dismissible submit-row" role="alert"
                       x-cloak="success" x-show="success"
                   >
-                    <strong>Success!</strong>
+                    <strong>{% trans %}Success!{% endtrans %}</strong>
                     {% trans %}Your profile has been updated{% endtrans %}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close">
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ _('Close') }}">
                     </button>
                   </div>
 
@@ -123,7 +123,7 @@
                       <span x-text="msg"></span>
                       <button
                           type="button" class="btn-close" data-bs-dismiss="alert"
-                          aria-label="Close"
+                          aria-label="{{ _('Close') }}"
                       >
                       </button>
                     </div>
@@ -138,7 +138,7 @@
           </div>
 
           <div class="tab-pane fade" id="tokens" role="tabpanel">
-            <header class="dee-section-heading"><h2>Access tokens</h2><p>Create a token for tools that connect to your event account. Keep it private.</p></header>
+            <header class="dee-section-heading"><h2>{% trans %}Access tokens{% endtrans %}</h2><p>{% trans %}Create a token for tools that connect to your event account. Keep it private.{% endtrans %}</p></header>
 
             {% with form = Forms.self.TokensForm() %}
               <form method="POST" x-data="TokensForm" @submit.prevent="generateToken()" class="mb-3">
@@ -149,7 +149,7 @@
                         <h5 class="modal-title">{% trans %}API Key Generated{% endtrans %}</h5>
                         <button
                             type="button" class="btn-close" data-bs-dismiss="modal"
-                            aria-label="Close"
+                            aria-label="{{ _('Close') }}"
                         ></button>
                       </div>
 
@@ -158,12 +158,12 @@
 
                         <div class="input-group mb-3">
                           <input
-                              type="text" class="form-control" aria-label="API key" x-ref="token"
+                              type="text" class="form-control" aria-label="{{ _('API key') }}" x-ref="token"
                               x-model="token" readonly
                           >
                           <button
                               class="btn btn-outline-secondary px-3" type="button"
-                              aria-label="Copy API key" @click="copyToken()"
+                              aria-label="{{ _('Copy API key') }}" @click="copyToken()"
                           >
                             <i class="fas fa-clipboard"></i>
                           </button>
@@ -172,7 +172,7 @@
 
                       <div class="modal-footer">
                         <button type="button" class="btn btn-primary" data-bs-dismiss="modal">
-                          Got it!
+                          {% trans %}Got it!{% endtrans %}
                         </button>
                       </div>
                     </div>
@@ -215,7 +215,7 @@
                         <h5 class="modal-title">{% trans %}Delete Token{% endtrans %}</h5>
                         <button
                             type="button" class="btn-close" data-bs-dismiss="modal"
-                            aria-label="Close"
+                            aria-label="{{ _('Close') }}"
                         >
                         </button>
                       </div>
@@ -226,12 +226,12 @@
 
                       <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                          Cancel
+                          {% trans %}Cancel{% endtrans %}
                         </button>
                         <button
                             type="button" class="btn btn-danger" data-bs-dismiss="modal"
                             @click="deleteSelectedToken()"
-                        >Delete token
+                        >{% trans %}Delete token{% endtrans %}
                         </button>
                       </div>
                     </div>
@@ -260,7 +260,7 @@
                         <span>{{ token.description | default('', true) }}</span>
                       </td>
                       <td data-label="{% trans %}Delete{% endtrans %}" class="text-center">
-                        <button type="button" aria-label="Delete token"
+                        <button type="button" aria-label="{{ _('Delete token') }}"
                             class="delete-token btn btn-link text-danger" role="button"
                             @click="deleteTokenModal({{ token.id }})">
                             <i class="cursor-pointer fas fa-times"></i>

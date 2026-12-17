@@ -1,3 +1,4 @@
+import { gettext } from "../../i18n";
 import { colorHash } from "@ctfdio/ctfd-js/ui";
 import { mergeObjects } from "../../objects";
 
@@ -5,7 +6,7 @@ export function getOption(solves, optionMerge) {
   let option = {
     title: {
       left: "center",
-      text: "Category Breakdown",
+      text: gettext("Category Breakdown"),
     },
     tooltip: {
       trigger: "item",
@@ -25,7 +26,7 @@ export function getOption(solves, optionMerge) {
     },
     series: [
       {
-        name: "Category Breakdown",
+        name: gettext("Category Breakdown"),
         type: "pie",
         radius: ["30%", "50%"],
         avoidLabelOverlap: false,

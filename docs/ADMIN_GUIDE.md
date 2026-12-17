@@ -306,6 +306,22 @@ docker compose restart ctfd
 
 `scripts/check_all.sh` fails if the newest backup is older than 26 hours.
 
+#### Testing restores
+
+Run `scripts/restore_test.sh` on the Docker host to test the newest database backup and
+the uploads archive with the same timestamp in `BACKUP_DIR` (default `~/deectf-backups`).
+To test a specific pair, or include the test in the pre-deploy checks, run one of these commands.
+
+```bash
+scripts/restore_test.sh --db /path/to/db-2026-12-17-0300.sql.gz --uploads /path/to/uploads-2026-12-17-0300.tar.gz
+scripts/check_all.sh --restore-test
+```
+
+The test verifies the archives, imports the dump into an isolated MariaDB container, checks
+the CTFd tables and migration version, and reports row counts and the number of extracted
+upload files. It removes the container, network and temporary files before reporting
+`RESTORE TEST PASS`.
+
 ---
 
 ## 2. Before the event

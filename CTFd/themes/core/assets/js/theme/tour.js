@@ -1,30 +1,52 @@
+import { gettext } from "../utils/i18n";
+
 // Presentation only: this guide never opens challenges or requests instance data.
 const steps = [
-  ["navigation", "Find your way", "Use the sidebar to move between event pages."],
+  [
+    "navigation",
+    gettext("Find your way"),
+    gettext("Use the sidebar to move between event pages."),
+  ],
   [
     "status",
-    "Filter challenges",
-    "Switch between all, unsolved and solved challenges.",
+    gettext("Filter challenges"),
+    gettext("Switch between all, unsolved and solved challenges."),
   ],
-  ["categories", "Choose a category", "Filter the board by category."],
+  [
+    "categories",
+    gettext("Choose a category"),
+    gettext("Filter the board by category."),
+  ],
   [
     "tile",
-    "Read a challenge tile",
-    "See points and solve counts. A check marks your solves.",
+    gettext("Read a challenge tile"),
+    gettext("See points and solve counts. A check marks your solves."),
   ],
-  ["tile", "Submit a flag", "Open a tile for the brief, files, hints and flag box."],
+  [
+    "tile",
+    gettext("Submit a flag"),
+    gettext("Open a tile for the brief, files, hints and flag box."),
+  ],
   [
     "instance",
-    "Use an instance",
-    "Open a container challenge to manage your instance.",
+    gettext("Use an instance"),
+    gettext("Open a container challenge to manage your instance."),
   ],
-  ["scoreboard", "Follow the scores", "See standings and scores on the scoreboard."],
+  [
+    "scoreboard",
+    gettext("Follow the scores"),
+    gettext("See standings and scores on the scoreboard."),
+  ],
   [
     "appearance",
-    "Make it yours",
-    "Choose light or dark mode and a Teal or Olive palette.",
+    gettext("Make it yours"),
+    gettext("Choose light or dark mode and a Teal or Olive palette."),
   ],
-  ["account", "Your account", "Find your profile, team and settings here."],
+  [
+    "account",
+    gettext("Your account"),
+    gettext("Find your profile, team and settings here."),
+  ],
 ];
 
 function visible(element) {
@@ -200,11 +222,15 @@ function initTour() {
     heading.textContent = step[1];
     description.textContent = step[2];
     if (step[0] === "account" && window.init?.userMode !== "teams") {
-      description.textContent = "Find your profile and settings here.";
+      description.textContent = gettext("Find your profile and settings here.");
     }
-    counter.textContent = `${index + 1} of ${activeSteps.length}`;
+    counter.textContent = gettext("%(current)s of %(total)s", {
+      current: index + 1,
+      total: activeSteps.length,
+    });
     back.disabled = index === 0;
-    next.textContent = index === activeSteps.length - 1 ? "Finish" : "Next";
+    next.textContent =
+      index === activeSteps.length - 1 ? gettext("Finish") : gettext("Next");
     targets(step[0])
       .find(visible)
       ?.scrollIntoView({ block: "nearest", behavior: "instant" });
@@ -281,9 +307,9 @@ function initTour() {
         <h2 id="dee-player-tour-title" tabindex="-1"></h2>
         <p id="dee-player-tour-copy"></p>
         <div class="dee-tour-actions">
-          <button type="button" data-action="skip">Skip</button>
-          <button type="button" data-action="back">Back</button>
-          <button type="button" data-action="next">Next</button>
+          <button type="button" data-action="skip"></button>
+          <button type="button" data-action="back"></button>
+          <button type="button" data-action="next"></button>
         </div>
       </section>`;
     document.body.append(dialog);
@@ -298,6 +324,9 @@ function initTour() {
     counter = dialog.querySelector(".dee-tour-count");
     back = dialog.querySelector('[data-action="back"]');
     next = dialog.querySelector('[data-action="next"]');
+    dialog.querySelector('[data-action="skip"]').textContent = gettext("Skip");
+    back.textContent = gettext("Back");
+    next.textContent = gettext("Next");
     ring = dialog.querySelector(".dee-tour-ring");
     shades = [...dialog.querySelectorAll(".dee-tour-shade")];
     dialog.addEventListener("cancel", event => {

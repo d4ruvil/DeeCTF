@@ -1,3 +1,4 @@
+import { gettext } from "../../i18n";
 export function getSpec(description, values) {
   return {
     $schema: "https://vega.github.io/schema/vega-lite/v5.json",
@@ -58,7 +59,7 @@ export function getSpec(description, values) {
         field: "category",
         type: "nominal",
         scale: {
-          domain: ["Solves", "Fails"],
+          domain: [gettext("Solves"), gettext("Fails")],
           range: ["#00d13f", "#cf2600"],
         },
         legend: {
@@ -72,11 +73,11 @@ export function getSpec(description, values) {
 export function getValues(solves, fails) {
   return [
     {
-      category: "Solves",
+      category: gettext("Solves"),
       value: solves.meta.count,
     },
     {
-      category: "Fails",
+      category: gettext("Fails"),
       value: fails.meta.count,
     },
   ];

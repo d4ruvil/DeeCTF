@@ -9,7 +9,7 @@
       <h1>
         {% trans %}Register{% endtrans %}
       </h1>
-      <p>Create your account to join the event.</p>
+      <p>{% trans %}Create your account to join the event.{% endtrans %}</p>
     </div>
   </div>
 
@@ -20,7 +20,7 @@
 
         {% if integrations.mlc() %}
           <a class="btn btn-secondary btn-lg btn-block w-100" href="{{ url_for('auth.oauth_login') }}">
-            Login with Major League Cyber
+            {% trans %}Login with Major League Cyber{% endtrans %}
           </a>
 
           <hr>

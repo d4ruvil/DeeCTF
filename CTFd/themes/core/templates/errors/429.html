@@ -5,7 +5,7 @@
 <div class="container">
 	<div class="row">
 		<div class="col-md-12">
-			<div class="dee-error" aria-label="Page error">
+			<div class="dee-error" aria-label="{{ _('Page error') }}">
 				<h1 class="dee-error-code"><span aria-hidden="true">429</span><span class="visually-hidden">{% trans %}429 Too Many Requests{% endtrans %}</span></h1>
 				<p>{% trans %}Too many requests{% endtrans %} {% trans %}Please slow down!{% endtrans %}</p>
 				<a class="btn btn-primary" href="{{ url_for('views.static_html', route='/') }}">{% trans %}Return home{% endtrans %}</a>

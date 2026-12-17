@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="dee-page-header"><div class="container"><h1>Two-factor check</h1></div></div>
+<div class="dee-page-header"><div class="container"><h1>{% trans %}Two-factor check{% endtrans %}</h1></div></div>
 <div class="container dee-feature dee-twofa pb-5"><div class="row"><div class="col-md-6 offset-md-3">
   {% if err %}<div class="alert alert-danger">{{ err }}</div>{% endif %}
-  <p>Enter the 6-digit code from your authenticator app, or one of your recovery codes.</p>
+  <p>{% trans %}Enter the 6-digit code from your authenticator app, or one of your recovery codes.{% endtrans %}</p>
   <form method="POST">
     <input type="hidden" name="nonce" value="{{ Session.nonce }}">
-    <label class="d-block">Authentication or recovery code<input name="code" class="form-control mb-3" autocomplete="one-time-code" inputmode="text" autofocus required maxlength="32" placeholder="123456"></label>
-    <button class="btn btn-primary w-100">Verify</button>
+    <label class="d-block">{% trans %}Authentication or recovery code{% endtrans %}<input name="code" class="form-control mb-3" autocomplete="one-time-code" inputmode="text" autofocus required maxlength="32" placeholder="123456"></label>
+    <button class="btn btn-primary w-100">{% trans %}Verify{% endtrans %}</button>
   </form>
-  <p class="mt-3"><a href="{{ url_for('auth.logout') }}">Cancel</a></p>
+  <p class="mt-3"><a href="{{ url_for('auth.logout') }}">{% trans %}Cancel{% endtrans %}</a></p>
 </div></div></div>
 {% endblock %}

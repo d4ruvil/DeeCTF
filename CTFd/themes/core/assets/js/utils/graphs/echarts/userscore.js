@@ -1,3 +1,4 @@
+import { gettext } from "../../i18n";
 import { colorHash } from "@ctfdio/ctfd-js/ui";
 import { cumulativeSum } from "../../math";
 import { mergeObjects } from "../../objects";
@@ -7,7 +8,7 @@ export function getOption(id, name, solves, awards, optionMerge) {
   let option = {
     title: {
       left: "center",
-      text: "Score over Time",
+      text: gettext("Score over Time"),
     },
     tooltip: {
       trigger: "axis",

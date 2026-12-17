@@ -4,7 +4,7 @@
   <div class="dee-page-header">
     <div class="container">
       <h1>{% trans %}Create Team{% endtrans %}</h1>
-      <p>Choose a name and invite your teammates.</p>
+      <p>{% trans %}Choose a name and invite your teammates.{% endtrans %}</p>
     </div>
   </div>
   <div class="container">
@@ -28,8 +28,8 @@
 
             <div class="row ">
               <div class="col-md-12">
-                <p>After creating your team, share the team name and password with your teammates so they can join your
-                  team.</p>
+                <p>{% trans trimmed %}After creating your team, share the team name and password with your teammates so they can join your
+                  team.{% endtrans %}</p>
                 {{ form.submit(class="btn btn-success float-end px-4") }}
               </div>
             </div>

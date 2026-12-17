@@ -1,8 +1,9 @@
+import { gettext } from "./i18n";
 import { Tooltip } from "bootstrap";
 
 export function copyToClipboard($input) {
   const tooltip = new Tooltip($input, {
-    title: "Copied!",
+    title: gettext("Copied!"),
     trigger: "manual",
   });
 

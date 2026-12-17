@@ -33,34 +33,34 @@
 
 {% block content %}
 <div class="container no-print text-center pt-3">
-	<button class="btn btn-primary" onclick="window.print()">Print / Save as PDF</button>
-	<small class="text-muted d-block mt-1">Choose A4, landscape, no margins, background graphics on.</small>
+	<button class="btn btn-primary" onclick="window.print()">{% trans %}Print / Save as PDF{% endtrans %}</button>
+	<small class="text-muted d-block mt-1">{% trans %}Choose A4, landscape, no margins, background graphics on.{% endtrans %}</small>
 </div>
 <div class="cert-wrap">
 {% for c in certs %}
 	<div class="cert"><div class="cert-inner">
 		{% if logo %}<img class="logo" src="{{ url_for('views.files', path=logo) }}" alt="">{% endif %}
 		<h1>{{ title_text }}</h1>
-		{% if c.winner %}<div class="winner">Winner &middot; {{ ['1st', '2nd', '3rd'][c.rank - 1] }} place</div>{% endif %}
-		<div class="lead">This certifies that</div>
+		{% if c.winner %}<div class="winner">{% trans place=[_('1st'), _('2nd'), _('3rd')][c.rank - 1] %}Winner &middot; {{ place }} place{% endtrans %}</div>{% endif %}
+		<div class="lead">{% trans %}This certifies that{% endtrans %}</div>
 		<div class="name">{{ c.name }}</div>
 		{% if c.members %}<div class="members">{{ c.members|join(', ') }}</div>{% endif %}
 		<div class="lead">
 		{% if wording == 'participation' or not c.rank %}
-			participated in
+			{% trans %}participated in{% endtrans %}
 		{% else %}
-			placed <b>{{ c.rank }}</b> of {{ c.total }}{% if c.track %} in the <b>{{ c.track }}</b> track{% endif %} with {{ c.score }} points in
+			{% trans rank=c.rank, total=c.total %}placed <b>{{ rank }}</b> of {{ total }}{% endtrans %}{% if c.track %} {% trans track=c.track %}in the <b>{{ track }}</b> track{% endtrans %}{% endif %} {% trans score=c.score %}with {{ score }} points in{% endtrans %}
 		{% endif %}
 		</div>
 		<div class="event">{{ event }}</div>
-		{% if wording == 'participation' and c.track %}<div class="lead">{{ c.track }} track</div>{% endif %}
+		{% if wording == 'participation' and c.track %}<div class="lead">{% trans track=c.track %}{{ track }} track{% endtrans %}</div>{% endif %}
 		<div class="foot">
-			<div class="verify">{{ c.date }}<br>Verify: {{ url_for('certificates.verify', c=c.code, _external=True) }}</div>
+			<div class="verify">{{ c.date }}<br>{% trans %}Verify:{% endtrans %} {{ url_for('certificates.verify', c=c.code, _external=True) }}</div>
 			{% if sig_name %}<div class="sig"><b>{{ sig_name }}</b>{% if sig_title %}<br>{{ sig_title }}{% endif %}</div>{% endif %}
 		</div>
 	</div></div>
 {% else %}
-	<p class="text-center text-muted">No account qualifies.</p>
+	<p class="text-center text-muted">{% trans %}No account qualifies.{% endtrans %}</p>
 {% endfor %}
 </div>
 {% endblock %}

@@ -4,7 +4,7 @@
   <div class="dee-page-header">
     <div class="container">
       <h1>{% trans %}Users{% endtrans %}</h1>
-      <p>Search by username or affiliation.</p>
+      <p>{% trans %}Search by username or affiliation.{% endtrans %}</p>
     </div>
   </div>
   <div class="container dee-directory-page">
@@ -22,16 +22,16 @@
         {% with form = Forms.users.PublicUserSearchForm(field=field, q=q) %}
           <form method="GET" class="dee-directory-search">
             <div class="dee-search-control">
-              <label class="form-label" for="field">Search by</label>
+              <label class="form-label" for="field">{% trans %}Search by{% endtrans %}</label>
               {{ form.field(class="form-select w-100") }}
             </div>
             <div class="dee-search-query">
-              <label class="form-label" for="q">Search</label>
+              <label class="form-label" for="q">{% trans %}Search{% endtrans %}</label>
               {{ form.q(class="form-control w-100", placeholder=form.q.description) }}
             </div>
             <div class="dee-search-control">
-              <button aria-label="Search" type="submit" class="btn btn-primary w-100">
-                <i class="fas fa-search" aria-hidden="true"></i> Search
+              <button aria-label="{{ _('Search') }}" type="submit" class="btn btn-primary w-100">
+                <i class="fas fa-search" aria-hidden="true"></i> {% trans %}Search{% endtrans %}
               </button>
             </div>
           </form>
@@ -77,7 +77,7 @@
               <td data-label="{% trans %}Website{% endtrans %}">
                 {% if user.website and (user.website.startswith('http://') or user.website.startswith('https://')) %}
                   <a href="{{ user.website }}" target="_blank" rel="noopener">
-                    <span class="visually-hidden">Website</span><i
+                    <span class="visually-hidden">{% trans %}Website{% endtrans %}</span><i
                         class="fas fa-external-link-alt" data-toggle="tooltip" data-placement="top"
                         title="{{ user.website }}"
                     ></i>
@@ -109,7 +109,7 @@
             </tr>
           {% endfor %}
           </tbody>
-        </table><div class="dee-directory-empty"><h2>No matching users</h2><p>Try a different name or search field.</p><a class="btn btn-outline-secondary" href="#q">Edit search</a></div></div>
+        </table><div class="dee-directory-empty"><h2>{% trans %}No matching users{% endtrans %}</h2><p>{% trans %}Try a different name or search field.{% endtrans %}</p><a class="btn btn-outline-secondary" href="#q">{% trans %}Edit search{% endtrans %}</a></div></div>
       </div>
     </div>
 
@@ -118,7 +118,7 @@
         <div class="col-md-12">
           <div class="dee-pagination">
             {% if users.page != 1 %}
-              <a href="{{ prev_page }}">Previous</a>
+              <a href="{{ prev_page }}">{% trans %}Previous{% endtrans %}</a>
             {% endif %}
 
             <label>{% trans %}Page{% endtrans %} <select class="page-select">
@@ -128,7 +128,7 @@
             </select></label>
 
             {% if users.next_num %}
-              <a href="{{ next_page }}">Next</a>
+              <a href="{{ next_page }}">{% trans %}Next{% endtrans %}</a>
             {% endif %}
           </div>
         </div>

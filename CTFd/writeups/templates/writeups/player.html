@@ -1,49 +1,49 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="dee-page-header"><div class="container"><h1>Writeups</h1><p>Document the steps that led to a solve.</p></div></div>
+<div class="dee-page-header"><div class="container"><h1>{% trans %}Writeups{% endtrans %}</h1><p>{% trans %}Document the steps that led to a solve.{% endtrans %}</p></div></div>
 <div class="container dee-feature dee-writeups pb-5">
   {% if msg %}<div class="alert alert-success">{{ msg }}</div>{% endif %}
   {% if err %}<div class="alert alert-danger">{{ err }}</div>{% endif %}
   {% if top_n %}
   <div class="alert {{ 'alert-warning' if in_top else 'alert-info' }}">
-    The top {{ top_n }} must submit a writeup to be eligible for prizes.
-    {% if in_top %}<b>You are currently in the top {{ top_n }}: please submit yours.</b>{% endif %}
+    {% trans %}The top {{ top_n }} must submit a writeup to be eligible for prizes.{% endtrans %}
+    {% if in_top %}<b>{% trans %}You are currently in the top {{ top_n }}: please submit yours.{% endtrans %}</b>{% endif %}
   </div>
   {% endif %}
   <p class="text-muted">
-    {% if deadline %}Deadline: {{ deadline }}{% if closed %} <b>passed: submissions are closed.</b>{% endif %}<br>{% endif %}
-    {% if formats != 'file' %}Markdown text{% endif %}{% if formats == 'both' %} and/or {% endif %}{% if formats != 'text' %}a file (pdf, md or zip, at most {{ max_mb }} MB){% endif %}.
-    Only you (your team) and the organizers can read your writeup.
-    {% if public %}<a href="{{ url_for('writeups.public') }}">Accepted writeups</a> are public.{% endif %}
+    {% if deadline %}{% trans %}Deadline: {{ deadline }}{% endtrans %}{% if closed %} <b>{% trans %}passed: submissions are closed.{% endtrans %}</b>{% endif %}<br>{% endif %}
+    {% if formats != 'file' %}{% trans %}Markdown text{% endtrans %}{% endif %}{% if formats == 'both' %} {% trans %}and/or{% endtrans %} {% endif %}{% if formats != 'text' %}{% trans %}a file (pdf, md or zip, at most {{ max_mb }} MB){% endtrans %}{% endif %}.
+    {% trans %}Only you (your team) and the organizers can read your writeup.{% endtrans %}
+    {% if public %}{% trans link=url_for('writeups.public') %}<a href="{{ link }}">Accepted writeups</a> are public.{% endtrans %}{% endif %}
   </p>
 
   {% for chal, w in rows %}
   <div class="card mb-3">
     <div class="card-header dee-writeup-heading">
-      <b>{{ chal.name if chal else 'Team writeup' }}</b>{% if chal %} <span class="text-muted">{{ chal.category }}</span>{% endif %}
-      {% if w %}<span class="badge bg-secondary ms-2">{{ w.status }}</span> <a class="ms-2" href="{{ url_for('writeups.view', wid=w.id) }}">View writeup</a>{% endif %}
+      <b>{{ chal.name if chal else _('Team writeup') }}</b>{% if chal %} <span class="text-muted">{{ chal.category }}</span>{% endif %}
+      {% if w %}<span class="badge bg-secondary ms-2">{{ w.status }}</span> <a class="ms-2" href="{{ url_for('writeups.view', wid=w.id) }}">{% trans %}View writeup{% endtrans %}</a>{% endif %}
     </div>
     {% if not closed %}
     <div class="card-body">
-      {% if w and w.note %}<p class="small"><b>Organizer note:</b> {{ w.note }}</p>{% endif %}
+      {% if w and w.note %}<p class="small"><b>{% trans %}Organizer note:{% endtrans %}</b> {{ w.note }}</p>{% endif %}
       <form method="POST" enctype="multipart/form-data">
         <input type="hidden" name="nonce" value="{{ Session.nonce }}">
         {% if chal %}<input type="hidden" name="challenge_id" value="{{ chal.id }}">{% endif %}
         {% if formats != 'file' %}
-        <label class="d-block">Writeup (Markdown)<textarea name="content" class="form-control mb-2" rows="6" placeholder="Markdown">{{ w.content if w else '' }}</textarea></label>
+        <label class="d-block">{% trans %}Writeup (Markdown){% endtrans %}<textarea name="content" class="form-control mb-2" rows="6" placeholder="{{ _('Markdown') }}">{{ w.content if w else '' }}</textarea></label>
         {% endif %}
         {% if formats != 'text' %}
-        <label class="d-block">Writeup file<input type="file" name="file" accept=".pdf,.md,.zip" class="form-control mb-2"></label>
-        {% if w and w.file_name %}<p class="small text-muted">Current file: {{ w.file_name }} (upload another to replace it)</p>{% endif %}
+        <label class="d-block">{% trans %}Writeup file{% endtrans %}<input type="file" name="file" accept=".pdf,.md,.zip" class="form-control mb-2"></label>
+        {% if w and w.file_name %}<p class="small text-muted">{% trans filename=w.file_name %}Current file: {{ filename }} (upload another to replace it){% endtrans %}</p>{% endif %}
         {% endif %}
-        <button class="btn btn-primary btn-sm">{{ 'Replace' if w else 'Submit' }}</button>
+        <button class="btn btn-primary btn-sm">{{ _('Replace') if w else _('Submit') }}</button>
       </form>
     </div>
     {% endif %}
   </div>
   {% else %}
-  <div class="dee-empty-state"><h2>No writeups yet</h2><p>Solve a challenge to start documenting your solution.</p><a class="btn btn-primary" href="{{ url_for('challenges.listing') }}">Browse challenges</a></div>
+  <div class="dee-empty-state"><h2>{% trans %}No writeups yet{% endtrans %}</h2><p>{% trans %}Solve a challenge to start documenting your solution.{% endtrans %}</p><a class="btn btn-primary" href="{{ url_for('challenges.listing') }}">{% trans %}Browse challenges{% endtrans %}</a></div>
   {% endfor %}
 </div>
 {% endblock %}

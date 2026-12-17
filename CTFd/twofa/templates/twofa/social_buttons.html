@@ -1,7 +1,7 @@
 {% set providers = deectf_social_providers() if deectf_social_providers is defined else [] %}
 {% if providers %}
   {% for key, name in providers %}
-    <a class="btn btn-outline-secondary btn-block w-100 mb-2" href="{{ url_for('twofa.oauth_login', provider=key) }}">Continue with {{ name }}</a>
+    <a class="btn btn-outline-secondary btn-block w-100 mb-2" href="{{ url_for('twofa.oauth_login', provider=key) }}">{% trans %}Continue with {{ name }}{% endtrans %}</a>
   {% endfor %}
   <hr>
 {% endif %}

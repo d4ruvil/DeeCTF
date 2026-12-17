@@ -1,8 +1,9 @@
+import { gettext } from "../utils/i18n";
 export default () => {
   // Give the existing blank choices readable labels without changing their values.
   for (const [field, label] of [
-    ["language", "Default language"],
-    ["country", "Not specified"],
+    ["language", gettext("Default language")],
+    ["country", gettext("Not specified")],
   ]) {
     const option = document.querySelector(
       `.dee-settings select[name="${field}"] option[value=""]`,

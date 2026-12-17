@@ -1,71 +1,71 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="dee-page-header"><div class="container"><h1>Two-factor authentication</h1><p>An extra check when you sign in.</p></div></div>
+<div class="dee-page-header"><div class="container"><h1>{% trans %}Two-factor authentication{% endtrans %}</h1><p>{% trans %}An extra check when you sign in.{% endtrans %}</p></div></div>
 <div class="container dee-feature dee-twofa pb-5"><div class="row"><div class="col-md-8 offset-md-2">
-  {% if required %}<div class="alert alert-warning">The organizers require admins to use two-factor authentication. Enable it below to continue.</div>{% endif %}
+  {% if required %}<div class="alert alert-warning">{% trans %}The organizers require admins to use two-factor authentication. Enable it below to continue.{% endtrans %}</div>{% endif %}
   {% if msg %}<div class="alert alert-success">{{ msg }}</div>{% endif %}
   {% if err %}<div class="alert alert-danger">{{ err }}</div>{% endif %}
 
   {% if codes %}
   <div class="card mb-4"><div class="card-body">
-    <h2 class="dee-section-title">Recovery codes</h2>
-    <p class="text-muted">Each code works once, if you lose your phone. Store them somewhere safe.</p>
+    <h2 class="dee-section-title">{% trans %}Recovery codes{% endtrans %}</h2>
+    <p class="text-muted">{% trans %}Each code works once, if you lose your phone. Store them somewhere safe.{% endtrans %}</p>
     <pre class="mb-0">{% for c in codes %}{{ c }}
 {% endfor %}</pre>
   </div></div>
   {% endif %}
 
   {% if row and row.enabled %}
-    <p><span class="badge bg-success badge-success">ON</span> Two-factor authentication is enabled. Recovery codes left: {{ left }}.</p>
+    <p><span class="badge bg-success badge-success">{% trans %}ON{% endtrans %}</span> {% trans %}Two-factor authentication is enabled. Recovery codes left: {{ left }}.{% endtrans %}</p>
     <form method="POST" class="mb-4">
       <input type="hidden" name="nonce" value="{{ Session.nonce }}">
       <input type="hidden" name="action" value="disable">
-      <label class="form-label">To turn it off, enter a current code (or a recovery code)</label>
+      <label class="form-label">{% trans %}To turn it off, enter a current code (or a recovery code){% endtrans %}</label>
       <div class="input-group">
-        <label class="flex-grow-1">Authentication code<input name="code" class="form-control" autocomplete="one-time-code" required maxlength="32"></label>
-        <button class="btn btn-outline-danger">Disable 2FA</button>
+        <label class="flex-grow-1">{% trans %}Authentication code{% endtrans %}<input name="code" class="form-control" autocomplete="one-time-code" required maxlength="32"></label>
+        <button class="btn btn-outline-danger">{% trans %}Disable 2FA{% endtrans %}</button>
       </div>
     </form>
   {% elif row %}
     <ol class="dee-security-steps">
-      <li>In Google Authenticator, Aegis or a similar app, scan this QR code, or add the key by hand.</li>
-      <li>Enter the 6-digit code the app shows.</li>
+      <li>{% trans %}In Google Authenticator, Aegis or a similar app, scan this QR code, or add the key by hand.{% endtrans %}</li>
+      <li>{% trans %}Enter the 6-digit code the app shows.{% endtrans %}</li>
     </ol>
     {% if qr %}<div class="mb-3 dee-authenticator-qr">{{ qr }}</div>{% endif %}
-    <p>Key: <code style="font-size:1.1em">{{ row.secret }}</code> (time-based, 6 digits, 30 s)</p>
+    <p>{% trans %}Key:{% endtrans %} <code style="font-size:1.1em">{{ row.secret }}</code> {% trans %}(time-based, 6 digits, 30 s){% endtrans %}</p>
     <p class="small text-muted text-break">{{ uri }}</p>
     <form method="POST" class="mb-4">
       <input type="hidden" name="nonce" value="{{ Session.nonce }}">
       <input type="hidden" name="action" value="confirm">
       <div class="input-group">
-        <label class="flex-grow-1">Authentication code<input name="code" class="form-control" autocomplete="one-time-code" inputmode="numeric" required maxlength="8" placeholder="123456" autofocus></label>
-        <button class="btn btn-primary">Confirm and enable</button>
+        <label class="flex-grow-1">{% trans %}Authentication code{% endtrans %}<input name="code" class="form-control" autocomplete="one-time-code" inputmode="numeric" required maxlength="8" placeholder="123456" autofocus></label>
+        <button class="btn btn-primary">{% trans %}Confirm and enable{% endtrans %}</button>
       </div>
     </form>
   {% elif allowed %}
-    <p>Protect your account with a code from an authenticator app on your phone, in addition to your password.</p>
+    <p>{% trans %}Protect your account with a code from an authenticator app on your phone, in addition to your password.{% endtrans %}</p>
     <form method="POST" class="mb-4">
       <input type="hidden" name="nonce" value="{{ Session.nonce }}">
       <input type="hidden" name="action" value="start">
-      <button class="btn btn-primary">Set up two-factor authentication</button>
+      <button class="btn btn-primary">{% trans %}Set up two-factor authentication{% endtrans %}</button>
     </form>
   {% else %}
-    <p class="text-muted">Two-factor authentication is not offered for player accounts on this CTF.</p>
+    <p class="text-muted">{% trans %}Two-factor authentication is not offered for player accounts on this CTF.{% endtrans %}</p>
   {% endif %}
 
   {% if providers or identities %}
-  <h2 class="dee-section-title mt-5">Linked logins</h2>
+  <h2 class="dee-section-title mt-5">{% trans %}Linked logins{% endtrans %}</h2>
   <ul>
   {% for i in identities %}
     <li>{{ names[i.provider].name if i.provider in names else i.provider }}
       <form method="POST" action="{{ url_for('twofa.unlink', provider=i.provider) }}" class="d-inline">
         <input type="hidden" name="nonce" value="{{ Session.nonce }}">
-        <button class="btn btn-sm btn-link">Unlink</button>
+        <button class="btn btn-sm btn-link">{% trans %}Unlink{% endtrans %}</button>
       </form></li>
   {% endfor %}
   </ul>
   {% for key, name in providers %}
-    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('twofa.oauth_login', provider=key) }}">Link {{ name }}</a>
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('twofa.oauth_login', provider=key) }}">{% trans %}Link {{ name }}{% endtrans %}</a>
   {% endfor %}
   {% endif %}
 </div></div></div>

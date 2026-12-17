@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="dee-page-header"><div class="container"><h1>Certificate verified</h1></div></div>
+<div class="dee-page-header"><div class="container"><h1>{% trans %}Certificate verified{% endtrans %}</h1></div></div>
 <div class="container dee-feature dee-certificates dee-panel">
-	<p class="dee-verification-status">This certificate is genuine.</p>
+	<p class="dee-verification-status">{% trans %}This certificate is genuine.{% endtrans %}</p>
 	<div class="table-responsive"><table class="table dee-certificate-details">
-		<tr><th>Event</th><td>{{ event }}</td></tr>
-		<tr><th>Name</th><td>{{ cert.name }}</td></tr>
-		<tr><th>Rank</th><td>{% if cert.rank %}{{ cert.rank }} of {{ cert.total }}{% if cert.track %} ({{ cert.track }}){% endif %}{% else %}Participant{% endif %}</td></tr>
+		<tr><th>{% trans %}Event{% endtrans %}</th><td>{{ event }}</td></tr>
+		<tr><th>{% trans %}Name{% endtrans %}</th><td>{{ cert.name }}</td></tr>
+		<tr><th>{% trans %}Rank{% endtrans %}</th><td>{% if cert.rank %}{% trans rank=cert.rank, total=cert.total %}{{ rank }} of {{ total }}{% endtrans %}{% if cert.track %} ({{ cert.track }}){% endif %}{% else %}{% trans %}Participant{% endtrans %}{% endif %}</td></tr>
 	</table></div>
 </div>
 {% endblock %}

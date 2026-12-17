@@ -1,5 +1,5 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="dee-page-header"><div class="container"><h1>Certificate</h1></div></div>
-<div class="container dee-feature dee-certificates dee-empty-state"><p class="text-muted">{{ why }}</p><a class="btn btn-outline-secondary" href="{{ url_for('views.static_html', route='/') }}">Return home</a></div>
+<div class="dee-page-header"><div class="container"><h1>{% trans %}Certificate{% endtrans %}</h1></div></div>
+<div class="container dee-feature dee-certificates dee-empty-state"><p class="text-muted">{{ why }}</p><a class="btn btn-outline-secondary" href="{{ url_for('views.static_html', route='/') }}">{% trans %}Return home{% endtrans %}</a></div>
 {% endblock %}

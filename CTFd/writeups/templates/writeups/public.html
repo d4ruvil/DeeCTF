@@ -1,15 +1,15 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="dee-page-header"><div class="container"><h1>Writeups</h1><p>Explore solutions shared by event participants.</p></div></div>
+<div class="dee-page-header"><div class="container"><h1>{% trans %}Writeups{% endtrans %}</h1><p>{% trans %}Explore solutions shared by event participants.{% endtrans %}</p></div></div>
 <div class="container dee-feature dee-writeups pb-5">
   <div class="table-responsive"><table class="table">
-    <thead><tr><th>Challenge</th><th>By</th></tr></thead>
+    <thead><tr><th>{% trans %}Challenge{% endtrans %}</th><th>{% trans %}By{% endtrans %}</th></tr></thead>
     <tbody>
     {% for w in ws %}
-      <tr><td><a href="{{ url_for('writeups.view', wid=w.id) }}">{{ w.challenge.name if w.challenge else 'Team writeup' }}</a></td><td>{{ names[w.account_id] }}</td></tr>
+      <tr><td><a href="{{ url_for('writeups.view', wid=w.id) }}">{{ w.challenge.name if w.challenge else _('Team writeup') }}</a></td><td>{{ names[w.account_id] }}</td></tr>
     {% else %}
-      <tr><td colspan="2" class="text-muted">No accepted writeups yet.</td></tr>
+      <tr><td colspan="2" class="text-muted">{% trans %}No accepted writeups yet.{% endtrans %}</td></tr>
     {% endfor %}
     </tbody>
   </table></div>

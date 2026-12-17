@@ -1,10 +1,16 @@
 #!/usr/bin/env bash
-# DeeCTF pre-deploy check. Usage: scripts/check_all.sh [--pytest]
+# DeeCTF pre-deploy check. Usage: scripts/check_all.sh [--pytest] [--restore-test]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 PYTEST=0
-[[ "${1:-}" == "--pytest" ]] && PYTEST=1
+RESTORE_TEST=0
+for arg in "$@"; do
+  case "$arg" in
+    --pytest) PYTEST=1 ;;
+    --restore-test) RESTORE_TEST=1 ;;
+  esac
+done
 RESULTS=()
 FAILED=0
 pass() { RESULTS+=("PASS  $1"); echo "[PASS] $1"; }
@@ -60,6 +66,10 @@ if [[ -n "$latest" ]]; then
   (( age < 26 )) && pass "latest backup ${age}h old" || fail "latest backup < 26h" "${age}h old"
 else
   fail "latest backup < 26h" "no backups in ~/deectf-backups"
+fi
+
+if (( RESTORE_TEST )); then
+  if scripts/restore_test.sh; then pass "backup restore"; else fail "backup restore"; fi
 fi
 
 echo; echo "===== SUMMARY ====="

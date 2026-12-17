@@ -1,3 +1,4 @@
+import { gettext } from "./utils/i18n";
 import Alpine from "alpinejs";
 
 import CTFd from "./index";
@@ -272,7 +273,7 @@ Alpine.data("Challenge", () => ({
       this.ratingValue = this.selectedRating;
       this.ratingSubmitted = true;
     } else {
-      alert("Error submitting rating");
+      alert(gettext("Error submitting rating"));
     }
   },
 }));

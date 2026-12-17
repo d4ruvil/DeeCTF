@@ -2,11 +2,11 @@
 
 {% block content %}
 <div class="dee-page-header"><div class="container">
-  <h1>{{ w.challenge.name if w.challenge else 'Writeup' }}</h1>
-  <p class="mb-0">by {{ team }}</p>
+  <h1>{{ w.challenge.name if w.challenge else _('Writeup') }}</h1>
+  <p class="mb-0">{% trans %}by {{ team }}{% endtrans %}</p>
 </div></div>
 <div class="container dee-feature dee-writeups pb-5">
   {% if w.content %}<div class="writeup-body dee-prose dee-panel">{{ w.html | safe }}</div>{% endif %}
-  {% if w.file_location %}<p><a class="btn btn-outline-primary" href="{{ url_for('writeups.download', wid=w.id) }}">Download {{ w.file_name }}</a></p>{% endif %}
+  {% if w.file_location %}<p><a class="btn btn-outline-primary" href="{{ url_for('writeups.download', wid=w.id) }}">{% trans filename=w.file_name %}Download {{ filename }}{% endtrans %}</a></p>{% endif %}
 </div>
 {% endblock %}

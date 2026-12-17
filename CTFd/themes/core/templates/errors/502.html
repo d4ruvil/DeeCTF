@@ -5,7 +5,7 @@
 <div class="container">
 	<div class="row">
 		<div class="col-md-12">
-			<div class="dee-error" aria-label="Page error">
+			<div class="dee-error" aria-label="{{ _('Page error') }}">
 				<h1 class="dee-error-code">502</h1>
 				<p>{% trans %}502 Bad Gateway{% endtrans %}</p>
 				<a class="btn btn-primary" href="{{ url_for('views.static_html', route='/') }}">{% trans %}Return home{% endtrans %}</a>

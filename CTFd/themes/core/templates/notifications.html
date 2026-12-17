@@ -6,15 +6,15 @@
 			<h1>
 				{% trans %}Notifications{% endtrans %}
 			</h1>
-      <p>Updates from the event organizers.</p>
+      <p>{% trans %}Updates from the event organizers.{% endtrans %}</p>
 		</div>
 	</div>
 	<div class="container dee-notifications">
 		{% if not notifications %}
 		<div class="dee-empty-state"><h2>
 			{% trans %}There are no notifications yet{% endtrans %}
-		</h2><p>Event announcements will appear here.</p>
-        <div class="text-center"><a class="btn btn-primary" href="{{ url_for('challenges.listing') }}">Browse challenges</a></div></div>
+		</h2><p>{% trans %}Event announcements will appear here.{% endtrans %}</p>
+        <div class="text-center"><a class="btn btn-primary" href="{{ url_for('challenges.listing') }}">{% trans %}Browse challenges{% endtrans %}</a></div></div>
 		{% endif %}
 		{% for notification in notifications %}
 		<div class="card mb-4 dee-notification">
