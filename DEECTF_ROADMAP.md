@@ -7,10 +7,10 @@ Order: Section A first (it protects everything else), then B (P1), then C, D.
 
 ## A. Open items from our own reviews (platform hygiene)
 
-- [ ] **A1. Real browser test** of every new page: Tracks, Bulk Upload (zip/yml upload, Files viewer, Test with solve.py,
+- [x] **A1. Real browser test** of every new page: Tracks, Bulk Upload (zip/yml upload, Files viewer, Test with solve.py, ✅ 2026-12-17: `tests/browser/a1_flows.py` (11 pass, 3 skip: no container challenge/staged folder in preview)
       Form options, author links), author page `/submit/<token>`, 4 sample downloads, Instances; plus the player flow
       (register → team → Fetch Instance → submit flag → Extend/Stop).
-- [ ] **A2. Commit the code** to a new git branch (100+ changed files and new folders `guard/`, `CTFd/containers/`,
+- [x] **A2. Commit the code** to a new git branch (100+ changed files and new folders `guard/`, `CTFd/containers/`, ✅ 2026-12-17: all code lives in github.com/d4ruvil/DeeCTF
       `CTFd/tracks/`, `CTFd/bulk_upload/` are uncommitted on `master`).
 - [ ] **A3. Docker network overlap on the laptop**: WiFi is 172.17.x.x = Docker's default bridge, so DNS inside
       containers/builds fails (`pip install` in builds). Fix: `/etc/docker/daemon.json` `bip` + `default-address-pools`,
@@ -23,11 +23,11 @@ Order: Section A first (it protects everything else), then B (P1), then C, D.
 - [ ] **A9. Self-signed cert**: browsers warn. For a real domain: Let's Encrypt in `conf/nginx/certs/`.
 - [x] **A10. Hardcoded limits** → admin settings: 25 pending/link, 500 MB/upload, 5 GB total, solve-check concurrency ✅ 2026-12-15: Bulk Upload → Limits card (10 settings) + solve-check slots + canary lock
       (unlimited now), 180 s solve timeout (never exercised), canary merge race on parallel imports.
-- [ ] **A11. Image pruning**: old challenge images pile up; add a safe prune (only `deectf-*`, not in use).
+- [x] **A11. Image pruning**: old challenge images pile up; add a safe prune (only `deectf-*`, not in use). ✅ 2026-12-17: `scripts/prune_images.sh` (dry-run default)
 - [x] **A12. Automated tests for our features** inside the pytest suite (containers, bulk_upload, tracks, guard ✅ 2026-12-15: `tests/deectf/` 45 tests; pytest 793 passed
       currently only have separate selfchecks).
 - [x] **A13. DeeCTF README / admin guide** (SERVER_SETUP_PROMPT.md is for a setup agent and still event-specific). ✅ 2026-12-15: README.md, docs/ADMIN_GUIDE.md, docs/CHALLENGE_AUTHOR_GUIDE.md
-- [ ] **A14. docker-guard residual risk**: a hacked web app can still run unprivileged containers and pull/build
+- [x] **A14. docker-guard residual risk**: a hacked web app can still run unprivileged containers and pull/build ✅ 2026-12-17: GUARD_MAX_CONTAINERS/BUILDS/PULLS
       images (resource abuse). Add global caps in the guard (max containers, max builds at once).
 - [ ] **A15. i18n / mobile view** not checked.
 - [x] **A16. Speed follow-ups (from B3)**: nginx upstream `keepalive 32` + `expires 7d` on `/themes/` + `worker_connections 4096`; ✅ 2026-12-15: nginx keepalive/caching, tags selectinload, current-user cache
@@ -36,7 +36,7 @@ Order: Section A first (it protects everything else), then B (P1), then C, D.
       staff see an empty "DeeCTF" dropdown header; no waitlist auto-promote on user delete; blood bonus uses initial value
       (Recalculate needed after changes); login/2FA/invite includes only in the core theme; archive skips writeup files;
       anti-cheat hint-farming / same-wrong-flag thresholds hardcoded; old instance rows have no `user_id`.
-- [ ] **A20. First-start migration race on a brand-new DB** (seen in the 2026-12-16 fresh-clone test): ctfd's first
+- [x] **A20. First-start migration race on a brand-new DB** (seen in the 2026-12-16 fresh-clone test): ctfd's first ✅ 2026-12-17: session commit after create_all (fresh MariaDB, 8 workers: 0 errors)
       boot logged `OperationalError 1412 Table definition has changed` during migrations, restarted once (restart: always)
       and then ran fine. Likely a DeeCTF feature `load()` (create_all / ALTER) racing alembic. Make feature table setup run
       after migrations / retry on 1412.
